@@ -77,15 +77,15 @@ export function FeaturedProjects() {
               <div>
                 {/* Visual Header / Simulated Screen Preview */}
                 <div className="relative h-48 bg-gradient-to-br from-[#101C32] via-[#0C172E] to-[#1E3156] p-5 flex flex-col justify-between border-b border-white/10 overflow-hidden">
-                  <div className="flex items-center justify-between z-10">
+                  <div className="flex items-center justify-between gap-2 z-10 flex-wrap">
                     <span
-                      className={`text-[11px] font-semibold uppercase tracking-wider px-2.5 py-1 rounded-full border ${getClassificationBadge(
+                      className={`text-[10px] sm:text-[11px] font-semibold uppercase tracking-wider px-2.5 py-0.5 rounded-full border whitespace-nowrap shrink-0 ${getClassificationBadge(
                         project.classification
                       )}`}
                     >
                       {project.classification}
                     </span>
-                    <span className="text-[11px] font-mono text-[#94A3B8]">
+                    <span className="text-[10px] sm:text-[11px] font-mono text-[#94A3B8] text-right truncate">
                       {project.category}
                     </span>
                   </div>

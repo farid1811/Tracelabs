@@ -137,7 +137,7 @@ export function Footer() {
                 <li key={service.id}>
                   <Link
                     href="#services"
-                    className="hover:text-white transition-colors line-clamp-1"
+                    className="hover:text-white transition-colors"
                   >
                     {service.title}
                   </Link>
