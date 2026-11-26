@@ -91,15 +91,15 @@ export function DevelopmentProcess() {
         {/* Section Header */}
         <div ref={headingRef} className="max-w-3xl mb-16">
           <div className="font-mono text-xs text-[#60A5FA] uppercase tracking-widest mb-3 flex items-center gap-2">
-            <span>05 // METHODOLOGY</span>
+            <span>05 // PROCESS</span>
             <span className="h-px w-8 bg-[#60A5FA]/30" />
-            <span>AGILE SPRINT LIFECYCLE</span>
+            <span>HOW A PROJECT RUNS</span>
           </div>
           <h2 className="text-3xl sm:text-5xl font-extrabold text-white font-[family-name:var(--font-space-grotesk)] tracking-tight leading-tight">
-            From Blueprint to Production in Four Stages
+            How we go from idea to launch
           </h2>
           <p className="mt-4 text-base sm:text-lg text-[#94A3B8] leading-relaxed">
-            Our disciplined delivery methodology guarantees complete visibility, eliminating scope creep and ensuring architectural excellence at every milestone.
+            A clear four-step flow so you always know what we&apos;re working on, what comes next, and when it ships.
           </p>
         </div>
 
@@ -145,7 +145,7 @@ export function DevelopmentProcess() {
                 {/* Deliverables */}
                 <div className="pt-4 border-t border-white/[0.08] space-y-2">
                   <div className="font-mono text-[10px] uppercase tracking-wider text-white/70">
-                    Phase Deliverables
+                    What you get
                   </div>
                   <ul className="space-y-1.5 text-xs text-[#94A3B8]">
                     {stage.deliverables.map((item, idx) => (

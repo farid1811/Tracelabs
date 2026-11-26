@@ -17,7 +17,7 @@ export default function NotFound() {
             Out of Orbit
           </h1>
           <p className="text-sm text-[#94A3B8] leading-relaxed">
-            The page you are looking for does not exist or has been relocated to another coordinate.
+            This page doesn&apos;t exist or may have moved. Let&apos;s get you back to the home page.
           </p>
         </div>
 
@@ -27,7 +27,7 @@ export default function NotFound() {
             className="inline-flex items-center gap-2 px-6 py-3 rounded-xl text-sm font-semibold text-white bg-[#2563EB] hover:bg-[#1D4ED8] transition-colors shadow-lg shadow-[#2563EB]/20 border border-[#60A5FA]/30"
           >
             <ArrowLeft className="w-4 h-4" />
-            <span>Return to Homepage</span>
+            <span>Back to Home</span>
           </Link>
         </div>
       </div>

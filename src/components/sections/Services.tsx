@@ -101,7 +101,7 @@ export function Services() {
               </div>
             </div>
             <div className="p-2 rounded bg-[#0C172E]/60 text-[11px] text-[#94A3B8] border border-white/[0.04]">
-              &gt; Strict typing enabled. End-to-end payload contracts with Zod.
+              &gt; Strict TypeScript and Zod checks on every request.
             </div>
           </div>
         );
@@ -130,7 +130,7 @@ export function Services() {
               </div>
             </div>
             <div className="p-2 rounded bg-[#0C172E]/60 text-[11px] text-[#94A3B8] border border-white/[0.04]">
-              &gt; Automated anomaly detection, historical trending, and KPI modeling.
+              &gt; Automated daily syncs, trend checks, and clean KPI views.
             </div>
           </div>
         );
@@ -159,7 +159,7 @@ export function Services() {
               </div>
             </div>
             <div className="p-2 rounded bg-[#0C172E]/60 text-[11px] text-[#94A3B8] border border-white/[0.04]">
-              &gt; Purposeful AI integration with zero hallucination exposure.
+              &gt; Grounded in your own documents with output validation.
             </div>
           </div>
         );
@@ -188,7 +188,7 @@ export function Services() {
               </div>
             </div>
             <div className="p-2 rounded bg-[#0C172E]/60 text-[11px] text-[#94A3B8] border border-white/[0.04]">
-              &gt; Resilient retry logic, dead-letter monitoring, zero manual entry.
+              &gt; Automatic retries and failure alerts built in.
             </div>
           </div>
         );
@@ -208,15 +208,15 @@ export function Services() {
         {/* Editorial Section Header */}
         <div ref={headingRef} className="max-w-3xl mb-16">
           <div className="font-mono text-xs text-[#60A5FA] uppercase tracking-widest mb-3 flex items-center gap-2">
-            <span>01 // DISCIPLINES</span>
+            <span>01 // SERVICES</span>
             <span className="h-px w-8 bg-[#60A5FA]/30" />
-            <span>CORE CAPABILITIES</span>
+            <span>WHAT WE BUILD</span>
           </div>
           <h2 className="text-3xl sm:text-5xl font-extrabold text-white font-[family-name:var(--font-space-grotesk)] tracking-tight leading-tight">
-            Engineered Across Four Critical Dimensions
+            Four ways we help your business
           </h2>
           <p className="mt-4 text-base sm:text-lg text-[#94A3B8] leading-relaxed">
-            We abandon one-size-fits-all agency models. Every project is mapped directly into an architectural blueprint suited to business mechanics.
+            Every team has different bottlenecks. Pick the area where you need help most, or combine a few into one project.
           </p>
         </div>
 
@@ -278,7 +278,7 @@ export function Services() {
                 <div className="flex items-center justify-between pb-4 border-b border-white/[0.08]">
                   <div>
                     <span className="font-mono text-xs text-[#60A5FA] uppercase tracking-wider block mb-1">
-                      DISCIPLINE SPECIFICATION
+                      SERVICE OVERVIEW
                     </span>
                     <h3 className="text-2xl sm:text-3xl font-extrabold text-white font-[family-name:var(--font-space-grotesk)]">
                       {activeService.title}
@@ -297,7 +297,7 @@ export function Services() {
                 {/* Dynamic Architectural Schematic */}
                 <div>
                   <div className="font-mono text-xs text-white/70 uppercase tracking-wider mb-2">
-                    System Architecture
+                    How It Fits Together
                   </div>
                   {renderArchitecturalDiagram(activeService.id)}
                 </div>
@@ -305,7 +305,7 @@ export function Services() {
                 {/* Core Competencies Checklist */}
                 <div className="space-y-3 pt-2">
                   <div className="font-mono text-xs text-white/70 uppercase tracking-wider">
-                    Core Technical Competencies
+                    What&apos;s Included
                   </div>
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
                     {activeService.capabilities.map((cap) => (
@@ -328,12 +328,12 @@ export function Services() {
                     onClick={() => handleInquire(activeService.title)}
                     className="inline-flex items-center gap-2.5 px-6 py-3 rounded-xl text-xs font-semibold uppercase tracking-wider font-mono text-white bg-[#2563EB] hover:bg-[#1D4ED8] transition-colors shadow-md"
                   >
-                    <span>Inquire About {activeService.title.split(" ")[0]}</span>
+                    <span>Discuss This Service</span>
                     <ArrowUpRight className="w-4 h-4" />
                   </motion.button>
 
                   <span className="font-mono text-xs text-[#94A3B8]">
-                    SLA: 24h technical assessment
+                    Replies within 24 hours
                   </span>
                 </div>
               </motion.div>

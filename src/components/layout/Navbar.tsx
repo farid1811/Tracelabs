@@ -89,7 +89,7 @@ export function Navbar() {
                 TRACE<span className="text-[#60A5FA] ml-0.5">Labs</span>
               </span>
               <span className="text-[9px] uppercase tracking-widest text-[#94A3B8] font-mono mt-0.5">
-                Digital Engineering
+                Digital Studio
               </span>
             </div>
           </Link>
@@ -134,7 +134,7 @@ export function Navbar() {
               whileTap={{ scale: 0.98 }}
               className="inline-flex items-center gap-2 px-4 py-2 rounded-full text-xs font-semibold uppercase tracking-wider font-mono text-white bg-[#2563EB] hover:bg-[#1D4ED8] border border-[#60A5FA]/40 transition-colors shadow-sm"
             >
-              <span>Get Started</span>
+              <span>Let&apos;s Talk</span>
               <ArrowUpRight className="w-3.5 h-3.5" />
             </motion.a>
           </div>
@@ -193,13 +193,13 @@ export function Navbar() {
                   onClick={(e) => handleNavClick(e, "#contact")}
                   className="w-full flex items-center justify-center gap-2 py-3.5 rounded-xl text-sm font-semibold uppercase tracking-wider font-mono text-white bg-[#2563EB] shadow-lg shadow-[#2563EB]/25 border border-[#60A5FA]/40"
                 >
-                  <span>Start a Project</span>
+                  <span>Let&apos;s Talk</span>
                   <ArrowUpRight className="w-4 h-4" />
                 </motion.a>
 
                 <div className="text-center">
                   <p className="text-xs text-[#94A3B8]">
-                    Ready to engineer tangible impact?
+                    Have an idea or a project in mind?
                   </p>
                   <a
                     href="mailto:contact@tracelabs.dev"

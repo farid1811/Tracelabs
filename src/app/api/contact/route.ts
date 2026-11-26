@@ -12,7 +12,7 @@ export async function POST(request: Request) {
       return NextResponse.json(
         {
           success: false,
-          message: "Validation failed. Please check the submitted fields.",
+          message: "Please check the highlighted fields and try again.",
           errors: validationResult.error.flatten().fieldErrors,
         },
         { status: 400 }
@@ -27,7 +27,7 @@ export async function POST(request: Request) {
       // Silently discard spam bots
       return NextResponse.json({
         success: true,
-        message: "Inquiry received successfully.",
+        message: "Message received.",
       });
     }
 
@@ -53,7 +53,7 @@ export async function POST(request: Request) {
         success: true,
         isConfigured: false,
         message:
-          "Thank you for contacting TRACE Labs. Your project details have been recorded. Our team will review your requirements and reach out within 24 hours.",
+          "Thanks for reaching out! We've saved your message and will get back to you within 24 hours.",
       });
     }
 
@@ -130,7 +130,7 @@ export async function POST(request: Request) {
         {
           success: false,
           message:
-            "Could not dispatch automated email via provider. Please email us directly at contact@tracelabs.dev.",
+            "We couldn't send your message right now. Please email us directly at contact@tracelabs.dev.",
         },
         { status: 500 }
       );
@@ -141,14 +141,14 @@ export async function POST(request: Request) {
       isConfigured: true,
       id: emailData?.id,
       message:
-        "Thank you! Your project inquiry has been securely delivered to our senior technical team. We will respond within 24 hours.",
+        "Thanks for reaching out! Your message is on its way to our team, and we'll reply within 24 hours.",
     });
   } catch (error) {
     console.error("[Contact API Error]:", error);
     return NextResponse.json(
       {
         success: false,
-        message: "An internal server error occurred while processing your inquiry.",
+        message: "Something went wrong on our end. Please try again or email contact@tracelabs.dev.",
       },
       { status: 500 }
     );

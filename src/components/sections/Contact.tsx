@@ -100,19 +100,19 @@ export function Contact() {
         setSubmissionStatus("success");
         setStatusMessage(
           result.message ||
-            "Thank you! Your project details have been successfully received. We will respond within 24 hours."
+            "Thanks for reaching out! We got your message and will reply within 24 hours."
         );
         reset();
       } else {
         setSubmissionStatus("error");
         setStatusMessage(
-          result.message || "Failed to submit inquiry. Please try again or email us directly."
+          result.message || "We couldn't send your message right now. Please try again or email us directly."
         );
       }
     } catch {
       setSubmissionStatus("error");
       setStatusMessage(
-        "A network error occurred. Please verify your connection or email us directly at contact@tracelabs.dev."
+        "A network error came up. Check your connection or email us directly at contact@tracelabs.dev."
       );
     }
   };
@@ -128,15 +128,15 @@ export function Contact() {
         {/* Section Display Header */}
         <div ref={headingRef} className="max-w-3xl mb-16">
           <div className="font-mono text-xs text-[#60A5FA] uppercase tracking-widest mb-3 flex items-center gap-2">
-            <span>07 // ENGAGEMENT</span>
+            <span>07 // CONTACT</span>
             <span className="h-px w-8 bg-[#60A5FA]/30" />
-            <span>TECHNICAL PROPOSAL</span>
+            <span>START A CONVERSATION</span>
           </div>
           <h2 className="text-3xl sm:text-5xl font-extrabold text-white font-[family-name:var(--font-space-grotesk)] tracking-tight leading-tight">
-            Have an Idea? Let&apos;s Engineer It.
+            Have something in mind? We&apos;d love to hear about it.
           </h2>
           <p className="mt-4 text-base sm:text-lg text-[#94A3B8] leading-relaxed">
-            Outline your system requirements, technical bottleneck, or commercial timeline. Our lead architects will prepare a preliminary feasibility assessment within 24 hours.
+            Tell us a bit about what you&apos;re building or trying to fix. We&apos;ll read through it and reply within 24 hours with honest thoughts and next steps.
           </p>
         </div>
 
@@ -146,7 +146,7 @@ export function Contact() {
           <div ref={leftColRef} className="lg:col-span-5 space-y-6">
             <div className="studio-surface rounded-2xl p-7 sm:p-8 space-y-6">
               <h3 className="text-xl font-bold text-white font-[family-name:var(--font-space-grotesk)]">
-                Direct Engineering Engagement
+                What happens next
               </h3>
 
               <div className="space-y-4">
@@ -156,10 +156,10 @@ export function Contact() {
                   </div>
                   <div>
                     <h4 className="text-sm font-semibold text-white">
-                      24-Hour SLA Assessment
+                      A reply within 24 hours
                     </h4>
                     <p className="text-xs sm:text-sm text-[#94A3B8] mt-0.5 leading-relaxed">
-                      Every project submission is reviewed directly by a lead engineer, evaluating architecture and scope viability upfront.
+                      A real engineer reads your note and gets back to you within one business day, not a canned template.
                     </p>
                   </div>
                 </div>
@@ -170,10 +170,10 @@ export function Contact() {
                   </div>
                   <div>
                     <h4 className="text-sm font-semibold text-white">
-                      Transparent Milestone Mapping
+                      A clear plan and estimate
                     </h4>
                     <p className="text-xs sm:text-sm text-[#94A3B8] mt-0.5 leading-relaxed">
-                      We outline realistic phase deliverables, recommended technology stacks, and structured sprint budgets.
+                      We share realistic milestones, suggested tools, and a straightforward cost range.
                     </p>
                   </div>
                 </div>
@@ -184,10 +184,10 @@ export function Contact() {
                   </div>
                   <div>
                     <h4 className="text-sm font-semibold text-white">
-                      Strict NDA & Privacy Standard
+                      Your details stay private
                     </h4>
                     <p className="text-xs sm:text-sm text-[#94A3B8] mt-0.5 leading-relaxed">
-                      Your proprietary requirements, IP, and data models remain confidential and protected at all times.
+                      Everything you share about your product, business, or data stays strictly confidential.
                     </p>
                   </div>
                 </div>
@@ -196,7 +196,7 @@ export function Contact() {
               {/* Direct Mailbox */}
               <div className="pt-6 border-t border-white/[0.08] space-y-2">
                 <div className="font-mono text-[10px] uppercase tracking-wider text-[#94A3B8]">
-                  Direct Inquiries
+                  Or email us directly
                 </div>
                 <a
                   href={`mailto:${SITE_CONFIG.contactEmail}`}
@@ -222,7 +222,7 @@ export function Contact() {
                     <CheckCircle2 className="w-8 h-8" />
                   </div>
                   <h3 className="text-2xl font-bold text-white font-[family-name:var(--font-space-grotesk)]">
-                    Inquiry Logged
+                    Message sent
                   </h3>
                   <p className="text-sm sm:text-base text-[#94A3B8] max-w-md mx-auto leading-relaxed">
                     {statusMessage}
@@ -249,7 +249,7 @@ export function Contact() {
                     >
                       <AlertCircle className="w-5 h-5 shrink-0 mt-0.5 text-rose-400" />
                       <div>
-                        <p className="font-semibold">Unable to dispatch inquiry</p>
+                        <p className="font-semibold">Couldn&apos;t send your message</p>
                         <p className="text-xs text-rose-200/80 mt-0.5">{statusMessage}</p>
                       </div>
                     </div>
@@ -339,7 +339,7 @@ export function Contact() {
                       <input
                         id="companyName"
                         type="text"
-                        placeholder="Acme Ventures / Startup"
+                        placeholder="Your company or team"
                         autoComplete="organization"
                         className="w-full px-4 py-3 rounded-lg bg-[#080F1F] border border-white/10 focus:border-[#60A5FA] text-white placeholder-[#64748B] text-sm focus:outline-none transition-colors"
                         {...register("companyName")}
@@ -359,13 +359,13 @@ export function Contact() {
                         className="w-full px-4 py-3 rounded-lg bg-[#080F1F] border border-white/10 focus:border-[#60A5FA] text-white text-sm focus:outline-none transition-colors font-mono"
                         {...register("budget")}
                       >
-                        <option value="">Select an estimated range</option>
+                        <option value="">Select a rough budget</option>
                         <option value="Under $5,000">Under $5,000</option>
                         <option value="$5,000 - $15,000">$5,000 – $15,000</option>
                         <option value="$15,000 - $30,000">$15,000 – $30,000</option>
                         <option value="$30,000+">$30,000+</option>
                         <option value="Flexible / Needs Consultation">
-                          Flexible / Needs Consultation
+                          Not sure yet / Let&apos;s discuss
                         </option>
                       </select>
                     </div>
@@ -377,7 +377,7 @@ export function Contact() {
                       htmlFor="service-select"
                       className="block text-xs font-mono uppercase tracking-wider text-white/90 mb-2"
                     >
-                      Service Required <span className="text-rose-400">*</span>
+                      What can we help with? <span className="text-rose-400">*</span>
                     </label>
                     <select
                       id="service-select"
@@ -390,14 +390,14 @@ export function Contact() {
                       }`}
                       {...register("service")}
                     >
-                      <option value="">Select the primary service required</option>
+                      <option value="">Choose a service</option>
                       {SERVICES.map((s) => (
                         <option key={s.id} value={s.title}>
                           {s.title}
                         </option>
                       ))}
-                      <option value="General Technical Consultation">
-                        General Technical Consultation / Architecture Review
+                      <option value="General Advice / Not Sure Yet">
+                        General Advice / Not Sure Yet
                       </option>
                     </select>
                     {errors.service && (
@@ -413,12 +413,12 @@ export function Contact() {
                       htmlFor="message"
                       className="block text-xs font-mono uppercase tracking-wider text-white/90 mb-2"
                     >
-                      Project Description <span className="text-rose-400">*</span>
+                      Tell Us About Your Project <span className="text-rose-400">*</span>
                     </label>
                     <textarea
                       id="message"
                       rows={4}
-                      placeholder="Describe your current technical bottleneck, system goals, timeline expectations, or desired feature set..."
+                      placeholder="What are you trying to build, fix, or automate? Any timeline or goals are helpful too."
                       aria-invalid={!!errors.message}
                       aria-describedby={errors.message ? "message-error" : undefined}
                       className={`w-full px-4 py-3 rounded-lg bg-[#080F1F] border text-white placeholder-[#64748B] text-sm focus:outline-none transition-colors resize-y ${
@@ -447,17 +447,17 @@ export function Contact() {
                       {submissionStatus === "submitting" ? (
                         <>
                           <Loader2 className="w-4 h-4 animate-spin" />
-                          <span>Dispatching Inquiry...</span>
+                          <span>Sending...</span>
                         </>
                       ) : (
                         <>
-                          <span>Submit Project Inquiry</span>
+                          <span>Send Message</span>
                           <Send className="w-3.5 h-3.5" />
                         </>
                       )}
                     </motion.button>
                     <p className="text-center font-mono text-[10px] text-[#94A3B8] mt-3">
-                      TRACE LABS VERIFIED PIPELINE · ZERO SPAM GUARANTEE
+                      DIRECT TO OUR INBOX · NO MAILING LISTS OR SPAM
                     </p>
                   </div>
                 </form>

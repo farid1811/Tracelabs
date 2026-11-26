@@ -66,15 +66,15 @@ export function WhyChooseUs() {
         {/* Section Header */}
         <div ref={headingRef} className="max-w-3xl mb-16">
           <div className="font-mono text-xs text-[#60A5FA] uppercase tracking-widest mb-3 flex items-center gap-2">
-            <span>06 // STANDARDS</span>
+            <span>06 // WHY US</span>
             <span className="h-px w-8 bg-[#60A5FA]/30" />
-            <span>ENGINEERING DIFFERENTIATION</span>
+            <span>WORKING TOGETHER</span>
           </div>
           <h2 className="text-3xl sm:text-5xl font-extrabold text-white font-[family-name:var(--font-space-grotesk)] tracking-tight leading-tight">
-            The TRACE Engineering Standard
+            Why teams work with TRACE Labs
           </h2>
           <p className="mt-4 text-base sm:text-lg text-[#94A3B8] leading-relaxed">
-            We operate with the discipline of enterprise engineers and the speed of an agile studio. Here is what separates our delivery from typical agency output.
+            We keep things straightforward: careful engineering, clear communication, and software your team likes using.
           </p>
         </div>
 
@@ -106,8 +106,8 @@ export function WhyChooseUs() {
               </div>
 
               <div className="pt-6 mt-6 border-t border-white/[0.06] flex items-center justify-between text-[11px] font-mono text-[#94A3B8]">
-                <span>TRACE CRITERIA</span>
-                <span className="text-white">ENFORCED</span>
+                <span>TRACE STANDARD</span>
+                <span className="text-white">EVERY PROJECT</span>
               </div>
             </div>
           ))}

@@ -71,18 +71,18 @@ export function ValueProposition() {
           {/* Left Column: Bold Typographic Statement */}
           <div ref={leftColRef} className="lg:col-span-5 space-y-4">
             <div className="font-mono text-xs text-[#60A5FA] uppercase tracking-widest flex items-center gap-2">
-              <span>03 // ETHOS</span>
+              <span>03 // PRINCIPLES</span>
               <span className="h-px w-8 bg-[#60A5FA]/30" />
-              <span>CORE VALUES</span>
+              <span>WHAT MATTERS</span>
             </div>
             <h2 className="text-3xl sm:text-4xl lg:text-5xl font-extrabold text-white font-[family-name:var(--font-space-grotesk)] tracking-tight leading-tight">
-              Engineering Rigor Over Promotional Hype
+              Good software shouldn&apos;t feel complicated
             </h2>
             <p className="text-base text-[#94A3B8] leading-relaxed pt-2">
-              We bridge the gap between commercial objectives and pragmatic software architecture. No vanity metrics, bloated dependencies, or superficial buzzwords.
+              We build practical software around how your business actually runs. Straightforward architecture, clear timelines, and zero filler.
             </p>
             <div className="p-4 rounded-xl bg-[#0C172E] border border-white/[0.06] font-mono text-xs text-[#60A5FA] mt-6">
-              &gt; Standard: Verified code, measurable ROI, transparent delivery.
+              &gt; Clean code, honest estimates, steady delivery.
             </div>
           </div>
 

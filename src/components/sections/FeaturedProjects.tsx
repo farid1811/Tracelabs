@@ -67,7 +67,7 @@ export function FeaturedProjects() {
       ? FEATURED_PROJECTS
       : FEATURED_PROJECTS.filter((p) =>
           activeFilter === "production"
-            ? p.classification === "Client Production"
+            ? p.classification === "Live Product"
             : activeFilter === "rnd"
             ? p.classification === "Internal R&D"
             : p.classification === "Showcase Platform"
@@ -75,7 +75,7 @@ export function FeaturedProjects() {
 
   const getClassificationTag = (classification: string) => {
     switch (classification) {
-      case "Client Production":
+      case "Live Product":
         return "text-emerald-400 border-emerald-500/30 bg-emerald-500/10";
       case "Internal R&D":
         return "text-amber-400 border-amber-500/30 bg-amber-500/10";
@@ -90,31 +90,31 @@ export function FeaturedProjects() {
     <section
       ref={sectionRef}
       id="projects"
-      aria-label="Verified Case Studies"
+      aria-label="Selected Projects"
       className="py-28 bg-[#080F1F] relative border-b border-white/[0.06]"
     >
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         {/* Section Header */}
         <div ref={headingRef} className="max-w-3xl mb-14">
           <div className="font-mono text-xs text-[#60A5FA] uppercase tracking-widest mb-3 flex items-center gap-2">
-            <span>02 // PORTFOLIO</span>
+            <span>02 // WORK</span>
             <span className="h-px w-8 bg-[#60A5FA]/30" />
-            <span>VERIFIED CASE STUDIES</span>
+            <span>SELECTED PROJECTS</span>
           </div>
           <h2 className="text-3xl sm:text-5xl font-extrabold text-white font-[family-name:var(--font-space-grotesk)] tracking-tight leading-tight">
-            Selected Engineering Case Studies
+            Things we&apos;ve built
           </h2>
           <p className="mt-4 text-base sm:text-lg text-[#94A3B8] leading-relaxed">
-            Honest architectural demonstrations spanning deployed production systems, applied machine learning R&D, and modern web platforms.
+            A look at recent projects we&apos;ve designed and built, from live web apps to internal prototypes and our own studio site.
           </p>
 
           {/* Filter Pills with Motion layout */}
           <div className="flex items-center gap-2 mt-8 flex-wrap">
             {[
               { id: "all", label: "All Projects" },
-              { id: "production", label: "Production Solutions" },
-              { id: "rnd", label: "Applied R&D" },
-              { id: "showcase", label: "Internal Platform" },
+              { id: "production", label: "Live Product" },
+              { id: "rnd", label: "In-House R&D" },
+              { id: "showcase", label: "Studio Site" },
             ].map((tab) => (
               <button
                 key={tab.id}
@@ -156,7 +156,7 @@ export function FeaturedProjects() {
                   {/* Left Metadata & Highlights */}
                   <div className={isFeaturedHero ? "lg:col-span-7 space-y-5" : "lg:col-span-6 space-y-4"}>
                     <div className="flex items-center gap-3">
-                      <span className="font-mono text-xs text-[#60A5FA]">CASE // 0{idx + 1}</span>
+                      <span className="font-mono text-xs text-[#60A5FA]">PROJECT // 0{idx + 1}</span>
                       <span
                         className={`font-mono text-[10px] uppercase tracking-wider px-2.5 py-0.5 rounded-full border ${getClassificationTag(
                           project.classification
@@ -185,7 +185,7 @@ export function FeaturedProjects() {
                     {/* Highlights */}
                     <div className="space-y-2 pt-2">
                       <div className="font-mono text-xs text-white/70 uppercase tracking-wider">
-                        Key Engineering Highlights
+                        What we built
                       </div>
                       <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs text-[#94A3B8]">
                         {project.highlights.map((h, i) => (
@@ -220,12 +220,12 @@ export function FeaturedProjects() {
                           rel={project.demoUrl.startsWith("http") ? "noopener noreferrer" : undefined}
                           className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl text-xs font-semibold uppercase tracking-wider font-mono text-white bg-[#2563EB] hover:bg-[#1D4ED8] transition-colors shadow-sm"
                         >
-                          <span>{project.demoUrl.startsWith("http") ? "Launch Live Platform" : "View Architecture"}</span>
+                          <span>{project.demoUrl.startsWith("http") ? "View Live Demo" : "Back to Top"}</span>
                           <ExternalLink className="w-3.5 h-3.5" />
                         </motion.a>
                       ) : (
                         <span className="font-mono text-xs text-[#94A3B8]">
-                          Internal Studio R&D — Proof of Concept
+                          In-House R&amp;D Prototype
                         </span>
                       )}
                     </div>

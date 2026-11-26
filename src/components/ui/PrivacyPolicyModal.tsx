@@ -71,11 +71,10 @@ export function PrivacyPolicyModal({ isOpen, onClose }: PrivacyPolicyModalProps)
               1. Information We Collect
             </h4>
             <p>
-              When you submit an inquiry through our contact form, we collect
-              the personal information you provide: your full name, email
-              address, company name, service interest, project budget, and
-              project description. We do not use persistent tracking cookies or
-              sell your personal details.
+              When you fill out our contact form, we only collect what you share
+              with us: your name, email address, company name, service choice,
+              estimated budget, and project details. We don&apos;t use tracking
+              cookies or sell your information.
             </p>
           </section>
 
@@ -84,22 +83,22 @@ export function PrivacyPolicyModal({ isOpen, onClose }: PrivacyPolicyModalProps)
               2. How We Use Your Information
             </h4>
             <p>
-              Your information is exclusively used to evaluate your technical
-              project requirements, respond directly to your business inquiries,
-              and prepare commercial proposals. We do not subscribe your email
-              to unsolicited marketing newsletters without explicit consent.
+              We only use these details to review your project request, reply to
+              your message, and put together a scope or estimate if we move
+              forward. We never add your email to marketing lists without
+              asking.
             </p>
           </section>
 
           <section>
             <h4 className="text-base font-semibold text-white mb-1">
-              3. Data Security & Storage
+              3. Data Security &amp; Storage
             </h4>
             <p>
-              Inquiries submitted through our forms are processed via secure TLS
-              encryption. Messages delivered to our team are held in private,
-              access-controlled email infrastructure. We retain client inquiry
-              records only as long as necessary to serve your project needs.
+              Form submissions are sent over encrypted HTTPS connections and
+              stored in our private, access-controlled inbox. We only keep your
+              inquiry details for as long as needed to work together or follow
+              up on your request.
             </p>
           </section>
 
@@ -108,21 +107,18 @@ export function PrivacyPolicyModal({ isOpen, onClose }: PrivacyPolicyModalProps)
               4. Third-Party Services
             </h4>
             <p>
-              We utilize reputable cloud service providers including Vercel
-              (hosting) and Resend (email relay) to facilitate operational
-              communication. These vendors adhere to strict SOC2 and industry
-              security standards.
+              We use Vercel to host this site and Resend to deliver contact form
+              emails. Both providers follow standard industry security practices.
             </p>
           </section>
 
           <section>
             <h4 className="text-base font-semibold text-white mb-1">
-              5. Your Rights & Inquiries
+              5. Your Rights &amp; Inquiries
             </h4>
             <p>
-              You have the right to request access, correction, or deletion of
-              your contact information at any time. For privacy inquiries,
-              contact us directly at:{" "}
+              You can ask us to share, update, or delete your contact details at
+              any time. Just send an email to{" "}
               <a
                 href="mailto:contact@tracelabs.dev"
                 className="text-[#60A5FA] underline hover:text-white"
@@ -139,7 +135,7 @@ export function PrivacyPolicyModal({ isOpen, onClose }: PrivacyPolicyModalProps)
             onClick={onClose}
             className="px-5 py-2.5 rounded-lg text-sm font-medium bg-[#2563EB] text-white hover:bg-[#1D4ED8] transition-colors focus:ring-2 focus:ring-[#60A5FA]"
           >
-            I Understand
+            Got It
           </button>
         </div>
       </div>

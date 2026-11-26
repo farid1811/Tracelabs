@@ -72,7 +72,7 @@ export function Footer() {
 
             <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#101C32] border border-white/10 text-xs text-[#F8FAFC]">
               <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
-              <span>Available for global projects & contracts</span>
+              <span>Open for new projects worldwide</span>
             </div>
 
             {/* Social & Direct Links */}
@@ -160,8 +160,8 @@ export function Footer() {
                 <span>{SITE_CONFIG.contactEmail}</span>
               </a>
               <p className="text-xs text-[#94A3B8] leading-relaxed">
-                Response SLA: Typically within 24 hours on business days with a
-                preliminary scope evaluation.
+                We usually reply within 24 hours on business days with initial
+                thoughts on scope and timeline.
               </p>
               <div className="pt-2">
                 <Link
@@ -169,7 +169,7 @@ export function Footer() {
                   className="inline-flex items-center gap-1.5 text-xs font-semibold text-white bg-[#101C32] hover:bg-[#2563EB] px-3 py-2 rounded-lg border border-white/10 transition-colors"
                 >
                   <CheckCircle2 className="w-3.5 h-3.5 text-[#60A5FA]" />
-                  <span>Request Proposal</span>
+                  <span>Start a Conversation</span>
                 </Link>
               </div>
             </div>

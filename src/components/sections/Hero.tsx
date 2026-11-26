@@ -154,7 +154,7 @@ export function Hero() {
                 <span className="relative inline-flex rounded-full h-2 w-2 bg-[#2563EB]" />
               </span>
               <span className="font-mono text-xs uppercase tracking-widest text-[#60A5FA] font-medium">
-                TRACE://DIGITAL-SOLUTIONS · SPEC.2026
+                Available for new projects · 2026
               </span>
               <span className="h-px w-12 bg-white/10 hidden sm:block" />
             </div>
@@ -163,7 +163,7 @@ export function Hero() {
             <h1 className="text-4xl sm:text-6xl lg:text-6.5xl font-extrabold tracking-tight text-[#F8FAFC] font-[family-name:var(--font-space-grotesk)] leading-[1.04]">
               <span className="text-mask block">
                 <span ref={headlineLine1Ref} className="char-wrap">
-                  Build Smarter.
+                  Have an idea?
                 </span>
               </span>
               <span className="text-mask block">
@@ -171,12 +171,12 @@ export function Hero() {
                   ref={headlineLine2Ref}
                   className="char-wrap text-transparent bg-clip-text bg-gradient-to-r from-[#60A5FA] via-[#3B82F6] to-[#93C5FD]"
                 >
-                  Create Impact.
+                  Let&apos;s build
                 </span>
               </span>
               <span className="text-mask block">
                 <span ref={headlineLine3Ref} className="char-wrap">
-                  Scale Beyond.
+                  something real.
                 </span>
               </span>
             </h1>
@@ -207,7 +207,7 @@ export function Hero() {
                 onClick={() => handleScrollClick("#projects")}
                 className="inline-flex items-center gap-2.5 px-6 py-3.5 rounded-full text-xs font-semibold uppercase tracking-wider font-mono text-[#F8FAFC] bg-[#0C172E] hover:bg-[#101C32] border border-white/10 hover:border-[#60A5FA]/40 transition-all"
               >
-                <span>Explore Work</span>
+                <span>See Our Work</span>
                 <ArrowDown className="w-3.5 h-3.5 text-[#60A5FA]" />
               </motion.button>
             </div>
@@ -295,15 +295,15 @@ export function Hero() {
         <div className="grid grid-cols-2 md:grid-cols-4 gap-4 font-mono text-xs text-[#94A3B8]">
           <div className="flex items-center gap-2">
             <span className="text-[#60A5FA] font-bold">01/</span>
-            <span>Software Engineering</span>
+            <span>Web &amp; Software</span>
           </div>
           <div className="flex items-center gap-2">
             <span className="text-[#60A5FA] font-bold">02/</span>
-            <span>Data Intelligence</span>
+            <span>Data &amp; BI</span>
           </div>
           <div className="flex items-center gap-2">
             <span className="text-[#60A5FA] font-bold">03/</span>
-            <span>AI Solutions</span>
+            <span>Practical AI</span>
           </div>
           <div className="flex items-center gap-2">
             <span className="text-[#60A5FA] font-bold">04/</span>

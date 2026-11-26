@@ -34,14 +34,13 @@ export const metadata: Metadata = {
     template: `%s | ${SITE_CONFIG.name}`,
   },
   description:
-    "TRACE Labs is a digital solutions agency transforming business challenges into digital solutions through custom software engineering, data intelligence, AI, and automation.",
+    "TRACE Labs builds custom web applications, data dashboards, practical AI tools, and workflow automation for businesses. Turn Ideas Into Impact.",
   keywords: [
-    "Digital Solutions Agency",
-    "Software Engineering",
+    "Digital Studio",
     "Web Application Development",
-    "Data Intelligence",
-    "Business Intelligence",
-    "AI Solutions",
+    "Custom Software Engineering",
+    "Data Analytics & Dashboards",
+    "Practical AI Integration",
     "Workflow Automation",
     "Next.js Development",
     "Full-Stack Development",
@@ -73,7 +72,7 @@ export const metadata: Metadata = {
         url: "/og-image.png",
         width: 1200,
         height: 630,
-        alt: `${SITE_CONFIG.name} — Digital Solutions Agency`,
+        alt: `${SITE_CONFIG.name} — Digital Studio`,
       },
     ],
   },
@@ -120,34 +119,34 @@ const jsonLd = {
       },
       hasOfferCatalog: {
         "@type": "OfferCatalog",
-        name: "TRACE Labs Digital Capabilities",
+        name: "TRACE Labs Services",
         itemListElement: [
           {
             "@type": "Offer",
             itemOffered: {
               "@type": "Service",
-              name: "Web & Application Development",
+              name: "Web & App Development",
             },
           },
           {
             "@type": "Offer",
             itemOffered: {
               "@type": "Service",
-              name: "Data Analytics & Business Intelligence",
+              name: "Data Analytics & Dashboards",
             },
           },
           {
             "@type": "Offer",
             itemOffered: {
               "@type": "Service",
-              name: "AI Solutions & Integration",
+              name: "Practical AI Integration",
             },
           },
           {
             "@type": "Offer",
             itemOffered: {
               "@type": "Service",
-              name: "Business Process Automation",
+              name: "Workflow Automation",
             },
           },
         ],
