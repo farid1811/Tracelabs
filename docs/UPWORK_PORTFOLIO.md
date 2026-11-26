@@ -1,63 +1,60 @@
-# Upwork Portfolio Case Study: TRACE Labs Digital Solutions Platform
+# Upwork Portfolio Case Study: TRACE Labs Digital Studio Website
 
 ## Project Overview
 
-- **Title:** TRACE Labs — High-Performance Digital Solutions Platform & Agency Website
+- **Title:** TRACE Labs — Digital Studio Website & Lead Generation Platform
 - **Role:** Full-Stack Web Developer & UI/UX Designer
-- **Client / Context:** In-House Digital Solutions Studio (TRACE Labs)
-- **Primary Deliverable:** Conversion-Focused Premium Landing Page & Lead Ingestion Pipeline
-- **Tech Stack:** Next.js 16 (App Router), TypeScript, Tailwind CSS v4, React Hook Form, Zod, Resend API, Vercel
+- **Client / Context:** In-House Digital Studio (TRACE Labs)
+- **Primary Deliverable:** Custom Landing Page, Interactive Service Showcase & Validated Lead Pipeline
+- **Tech Stack:** Next.js 16 (App Router), React 19, TypeScript, Tailwind CSS v4, GSAP, Framer Motion, Lenis, React Hook Form, Zod, Resend, Vercel
 
 ---
 
 ## 1. Project Background & Challenge
 
-TRACE Labs required a modern, high-converting digital storefront to communicate its capabilities in custom software engineering, data intelligence, AI integration, and workflow automation.
+TRACE Labs needed a modern, honest studio website to present its services in web & app development, data analytics & dashboards, practical AI integration, and workflow automation.
 
-The primary objectives were:
-1. **Establish Brand Credibility:** Provide international enterprise clients, founders, and startups with immediate visual and architectural evidence of senior engineering standards.
-2. **Drive Inbound Leads:** Deploy a frictionless, validated project inquiry funnel with automated spam mitigation and email relay.
-3. **Avoid Agency Clichés:** Eliminate fabricated statistics, stock testimonials, and bloated corporate jargon in favor of clear deliverables, verified case studies, and transparent technical capability breakdowns.
+The main objectives were:
+1. **Clear Brand Positioning:** Communicate capabilities directly to founders, small businesses, and growing teams in plain English without corporate buzzwords.
+2. **Reliable Inbound Lead Flow:** Build a type-safe project inquiry form with client/server validation, honeypot spam protection, and email dispatch via Resend.
+3. **Custom Engineering Over Templates:** Avoid generic agency templates and unverified vanity metrics in favor of clean typography, interactive service breakdowns, and verified project demos.
 
 ---
 
 ## 2. Technical Architecture & Implementation
 
 ### A. Next.js 16 App Router & Static Generation
-- Architected for sub-second page loads using Static Site Generation (SSG) with zero runtime layout shift via `next/font/google` (`Space Grotesk` + `Inter`).
-- Prerendered static pages for the homepage, 404 handler, XML sitemap, and robots.txt.
+- Built for fast page loads using Static Site Generation (SSG) with `next/font/google` (`Space Grotesk` + `Inter`).
+- Static prerendering for `/`, `/_not-found`, `/sitemap.xml`, and `/robots.txt`.
 
-### B. Tailored Design System (Dark Navy & Electric Blue)
-- Designed an aesthetic based on `#080F1F` (deep slate navy), `#101C32` (secondary surface), `#2563EB` (electric blue accent), and `#60A5FA` (sky blue highlight).
-- Implemented subtle radial glows, custom dark scrollbars, and glassmorphic telemetry cards.
+### B. Clean White & Orange Design System
+- Built around a crisp white (`#FFFFFF`) and warm off-white (`#FAFAFA`) palette, subtle `#E5E7EB` hairline borders, `#111827` charcoal typography, and `#EA580C` / `#F97316` orange accents.
+- Coordinated motion architecture pairing **Lenis** smooth scrolling, **GSAP ScrollTrigger** section reveals, and **Framer Motion** interactive controls.
 
 ### C. End-to-End Type-Safe Lead Pipeline
-- Built a multi-field project consultation form using **React Hook Form** and **Zod**.
-- Symmetrical schema validation guarantees that all submissions are sanitized client-side before submission and re-validated server-side on the `/api/contact` route.
-- Includes hidden anti-spam honeypot fields to silently block bot abuse without deteriorating legitimate user experience.
-- Automated email dispatch powered by **Resend** with safe fallback telemetry logging.
+- Multi-field project inquiry form built with **React Hook Form** and **Zod**.
+- Shared validation rules run on both the client form and the `/api/contact` serverless route handler.
+- Includes a hidden honeypot field (`websiteUrl`) for spam filtering and **Resend** HTML email delivery with safe fallback logging when no API key is configured.
 
-### D. Verified Project Case Studies
-Showcased verified work including:
-- **CaterFlow:** Live production catering and order management platform built with Laravel, PHP, Blade, and Tailwind CSS.
-- **Foresight IQ:** Predictive machine learning time-series forecasting engine.
-- **TRACE Labs Digital Platform:** The agency codebase itself.
+### D. Featured Work Showcase
+- **CaterFlow (`Live Product`):** Online catering ordering and kitchen dispatch app built with Laravel, PHP, Blade, Tailwind CSS, and Alpine.js (`https://caterflow-chi.vercel.app/`).
+- **Foresight IQ (`In-House R&D`):** Time-series demand forecasting prototype built with Python, FastAPI, Pandas, Scikit-Learn, and React.
+- **TRACE Labs Website (`Studio Site`):** The custom Next.js studio platform itself.
 
 ---
 
-## 3. Results & Key Deliverables
+## 3. Key Deliverables & Verification
 
-- **10 Core Responsive Sections:** Header/Navbar, Hero, Value Proposition, Services Grid, About, Featured Projects, Development Process, Why Choose Us, Contact Form, and Footer with Privacy Policy.
-- **Flawless Multi-Device Responsiveness:** Verified on 1440px desktop, 1024px tablet landscape, 768px tablet portrait, 390px mobile, and 320px small mobile.
-- **Zero Type Errors & Zero Lint Warnings:** Passed strict `tsc --noEmit` and `eslint` audits.
-- **Vercel Cloud Ready:** Ready for zero-downtime deployment with security response headers.
+- **10 Modular Sections:** Navbar, Hero, Principles, Interactive Services, About, Selected Projects, 4-Stage Process, Why Us, Contact Form, and Footer with Privacy Policy modal.
+- **Clean TypeScript & Lint Checks:** Passed `tsc --noEmit`, `npm run lint`, and `npm run build` with zero errors or warnings.
+- **Vercel Ready:** Configured with security headers (`vercel.json`) and isolated environment configuration.
 
 ---
 
 ## 4. Skills Demonstrated for Upwork Clients
 
-- **Full-Stack Next.js & React Architecture**
-- **Modern UI/UX Design & Design Systems**
-- **TypeScript & Defensive Code Quality**
-- **Form Architecture & API Integrations**
+- **Full-Stack Next.js 16 & React 19 Architecture**
+- **Custom UI/UX & Tailwind CSS v4 Design Systems**
+- **GSAP, Framer Motion & Lenis Motion Engineering**
+- **TypeScript & Defensive Zod API Validation**
 - **Technical SEO, Accessibility & Web Performance**

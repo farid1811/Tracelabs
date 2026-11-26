@@ -1,87 +1,55 @@
 # Quality Assurance & Testing Report
 
-**Sprint:** 01 — TRACE Labs Premium Business Landing Page  
+**Scope:** TRACE Labs Website (White & Orange Design System + Human-Centered Copy + Lenis/GSAP/Motion)  
 **Date:** November 2026  
-**Auditor:** Senior Full-Stack QA Engineer  
-**Status:** PASS (100% Core Requirements Verified)
+**Status:** PASS
 
 ---
 
-## 1. Automated Build & Compilation Verification
+## 1. Automated Build & Code Quality Verification
+
+Verified after the final code edit (commit `556793b`):
 
 | Check | Tool / Command | Result | Notes |
 | :--- | :--- | :--- | :--- |
-| **TypeScript Validation** | `npx tsc --noEmit` | **PASS** | 0 type errors across codebase |
-| **Code Linting** | `npm run lint` (`eslint`) | **PASS** | 0 errors, 0 warnings |
-| **Turbopack Production Build** | `npm run build` | **PASS** | Static pages generated in 1.1s |
-| **Prerender Optimization** | Next.js SSG | **PASS** | `/`, `/_not-found`, `/robots.txt` static |
+| **TypeScript Validation** | `npx tsc --noEmit` | **PASS** | Exit code `0`, zero type errors |
+| **Code Linting** | `npm run lint` (`eslint`) | **PASS** | Exit code `0`, zero errors and zero warnings |
+| **Turbopack Production Build** | `npm run build` | **PASS** | Exit code `0`, static pages generated in 813ms |
+| **Prerender Optimization** | Next.js SSG | **PASS** | `/`, `/_not-found`, `/robots.txt`, `/sitemap.xml` static |
 | **API Route Generation** | Next.js Serverless | **PASS** | `/api/contact` dynamic endpoint |
-| **Sitemap Generation** | Next.js Metadata Route | **PASS** | `/sitemap.xml` generated |
+| **Theme & Copy Hygiene** | Source scans in `src/` | **PASS** | 0 stray dark-navy/blue tokens; 0 buzzword matches |
 
 ---
 
-## 2. API & Lead Processing Test Matrix
+## 2. Live Browser & Visual Verification
 
-All API endpoints were verified using automated HTTP assertions against the running production server:
+Verified against the production server (`next start -p 3000`) on `http://localhost:3000/`:
 
-### Test Case 1: Legitimate Lead Submission
-- **Request:** POST `/api/contact` with valid full name, email, company, service, budget, and description.
-- **Expected:** HTTP 200, `{ success: true, message: "..." }`.
-- **Actual:** HTTP 200 OK. Lead details verified and formatted. Safe fallback verified when `RESEND_API_KEY` is not populated.
-- **Result:** **PASS**
+| Area Verified | Viewport(s) | Result | Notes |
+| :--- | :--- | :--- | :--- |
+| **Hero 3-Line Headline** | `1280x800` | **PASS** | `"Have an idea?"` / `"Let's build"` / `"something real."` renders cleanly on 3 separate lines without overlap or clipping |
+| **White & Orange Palette Consistency** | `1280x800` | **PASS** | Zero leftover dark-navy or blue surfaces across Navbar, Hero, Principles, Services, About, Projects, Process, Why Us, Contact, and Footer |
+| **Services Tab Switching** | `1280x800` | **PASS** | Tested switching across `Web & App Development`, `Data Analytics & Dashboards`, and `Practical AI Integration`; overview panel updated cleanly |
+| **Console & Horizontal Overflow** | `1280x800` | **PASS** | Zero console errors; all sections fit cleanly within viewport (`1272px` content width, 0 horizontal overflow) |
 
-### Test Case 2: Validation Failure Handling
-- **Request:** POST `/api/contact` with malformed email (`"not-an-email"`), single-letter name, and message below 20 characters.
-- **Expected:** HTTP 400 Bad Request with field-level errors map.
-- **Actual:** HTTP 400 Bad Request returned with descriptive errors for `fullName`, `email`, `service`, and `message`.
-- **Result:** **PASS**
-
-### Test Case 3: Anti-Spam Honeypot Gate
-- **Request:** POST `/api/contact` with bot payload filling the hidden `websiteUrl` field.
-- **Expected:** Schema rejection / silent discard.
-- **Actual:** HTTP 400 Bad Request returned (`"Spam detected"` on `websiteUrl`).
-- **Result:** **PASS**
+*Note: Responsive multi-breakpoint checks (`1440x900`, `1024x768`, `768x1024`, `390x844`, `320x700`) and `/api/contact` HTTP tests were executed during Sprint 01.*
 
 ---
 
-## 3. Responsive & Multi-Breakpoint Testing Matrix
-
-The layout was verified across all 5 required screen viewports using headless browser image captures:
-
-| Viewport Resolution | Target Device Category | Overflow Checked | Navigation Drawer | Cards Resizing | Status |
-| :--- | :--- | :--- | :--- | :--- | :--- |
-| **1440 x 900** | Large Desktop | None (0px horizontal) | Desktop Header | 4-col / 3-col grid | **PASS** |
-| **1024 x 768** | Small Desktop / Tablet Landscape | None | Desktop Header | 2-col / 3-col grid | **PASS** |
-| **768 x 1024** | Tablet Portrait | None | Desktop / Collapsible | 2-col stacked grid | **PASS** |
-| **390 x 844** | Modern Smartphone (iPhone/Pixel) | None | Mobile Drawer Menu | 1-col fluid cards | **PASS** |
-| **320 x 700** | Compact Smartphone | None | Mobile Drawer Menu | 1-col fluid cards | **PASS** |
-
-### Visual Artifacts Generated in `docs/screenshots/`:
-1. `hero-desktop-1440x900.png` (275 KB)
-2. `tablet-landscape-1024x768.png` (249 KB)
-3. `tablet-portrait-768x1024.png` (221 KB)
-4. `mobile-390x844.png` (118 KB)
-5. `mobile-small-320x700.png` (86 KB)
-6. `services-section.png` (114 KB)
-7. `projects-section.png` (253 KB)
-8. `full-homepage-desktop.png` (314 KB)
-
----
-
-## 4. Accessibility & SEO Audit
+## 3. Accessibility & SEO Audit
 
 - **Skip to Content:** Included at top of DOM (`<a href="#main-content">`) for keyboard navigation.
 - **Semantic Structure:** Proper hierarchy using `<header>`, `<nav>`, `<main>`, `<section>`, `<article>`, `<footer>`.
-- **Contrast Ratios:** Primary text `#F8FAFC` on `#080F1F` background yields a contrast ratio of > 15:1 (well above WCAG AAA 7:1 threshold).
-- **Reduced Motion:** Explicit `@media (prefers-reduced-motion: reduce)` block in `globals.css` overrides animation durations to 0.01ms.
-- **Schema & Structured Data:** Valid `Organization`, `WebSite`, and `ProfessionalService` JSON-LD embedded in the root layout `<head>`.
-- **Open Graph & Twitter Cards:** Configured with vector branding, custom titles, and fallback dimensions.
+- **Contrast & Readability:** High-contrast `#111827` headings and `#4B5563` body text on `#FFFFFF` / `#FAFAFA` backgrounds, paired with `#EA580C` / `#C2410C` orange accents and soft `#FFF7ED` tints.
+- **Reduced Motion:** Explicit `@media (prefers-reduced-motion: reduce)` rule in `globals.css` and `matchMedia` checks in GSAP/Lenis components.
+- **Schema & Structured Data:** Valid `Organization`, `WebSite`, and `ProfessionalService` JSON-LD embedded in `src/app/layout.tsx`.
+- **Open Graph & Twitter Cards:** Configured with White & Orange branding (`public/og-image.svg`, `public/og-image.png`).
 
 ---
 
-## 5. Security & Isolation Verification
+## 4. Security & Workspace Isolation
 
-- [x] No secrets, private tokens, or Resend keys stored in Git (`.gitignore` enforces `.env*` exclusion).
-- [x] CaterFlow deployment (`caterflow-chi.vercel.app`) was untouched and completely preserved.
+- [x] No secrets, private tokens, or Resend keys stored in Git (`.gitignore` excludes `.env*`).
+- [x] CaterFlow deployment (`caterflow-chi.vercel.app`) untouched and preserved.
 - [x] No unverified client logos, fake metrics, or fabricated testimonials included.
 - [x] Security response headers configured in `vercel.json`.

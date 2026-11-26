@@ -1,7 +1,7 @@
-# TRACE Labs — Premium Business Landing Page & Agency Platform
+# TRACE Labs — Digital Studio Landing Page & Portfolio Platform
 
 > **Turn Ideas Into Impact.**  
-> *We transform business challenges into digital solutions through software engineering, data intelligence, AI, and automation.*
+> *We build web software, data tools, practical AI, and workflow automations that solve real problems for your business.*
 
 [![Next.js 16](https://img.shields.io/badge/Next.js-16.4.6-000000?style=flat&logo=next.js&logoColor=white)](https://nextjs.org/)
 [![TypeScript](https://img.shields.io/badge/TypeScript-5.0-3178C6?style=flat&logo=typescript&logoColor=white)](https://www.typescriptlang.org/)
@@ -14,44 +14,45 @@
 
 ## 1. Executive Summary
 
-**TRACE Labs** is a specialized digital solutions studio catering to startups, SMEs, fast-moving entrepreneurs, and international organizations seeking high-velocity digital execution.
+**TRACE Labs** is a digital studio working with founders, small businesses, and growing teams to build custom web software, data dashboards, practical AI tools, and workflow automation.
 
-This repository houses the modern, high-performance web platform engineered to serve as both the primary business lead generation engine for TRACE Labs and an authoritative Upwork portfolio demonstration of senior full-stack development, UI/UX design, and defensive software architecture.
+This repository contains the official TRACE Labs website, built for business lead generation and as a live engineering portfolio showcase using Next.js App Router, TypeScript, Tailwind CSS v4, GSAP, Framer Motion, Lenis, React Hook Form, Zod, and Resend.
 
 ---
 
-## 2. Brand & Design System
+## 2. Brand & Design System (White & Orange)
 
 ### Visual Identity
-- **Primary Background:** `#080F1F` (Deep Slate Navy)
-- **Secondary Surface:** `#101C32` (Deep Navy Layer)
-- **Card Background:** `#0C172E` (Frosted Bordered Surface)
-- **Primary Accent:** `#2563EB` (Electric Blue)
-- **Highlight Color:** `#60A5FA` (Luminous Sky Blue)
-- **Primary Text:** `#F8FAFC` (Clean High-Contrast White)
-- **Secondary Text:** `#94A3B8` (Muted Slate)
+- **Primary Canvas:** `#FFFFFF` (Crisp White)
+- **Secondary Alternating Surface:** `#FAFAFA` (Soft Warm Off-White)
+- **Tinted Accent Surface:** `#FFF7ED` / `#FFEDD5` (Soft Orange Tint)
+- **Borders:** `#E5E7EB` (Subtle Neutral Hairline) & `#FED7AA` (Accent Border)
+- **Primary Orange Accent:** `#EA580C` (Vibrant Orange) / `#C2410C` (Hover & Deep Orange)
+- **Highlight Orange:** `#F97316`
+- **Primary Text:** `#111827` (High-Contrast Charcoal)
+- **Secondary Text:** `#4B5563` / `#6B7280` (Readable Slate Gray)
 
 ### Typography
-- **Headings:** `Space Grotesk` (via `next/font/google` with zero layout shift)
-- **Body:** `Inter` (via `next/font/google` optimized for readability)
+- **Headings:** `Space Grotesk` (via `next/font/google`)
+- **Body:** `Inter` (via `next/font/google`)
 
 ---
 
 ## 3. Implemented Sections
 
-1. **Header & Navbar:** Responsive navigation with brand emblem, sticky blur header on scroll, active section indicator, desktop CTA, and an accessible mobile slide-out drawer.
-2. **Hero Section:** High-contrast headline (*"Build Smarter. Create Impact. Scale Beyond."*), authentic positioning copy, dual CTAs (*Start a Project* & *Explore Our Work*), and an interactive technology console visualization.
-3. **Value Proposition:** 4 grounded principles (*Business-Driven Solutions*, *Scalable Technology*, *Practical Innovation*, *Collaborative Development*), avoiding vanity metrics and fabricated stats.
-4. **Services Grid:** 4 comprehensive capability modules (*Web & Application Development*, *Data Analytics & BI*, *AI Solutions & Integration*, *Business Process Automation*) with checklists and interactive inquiry pre-fill actions.
-5. **About Section:** Transparent, honest narrative positioning TRACE Labs as an agile technical studio building bespoke software while advancing proprietary product lines.
-6. **Featured Projects:** Verified case studies featuring:
-   - **CaterFlow:** Adaptive E-Catering Management Application (*Laravel, PHP, Blade, Tailwind CSS, Alpine.js* — [Live Demo](https://caterflow-chi.vercel.app/))
-   - **Foresight IQ:** Predictive Time-Series Forecasting Platform (*Python, FastAPI, Scikit-Learn, React*)
-   - **TRACE Labs Platform:** Next.js App Router Agency Architecture (*Next.js 16, TypeScript, Tailwind, Resend*)
-7. **Development Process:** 4-stage agile lifecycle (*01 Discover, 02 Strategize, 03 Build, 04 Deliver*) with responsive connected progress line and deliverable breakdowns.
-8. **Why Choose Us:** 6 commercial and engineering pillars detailing structured typing, zero over-engineering, transparent client access, and post-launch enhancement.
-9. **Contact & Lead Pipeline:** Full React Hook Form + Zod validated form with anti-spam honeypot, accessible error states, loading feedback, and Resend email dispatch integration.
-10. **Footer & Legal:** Brand identity, contact SLA notice, verified social links (GitHub, LinkedIn, Upwork), accessible Privacy Policy modal, and back-to-top interaction.
+1. **Header & Navbar:** Sticky glass header on scroll, TRACE Labs emblem, scroll-spy pill navigation (`Home`, `Services`, `About`, `Projects`, `Process`, `Contact`), `Let's Talk` CTA, and accessible mobile drawer.
+2. **Hero Section:** Masked 3-line display headline (*"Have an idea? / Let's build / something real."*), concise positioning, `Start a Project` & `See Our Work` CTAs, interactive `SYS://ARCH.RUNBOOK` overview card, and 4-column capability footer band.
+3. **Principles (`03 // PRINCIPLES`):** Four practical principles (*Built around your business*, *Code your team can keep*, *Useful tech, not hype*, *Direct access to the builders*).
+4. **Services (`01 // SERVICES`):** Interactive discipline selector and detail view for four core services (*Web & App Development*, *Data Analytics & Dashboards*, *Practical AI Integration*, *Workflow Automation*) with architecture schematics and direct pre-filled inquiry actions.
+5. **About (`04 // ABOUT US`):** Clear studio positioning (*"A small studio by choice"*) and three engineering commitments (*Built to last*, *Honest advice first*, *Automation where it helps*).
+6. **Selected Projects (`02 // WORK`):** Filterable showcase (`All Projects`, `Live Product`, `In-House R&D`, `Studio Site`) featuring:
+   - **CaterFlow:** Online Catering Ordering & Kitchen Dispatch App (*Laravel, PHP, Blade, Tailwind CSS, Alpine.js* — [Live Demo](https://caterflow-chi.vercel.app/))
+   - **Foresight IQ:** Time-Series Demand Forecasting Prototype (*Python, FastAPI, Pandas, Scikit-Learn, React*)
+   - **TRACE Labs Website:** Custom Next.js 16 studio website (*Next.js, React, TypeScript, Tailwind CSS, Framer Motion, Resend*)
+7. **Process (`05 // PROCESS`):** Four-stage delivery flow (*Understand the problem*, *Pick the right plan*, *Build and test in weekly steps*, *Launch and stick around*) with scroll-linked progress line and clear deliverables.
+8. **Why Us (`06 // WHY US`):** Six-cell studio standard grid highlighting direct communication, simple architecture, careful typing, and post-launch support.
+9. **Contact (`07 // CONTACT`):** React Hook Form + Zod validated form with anti-spam honeypot, budget & service selection, accessible error/success feedback, and Resend email dispatch.
+10. **Footer & Legal:** Global availability badge, verified links (GitHub, LinkedIn, Upwork), plain-English Privacy Policy modal, and smooth back-to-top button.
 
 ---
 
@@ -97,7 +98,7 @@ CONTACT_RECEIVER_EMAIL=contact@tracelabs.dev
 NEXT_PUBLIC_SITE_URL=https://tracelabs.dev
 ```
 
-*Note: If `RESEND_API_KEY` is not provided, the contact API runs in safe mode, logging leads to server telemetry while keeping the application fully functional and buildable.*
+*Note: If `RESEND_API_KEY` is not provided, `/api/contact` runs in safe mode, logging leads to server telemetry while keeping the form functional.*
 
 ---
 
@@ -133,4 +134,4 @@ npm run start
 
 ## 8. License
 
-Copyright &copy; 2026 TRACE Labs. All rights reserved.
+Copyright &copy; 2026 TRACE Labs Digital Solutions. All rights reserved.

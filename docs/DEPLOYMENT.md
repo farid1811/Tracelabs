@@ -63,10 +63,11 @@ vercel --prod
 
 ## 4. Post-Deployment Verification Checklist
 
-1. [ ] Homepage renders with dark navy `#080F1F` background and electric blue accents.
-2. [ ] Navigation links scroll smoothly to each section anchor.
+1. [ ] Homepage renders with the clean White (`#FFFFFF`) & Orange (`#EA580C`) design system and 3-line Hero headline.
+2. [ ] Navigation links scroll smoothly to each section anchor via Lenis.
 3. [ ] Mobile drawer menu opens and closes cleanly on touch devices.
-4. [ ] Project filter tabs toggle between all, client production, and internal R&D.
-5. [ ] Contact form validates inputs properly and dispatches email via Resend.
-6. [ ] `/robots.txt` and `/sitemap.xml` return valid HTTP 200 responses.
-7. [ ] Social sharing preview renders with title, description, and vector branding.
+4. [ ] Services interactive selector updates the architecture schematic and pre-fills the contact form.
+5. [ ] Project filter tabs toggle between All Projects, Live Product, In-House R&D, and Studio Site.
+6. [ ] Contact form validates inputs properly and dispatches email via Resend.
+7. [ ] `/robots.txt` and `/sitemap.xml` return valid HTTP 200 responses.
+8. [ ] Social sharing preview renders with title, description, and White & Orange branding.

@@ -3,54 +3,54 @@
 ## Section-by-Section Feature Breakdown
 
 ### Section 01: Navbar
-- **Brand Identity:** Interactive vector geometric emblem with responsive typography.
-- **Sticky Blur Header:** Automatically applies backdrop blur, dark background opacity, and subtle border upon scrolling past 20px.
-- **Scroll Spy:** Automatically detects the visible section and highlights the active navigation pill.
-- **Desktop CTA:** Direct "Get Started" button routing to the contact anchor.
-- **Mobile Drawer:** Accessible slide-out menu with smooth entrance, body scroll-lock, and escape key listener.
+- **Brand Identity:** Crisp White & Orange TRACE Labs vector emblem and `Digital Studio` sub-label.
+- **Sticky Header:** Applies clean white backdrop blur and subtle border upon scrolling past 20px.
+- **Scroll Spy:** Detects the visible section and animates the active navigation pill (`Home`, `Services`, `About`, `Projects`, `Process`, `Contact`).
+- **Desktop CTA:** Direct `Let's Talk` button scrolling smoothly to `#contact`.
+- **Mobile Drawer:** Slide-out menu with body scroll-lock and keyboard accessibility.
 
 ### Section 02: Hero
-- **Direct Commercial Messaging:** Headline *"Build Smarter. Create Impact. Scale Beyond."* paired with the authentic TRACE Labs positioning.
-- **Interactive Tech Architecture Console:** Displays real-time operational status, stack latency metrics, 100% strict type safety badge, and clean architectural pseudo-code.
-- **Capability Tags:** Quick indicator badges for Software Engineering, Data Intelligence, AI Solutions, and Automation.
+- **Human-Centered Messaging:** Masked 3-line display headline (*"Have an idea? / Let's build / something real."*) paired with plain-English studio positioning.
+- **Interactive Studio Card (`SYS://ARCH.RUNBOOK`):** Clean White & Orange summary panel showing stack latency, strict TypeScript coverage, runtime stack, and execution flow.
+- **Capability Band:** Quick overview strip for `Web & Software`, `Data & BI`, `Practical AI`, and `Automation`.
 
-### Section 03: Value Proposition
-- **Guiding Principles:** 4 pillars: Business-Driven Solutions, Scalable Technology, Practical Innovation, and Collaborative Development.
-- **Anti-Hype Policy:** Zero fabricated client statistics, percentages, or vanity metrics.
+### Section 03: Principles (`03 // PRINCIPLES`)
+- **Four Core Values:** *Built around your business*, *Code your team can keep*, *Useful tech, not hype*, and *Direct access to the builders*.
+- **No Fake Claims:** Zero fabricated metrics, fake client logos, or inflated numbers.
 
-### Section 04: Services
-- **4 In-Depth Capability Modules:**
-  1. Web & Application Development
-  2. Data Analytics & Business Intelligence
-  3. AI Solutions & Integration
-  4. Business Process Automation
-- **Interactive Inquiries:** Clicking "Inquire About This Service" scrolls down to the contact form and automatically pre-selects the appropriate service.
+### Section 04: Services (`01 // SERVICES`)
+- **Four Interactive Service Modules:**
+  1. `Web & App Development`
+  2. `Data Analytics & Dashboards`
+  3. `Practical AI Integration`
+  4. `Workflow Automation`
+- **Interactive Overview Panel:** Selecting any service updates the architecture diagram, deliverables checklist, and `Discuss This Service` CTA (which scrolls to `#contact` and pre-selects that service).
 
-### Section 05: About
-- **Authentic Agency Positioning:** Positions TRACE Labs as an agile technical studio with dedicated senior engineers building client solutions while developing proprietary software products.
-- **No False Claims:** Explicitly avoids representing the studio as a bloated legacy agency.
+### Section 05: About (`04 // ABOUT US`)
+- **Studio Narrative:** *"A small studio by choice"* — explains working directly with the engineers planning and building the product without agency layers.
+- **Three Commitments:** *Built to last*, *Honest advice first*, and *Automation where it helps*.
 
-### Section 06: Featured Projects
-- **Verified Portfolio Case Studies:**
-  - **CaterFlow:** Live production catering orchestration application (*Laravel, PHP, Blade, Tailwind, Alpine.js* — verified link: `https://caterflow-chi.vercel.app/`).
-  - **Foresight IQ:** Predictive time-series forecasting engine (*Python, FastAPI, Scikit-Learn, React*).
-  - **TRACE Labs Website:** Showcase Next.js App Router digital agency architecture.
-- **Category Filter Tabs:** Toggle between All Projects, Client Production, Internal R&D, and Showcase.
+### Section 06: Selected Projects (`02 // WORK`)
+- **Projects:**
+  - **CaterFlow (`Live Product`):** Online Catering Ordering & Kitchen Dispatch App (*Laravel, PHP, Blade, Tailwind CSS, Alpine.js* — `https://caterflow-chi.vercel.app/`).
+  - **Foresight IQ (`In-House R&D`):** Time-Series Demand Forecasting Prototype (*Python, FastAPI, Pandas, Scikit-Learn, React*).
+  - **TRACE Labs Website (`Studio Site`):** Custom Next.js 16 studio platform (*Next.js, React, TypeScript, Tailwind CSS, Framer Motion, Resend*).
+- **Category Filter Tabs:** Toggle between `All Projects`, `Live Product`, `In-House R&D`, and `Studio Site`.
 
-### Section 07: Development Process
-- **4-Stage Agile Timeline:** 01 Discover, 02 Strategize, 03 Build, 04 Deliver.
-- **Deliverables Breakdown:** Detailed checklist of technical outputs for each phase.
+### Section 07: Process (`05 // PROCESS`)
+- **Four-Stage Flow:** *Understand the problem*, *Pick the right plan*, *Build and test in weekly steps*, and *Launch and stick around*.
+- **Deliverables List:** Plain-English deliverables listed under `What you get` for each stage.
 
-### Section 08: Why Choose Us
-- **6 Differentiators:** Business-Oriented Thinking, Practical Technology, Structured Engineering, Scalable Architecture, Transparent Communication, Continuous Improvement.
+### Section 08: Why Us (`06 // WHY US`)
+- **Six Working Standards:** *Business goals come first*, *Simple over over-engineered*, *Careful code, no shortcuts*, *Ready for real traffic*, *Direct communication*, and *Support after launch*.
 
-### Section 09: Contact & Lead Ingestion
-- **Form Fields:** Full Name, Email, Company Name (optional), Service Required (dropdown), Project Budget (optional), Project Description.
-- **Spam Protection:** Silent honeypot field (`websiteUrl`) that catches and rejects bot submissions.
-- **Validation:** React Hook Form + Zod schema validation client-side and server-side.
-- **Resend Integration:** Connects to Resend email relay with safe fallback mode if credentials are not yet configured.
+### Section 09: Contact (`07 // CONTACT`)
+- **Form Fields:** Full Name, Email Address, Company Name (optional), Project Budget (optional), Service selection, and Project Description.
+- **Spam Protection:** Hidden honeypot field (`websiteUrl`) that silently catches automated spam submissions.
+- **Validation:** React Hook Form + Zod validation on both client and `/api/contact`.
+- **Resend Integration:** Sends White & Orange HTML emails via Resend, with safe telemetry logging when `RESEND_API_KEY` is omitted.
 
 ### Section 10: Footer & Legal
-- **Direct Contact Information:** Verified `contact@tracelabs.dev` link.
-- **Verified Socials:** Links to GitHub, LinkedIn, and Upwork.
-- **Accessible Privacy Policy Modal:** Complete disclosure covering information collection, usage, third-party services, and user rights.
+- **Direct Contact:** Verified `contact@tracelabs.dev` link and `Start a Conversation` action.
+- **Social Profiles:** Links to GitHub, LinkedIn, and Upwork.
+- **Privacy Policy Modal:** Plain-English modal explaining collection, usage, security, third-party services, and user rights.

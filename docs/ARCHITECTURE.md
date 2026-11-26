@@ -2,11 +2,11 @@
 
 ## 1. Architectural Philosophy
 
-The **TRACE Labs Website Platform** is engineered following modern, production-grade cloud architectural principles:
-- **Server-Driven Performance:** Leveraging Next.js 16 App Router for sub-second Initial Server Response and Static Site Generation (SSG).
-- **Type-Safe Boundary Design:** Strict TypeScript across component props, data models, and Zod schemas shared symmetrically between client-side forms and serverless route handlers.
-- **Defensive Error Handling:** Graceful degradation of third-party integrations (e.g. Resend email dispatch) to prevent unhandled rejections from crashing user experiences.
-- **Component Isolation:** Modular separation of concerns into layout components, domain-specific section blocks, UI primitives, and typed configuration constants.
+The **TRACE Labs Website Platform** is built with modern, production-grade web architecture:
+- **Static-First Performance:** Uses Next.js 16 App Router with Static Site Generation (SSG) for fast initial response and clean metadata/SEO output.
+- **Type-Safe Boundaries:** Strict TypeScript across component props, data models, and Zod schemas shared between client forms and serverless route handlers.
+- **Coordinated Motion Stack:** Separates scroll smoothing (**Lenis**), scroll-triggered editorial reveals (**GSAP + ScrollTrigger**), and UI micro-interactions (**Framer Motion**) to avoid animation conflicts.
+- **Defensive Error Handling:** Graceful fallback on email dispatch (`RESEND_API_KEY` optional in local/preview modes) with clear user feedback.
 
 ---
 
@@ -14,25 +14,27 @@ The **TRACE Labs Website Platform** is engineered following modern, production-g
 
 ```
 trace-labs-website/
-├── public/                     # Static public assets (SVG logos, icons, favicon)
-│   ├── logo.svg                # Vector brand emblem
-│   ├── og-image.svg            # 1200x630 vector open-graph asset
-│   └── og-image.png            # Static binary fallback for crawlers
+├── public/                     # Static public assets (SVG logos, icons, OG graphics)
+│   ├── logo.svg                # White & Orange vector brand emblem
+│   ├── og-image.svg            # 1200x630 White & Orange vector open-graph asset
+│   └── og-image.png            # Static PNG fallback for crawlers
 ├── src/
 │   ├── app/                    # Next.js App Router root
 │   │   ├── api/                # Serverless route handlers
 │   │   │   └── contact/
-│   │   │       └── route.ts    # POST endpoint for lead validation & Resend
-│   │   ├── globals.css         # Tailwind v4 @theme, custom scrollbar, animations
-│   │   ├── layout.tsx          # Root layout, fonts, JSON-LD schema, Navbar/Footer
-│   │   ├── page.tsx            # Main landing page assembling all 10 sections
-│   │   ├── not-found.tsx       # Custom branded 404 page
+│   │   │       └── route.ts    # POST endpoint for Zod validation, honeypot & Resend
+│   │   ├── globals.css         # Tailwind v4 @theme tokens (White & Orange), Lenis & GSAP utilities
+│   │   ├── layout.tsx          # Root layout, Google Fonts, JSON-LD schema, SmoothScrollProvider
+│   │   ├── page.tsx            # Main landing page assembling all sections
+│   │   ├── not-found.tsx       # Branded 404 page
 │   │   ├── robots.ts           # Dynamic robots.txt generator
 │   │   └── sitemap.ts          # Dynamic XML sitemap generator
 │   ├── components/
 │   │   ├── layout/             # Global layout components
-│   │   │   ├── Navbar.tsx      # Sticky header with mobile drawer
-│   │   │   └── Footer.tsx      # Global footer with links & modal trigger
+│   │   │   ├── Navbar.tsx      # Sticky header, scroll-spy pill nav & mobile drawer
+│   │   │   └── Footer.tsx      # Global footer with links & privacy modal trigger
+│   │   ├── providers/
+│   │   │   └── SmoothScrollProvider.tsx # Single centralized Lenis + GSAP ScrollTrigger bridge
 │   │   ├── sections/           # Dedicated homepage section components
 │   │   │   ├── Hero.tsx
 │   │   │   ├── ValueProposition.tsx
@@ -46,9 +48,9 @@ trace-labs-website/
 │   │       ├── SectionHeading.tsx
 │   │       └── PrivacyPolicyModal.tsx
 │   ├── lib/
-│   │   └── constants.ts        # Brand data, navigation, services, projects, process
+│   │   └── constants.ts        # Brand copy, navigation, services, projects, process & principles
 │   └── types/
-│       └── index.ts            # Zod validation schema & TypeScript definitions
+│       └── index.ts            # Zod validation schema & TypeScript interfaces
 ├── docs/                       # Architecture, setup, QA & portfolio documentation
 ├── vercel.json                 # Vercel deployment & security headers configuration
 └── package.json                # Project dependencies & scripts
@@ -100,13 +102,12 @@ trace-labs-website/
 ## 4. Key Design Decisions
 
 ### A. Next.js 16 with Turbopack
-- Next.js 16 provides optimized static prerendering, enhanced bundle splitting, and zero runtime layout shift via `next/font/google`.
-- Turbopack ensures fast local compilation cycles and consistent build artifacts.
+- Provides static prerendering for `/`, `/_not-found`, `/robots.txt`, and `/sitemap.xml`, alongside zero-CLS typography via `next/font/google`.
 
-### B. Tailwind CSS v4 Theme Architecture
-- Uses the `@theme` directive directly within CSS to provide native CSS variable bindings for color tokens and typography without unnecessary JS runtime overhead.
-- Strictly adheres to the `#080F1F` dark navy design system requested for TRACE Labs.
+### B. White & Orange Design System (Tailwind CSS v4)
+- Uses native `@theme` variables in `src/app/globals.css` built around clean white (`#FFFFFF`), alternating soft warm-gray (`#FAFAFA`), crisp neutral borders (`#E5E7EB`), charcoal text (`#111827` / `#4B5563`), and signature orange accents (`#EA580C`, `#F97316`, `#FFF7ED`).
 
-### C. Client vs. Server Component Partitioning
-- Static promotional sections (`ValueProposition`, `About`, `DevelopmentProcess`, `WhyChooseUs`) are implemented as lightweight Server Components where possible, minimizing client-side hydration cost.
-- Interactive sections (`Navbar`, `FeaturedProjects`, `Contact`, `Footer`) are designated `"use client"` to handle scroll events, filter tabs, modal state, and form submissions.
+### C. Motion & Scroll Architecture
+- **Lenis (`SmoothScrollProvider`)** provides a single global smooth-scroll instance hooked into `gsap.ticker` and synchronized with `ScrollTrigger.update`, while respecting `prefers-reduced-motion`.
+- **GSAP + ScrollTrigger** handles the Hero entrance timeline, `.text-mask` line reveals, section scroll triggers, and desktop process progress bar.
+- **Framer Motion** handles interactive button feedback, `layoutId` pill indicators in `Navbar`, `Services`, and `FeaturedProjects`, and the mobile drawer transitions.
