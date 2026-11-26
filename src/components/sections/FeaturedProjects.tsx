@@ -76,13 +76,13 @@ export function FeaturedProjects() {
   const getClassificationTag = (classification: string) => {
     switch (classification) {
       case "Live Product":
-        return "text-emerald-400 border-emerald-500/30 bg-emerald-500/10";
+        return "text-[#C2410C] border-orange-300 bg-orange-50";
       case "Internal R&D":
-        return "text-amber-400 border-amber-500/30 bg-amber-500/10";
+        return "text-neutral-700 border-neutral-300 bg-neutral-100";
       case "Showcase Platform":
-        return "text-blue-400 border-blue-500/30 bg-blue-500/10";
+        return "text-[#EA580C] border-orange-200 bg-white";
       default:
-        return "text-white border-white/20 bg-white/5";
+        return "text-neutral-700 border-neutral-200 bg-neutral-50";
     }
   };
 
@@ -91,20 +91,20 @@ export function FeaturedProjects() {
       ref={sectionRef}
       id="projects"
       aria-label="Selected Projects"
-      className="py-28 bg-[#080F1F] relative border-b border-white/[0.06]"
+      className="py-28 bg-white relative border-b border-neutral-200"
     >
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         {/* Section Header */}
         <div ref={headingRef} className="max-w-3xl mb-14">
-          <div className="font-mono text-xs text-[#60A5FA] uppercase tracking-widest mb-3 flex items-center gap-2">
+          <div className="font-mono text-xs text-[#EA580C] font-semibold uppercase tracking-widest mb-3 flex items-center gap-2">
             <span>02 // WORK</span>
-            <span className="h-px w-8 bg-[#60A5FA]/30" />
+            <span className="h-px w-8 bg-orange-300" />
             <span>SELECTED PROJECTS</span>
           </div>
-          <h2 className="text-3xl sm:text-5xl font-extrabold text-white font-[family-name:var(--font-space-grotesk)] tracking-tight leading-tight">
+          <h2 className="text-3xl sm:text-5xl font-extrabold text-neutral-900 font-[family-name:var(--font-space-grotesk)] tracking-tight leading-tight">
             Things we&apos;ve built
           </h2>
-          <p className="mt-4 text-base sm:text-lg text-[#94A3B8] leading-relaxed">
+          <p className="mt-4 text-base sm:text-lg text-neutral-600 leading-relaxed">
             A look at recent projects we&apos;ve designed and built, from live web apps to internal prototypes and our own studio site.
           </p>
 
@@ -120,13 +120,15 @@ export function FeaturedProjects() {
                 key={tab.id}
                 onClick={() => setActiveFilter(tab.id)}
                 className={`relative px-4 py-1.5 rounded-full text-xs font-mono font-medium transition-colors ${
-                  activeFilter === tab.id ? "text-white" : "text-[#94A3B8] hover:text-white"
+                  activeFilter === tab.id
+                    ? "text-white"
+                    : "text-neutral-600 hover:text-neutral-900 bg-neutral-100"
                 }`}
               >
                 {activeFilter === tab.id && (
                   <motion.div
                     layoutId="active-project-filter"
-                    className="absolute inset-0 bg-[#2563EB] rounded-full -z-10 shadow-sm"
+                    className="absolute inset-0 bg-[#EA580C] rounded-full -z-10 shadow-xs"
                     transition={{ type: "spring", stiffness: 350, damping: 30 }}
                   />
                 )}
@@ -137,7 +139,7 @@ export function FeaturedProjects() {
         </div>
 
         {/* Asymmetric Showcase Container */}
-        <div ref={projectsContainerRef} className="space-y-12">
+        <div ref={projectsContainerRef} className="space-y-10">
           {filteredProjects.map((project, idx) => {
             const isFeaturedHero = idx === 0 && activeFilter === "all";
 
@@ -145,7 +147,7 @@ export function FeaturedProjects() {
               <article
                 key={project.id}
                 className={`project-card studio-surface rounded-2xl overflow-hidden transition-all duration-300 ${
-                  isFeaturedHero ? "p-8 sm:p-10 border-white/[0.12]" : "p-7 sm:p-8"
+                  isFeaturedHero ? "p-8 sm:p-10" : "p-7 sm:p-8"
                 }`}
               >
                 <div
@@ -155,8 +157,8 @@ export function FeaturedProjects() {
                 >
                   {/* Left Metadata & Highlights */}
                   <div className={isFeaturedHero ? "lg:col-span-7 space-y-5" : "lg:col-span-6 space-y-4"}>
-                    <div className="flex items-center gap-3">
-                      <span className="font-mono text-xs text-[#60A5FA]">PROJECT // 0{idx + 1}</span>
+                    <div className="flex items-center gap-3 flex-wrap">
+                      <span className="font-mono text-xs font-bold text-[#EA580C]">PROJECT // 0{idx + 1}</span>
                       <span
                         className={`font-mono text-[10px] uppercase tracking-wider px-2.5 py-0.5 rounded-full border ${getClassificationTag(
                           project.classification
@@ -164,33 +166,33 @@ export function FeaturedProjects() {
                       >
                         {project.classification}
                       </span>
-                      <span className="font-mono text-xs text-[#94A3B8] hidden sm:inline">
+                      <span className="font-mono text-xs text-neutral-500 hidden sm:inline">
                         {project.category}
                       </span>
                     </div>
 
                     <div>
-                      <h3 className="text-2xl sm:text-3xl font-extrabold text-white font-[family-name:var(--font-space-grotesk)]">
+                      <h3 className="text-2xl sm:text-3xl font-extrabold text-neutral-900 font-[family-name:var(--font-space-grotesk)]">
                         {project.title}
                       </h3>
-                      <p className="font-mono text-xs text-[#60A5FA] mt-1">
+                      <p className="font-mono text-xs text-[#EA580C] font-medium mt-1">
                         {project.subtitle}
                       </p>
                     </div>
 
-                    <p className="text-sm sm:text-base text-[#94A3B8] leading-relaxed">
+                    <p className="text-sm sm:text-base text-neutral-600 leading-relaxed">
                       {project.description}
                     </p>
 
                     {/* Highlights */}
                     <div className="space-y-2 pt-2">
-                      <div className="font-mono text-xs text-white/70 uppercase tracking-wider">
+                      <div className="font-mono text-xs text-neutral-500 uppercase tracking-wider">
                         What we built
                       </div>
-                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs text-[#94A3B8]">
+                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs text-neutral-700">
                         {project.highlights.map((h, i) => (
                           <div key={i} className="flex items-start gap-2">
-                            <Check className="w-3.5 h-3.5 text-[#60A5FA] shrink-0 mt-0.5" />
+                            <Check className="w-3.5 h-3.5 text-[#EA580C] shrink-0 mt-0.5" />
                             <span>{h}</span>
                           </div>
                         ))}
@@ -202,7 +204,7 @@ export function FeaturedProjects() {
                       {project.technologies.map((t) => (
                         <span
                           key={t}
-                          className="px-2.5 py-1 rounded bg-[#080F1F] text-[11px] font-mono text-[#94A3B8] border border-white/[0.06]"
+                          className="px-2.5 py-1 rounded bg-[#FAFAFA] text-[11px] font-mono text-neutral-700 border border-neutral-200"
                         >
                           {t}
                         </span>
@@ -218,13 +220,13 @@ export function FeaturedProjects() {
                           href={project.demoUrl}
                           target={project.demoUrl.startsWith("http") ? "_blank" : "_self"}
                           rel={project.demoUrl.startsWith("http") ? "noopener noreferrer" : undefined}
-                          className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl text-xs font-semibold uppercase tracking-wider font-mono text-white bg-[#2563EB] hover:bg-[#1D4ED8] transition-colors shadow-sm"
+                          className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl text-xs font-semibold uppercase tracking-wider font-mono text-white bg-[#EA580C] hover:bg-[#C2410C] transition-colors shadow-xs"
                         >
                           <span>{project.demoUrl.startsWith("http") ? "View Live Demo" : "Back to Top"}</span>
                           <ExternalLink className="w-3.5 h-3.5" />
                         </motion.a>
                       ) : (
-                        <span className="font-mono text-xs text-[#94A3B8]">
+                        <span className="font-mono text-xs text-neutral-500">
                           In-House R&amp;D Prototype
                         </span>
                       )}
@@ -233,16 +235,16 @@ export function FeaturedProjects() {
 
                   {/* Right Schematic Visual Preview */}
                   <div className={isFeaturedHero ? "lg:col-span-5" : "lg:col-span-6"}>
-                    <div className="p-6 rounded-xl bg-[#080F1F] border border-white/[0.08] relative overflow-hidden font-mono text-xs">
+                    <div className="p-6 rounded-xl bg-[#FAFAFA] border border-neutral-200 relative overflow-hidden font-mono text-xs">
                       {/* Architectural Mockup Header */}
-                      <div className="flex items-center justify-between pb-3 border-b border-white/[0.06] mb-4">
+                      <div className="flex items-center justify-between pb-3 border-b border-neutral-200 mb-4">
                         <div className="flex items-center gap-2">
-                          {project.id === "caterflow" && <Layers className="w-4 h-4 text-[#60A5FA]" />}
-                          {project.id === "foresight-iq" && <Sparkles className="w-4 h-4 text-amber-400" />}
-                          {project.id === "trace-labs-platform" && <Code2 className="w-4 h-4 text-blue-400" />}
-                          <span className="text-white font-semibold">{project.title.toLowerCase()}://app</span>
+                          {project.id === "caterflow" && <Layers className="w-4 h-4 text-[#EA580C]" />}
+                          {project.id === "foresight-iq" && <Sparkles className="w-4 h-4 text-[#EA580C]" />}
+                          {project.id === "trace-labs-platform" && <Code2 className="w-4 h-4 text-[#EA580C]" />}
+                          <span className="text-neutral-900 font-semibold">{project.title.toLowerCase()}://app</span>
                         </div>
-                        <span className="text-[10px] text-emerald-400 uppercase tracking-wider">
+                        <span className="text-[10px] text-[#C2410C] bg-orange-50 border border-orange-200 px-2 py-0.5 rounded-full font-semibold uppercase tracking-wider">
                           READY
                         </span>
                       </div>
@@ -250,75 +252,72 @@ export function FeaturedProjects() {
                       {/* Mockup Body Content */}
                       {project.id === "caterflow" && (
                         <div className="space-y-3">
-                          <div className="p-3 rounded bg-[#0C172E] border border-white/[0.06]">
-                            <div className="text-[#94A3B8] text-[10px]">ORDER ORCHESTRATION</div>
-                            <div className="text-white font-bold text-sm">Real-time Kitchen Dispatch</div>
+                          <div className="p-3 rounded bg-white border border-neutral-200">
+                            <div className="text-neutral-500 text-[10px]">ORDER ORCHESTRATION</div>
+                            <div className="text-neutral-900 font-bold text-sm">Real-time Kitchen Dispatch</div>
                           </div>
                           <div className="grid grid-cols-2 gap-2 text-[10px]">
-                            <div className="p-2 rounded bg-[#0C172E] border border-white/[0.06]">
-                              <span className="text-[#94A3B8] block">MENU TIERS</span>
-                              <span className="text-[#60A5FA] font-bold">Dynamic Pricing</span>
+                            <div className="p-2.5 rounded bg-orange-50/70 border border-orange-200">
+                              <span className="text-neutral-500 block">MENU TIERS</span>
+                              <span className="text-[#EA580C] font-bold">Dynamic Pricing</span>
                             </div>
-                            <div className="p-2 rounded bg-[#0C172E] border border-white/[0.06]">
-                              <span className="text-[#94A3B8] block">STACK</span>
-                              <span className="text-white font-bold">Laravel + Alpine</span>
+                            <div className="p-2.5 rounded bg-white border border-neutral-200">
+                              <span className="text-neutral-500 block">STACK</span>
+                              <span className="text-neutral-900 font-bold">Laravel + Alpine</span>
                             </div>
                           </div>
-                          <div className="p-2.5 rounded bg-[#0C172E] border border-white/[0.06] flex items-center justify-between text-[11px]">
-                            <span className="text-[#94A3B8]">DEMO URL</span>
-                            <span className="text-[#60A5FA]">caterflow-chi.vercel.app</span>
+                          <div className="p-2.5 rounded bg-white border border-neutral-200 flex items-center justify-between text-[11px]">
+                            <span className="text-neutral-500">DEMO URL</span>
+                            <span className="text-[#EA580C] font-medium">caterflow-chi.vercel.app</span>
                           </div>
                         </div>
                       )}
 
                       {project.id === "foresight-iq" && (
                         <div className="space-y-3">
-                          <div className="p-3 rounded bg-[#0C172E] border border-white/[0.06]">
-                            <div className="text-[#94A3B8] text-[10px]">TIME-SERIES INFERENCE</div>
-                            <div className="text-amber-400 font-bold text-sm">Hyperparameter Auto-Tuning</div>
+                          <div className="p-3 rounded bg-white border border-neutral-200">
+                            <div className="text-neutral-500 text-[10px]">TIME-SERIES INFERENCE</div>
+                            <div className="text-[#EA580C] font-bold text-sm">Model Comparison &amp; Ranges</div>
                           </div>
                           <div className="grid grid-cols-2 gap-2 text-[10px]">
-                            <div className="p-2 rounded bg-[#0C172E] border border-white/[0.06]">
-                              <span className="text-[#94A3B8] block">INTERVAL</span>
-                              <span className="text-white font-bold">95% Confidence</span>
+                            <div className="p-2.5 rounded bg-white border border-neutral-200">
+                              <span className="text-neutral-500 block">INTERVAL</span>
+                              <span className="text-neutral-900 font-bold">95% Confidence</span>
                             </div>
-                            <div className="p-2 rounded bg-[#0C172E] border border-white/[0.06]">
-                              <span className="text-[#94A3B8] block">ENGINE</span>
-                              <span className="text-amber-400 font-bold">FastAPI + Scikit</span>
+                            <div className="p-2.5 rounded bg-orange-50/70 border border-orange-200">
+                              <span className="text-neutral-500 block">ENGINE</span>
+                              <span className="text-[#EA580C] font-bold">FastAPI + Scikit</span>
                             </div>
                           </div>
-                          <div className="p-2.5 rounded bg-[#0C172E] border border-white/[0.06] flex items-center justify-between text-[11px]">
-                            <span className="text-[#94A3B8]">STATUS</span>
-                            <span className="text-white font-bold">In-House Evaluation</span>
+                          <div className="p-2.5 rounded bg-white border border-neutral-200 flex items-center justify-between text-[11px]">
+                            <span className="text-neutral-500">STATUS</span>
+                            <span className="text-neutral-900 font-bold">In-House Prototype</span>
                           </div>
                         </div>
                       )}
 
                       {project.id === "trace-labs-platform" && (
                         <div className="space-y-3">
-                          <div className="p-3 rounded bg-[#0C172E] border border-white/[0.06]">
-                            <div className="text-[#94A3B8] text-[10px]">CORE PLATFORM</div>
-                            <div className="text-blue-400 font-bold text-sm">Next.js 16 + Lenis + GSAP</div>
+                          <div className="p-3 rounded bg-white border border-neutral-200">
+                            <div className="text-neutral-500 text-[10px]">CORE PLATFORM</div>
+                            <div className="text-[#EA580C] font-bold text-sm">Next.js 16 + Lenis + GSAP</div>
                           </div>
                           <div className="grid grid-cols-2 gap-2 text-[10px]">
-                            <div className="p-2 rounded bg-[#0C172E] border border-white/[0.06]">
-                              <span className="text-[#94A3B8] block">TYPE SAFETY</span>
-                              <span className="text-white font-bold">Zod + Strict TS</span>
+                            <div className="p-2.5 rounded bg-white border border-neutral-200">
+                              <span className="text-neutral-500 block">TYPE SAFETY</span>
+                              <span className="text-neutral-900 font-bold">Zod + Strict TS</span>
                             </div>
-                            <div className="p-2 rounded bg-[#0C172E] border border-white/[0.06]">
-                              <span className="text-[#94A3B8] block">DISPATCH</span>
-                              <span className="text-[#60A5FA] font-bold">Resend Relay</span>
+                            <div className="p-2.5 rounded bg-orange-50/70 border border-orange-200">
+                              <span className="text-neutral-500 block">DISPATCH</span>
+                              <span className="text-[#EA580C] font-bold">Resend Relay</span>
                             </div>
                           </div>
-                          <div className="p-2.5 rounded bg-[#0C172E] border border-white/[0.06] flex items-center justify-between text-[11px]">
-                            <span className="text-[#94A3B8]">DEPLOYMENT</span>
-                            <span className="text-white font-bold">Vercel Edge</span>
+                          <div className="p-2.5 rounded bg-white border border-neutral-200 flex items-center justify-between text-[11px]">
+                            <span className="text-neutral-500">DEPLOYMENT</span>
+                            <span className="text-neutral-900 font-bold">Vercel Edge</span>
                           </div>
                         </div>
                       )}
-
-                      {/* Accent corner ambient */}
-                      <div className="absolute -bottom-4 -right-4 w-28 h-28 bg-[#2563EB]/15 rounded-full blur-xl pointer-events-none" />
                     </div>
                   </div>
                 </div>

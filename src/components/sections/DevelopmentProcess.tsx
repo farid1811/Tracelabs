@@ -85,20 +85,20 @@ export function DevelopmentProcess() {
       ref={sectionRef}
       id="process"
       aria-label="Development Process"
-      className="py-28 bg-[#080F1F] relative border-b border-white/[0.06]"
+      className="py-28 bg-[#FAFAFA] relative border-b border-neutral-200"
     >
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         {/* Section Header */}
         <div ref={headingRef} className="max-w-3xl mb-16">
-          <div className="font-mono text-xs text-[#60A5FA] uppercase tracking-widest mb-3 flex items-center gap-2">
+          <div className="font-mono text-xs text-[#EA580C] font-semibold uppercase tracking-widest mb-3 flex items-center gap-2">
             <span>05 // PROCESS</span>
-            <span className="h-px w-8 bg-[#60A5FA]/30" />
+            <span className="h-px w-8 bg-orange-300" />
             <span>HOW A PROJECT RUNS</span>
           </div>
-          <h2 className="text-3xl sm:text-5xl font-extrabold text-white font-[family-name:var(--font-space-grotesk)] tracking-tight leading-tight">
+          <h2 className="text-3xl sm:text-5xl font-extrabold text-neutral-900 font-[family-name:var(--font-space-grotesk)] tracking-tight leading-tight">
             How we go from idea to launch
           </h2>
-          <p className="mt-4 text-base sm:text-lg text-[#94A3B8] leading-relaxed">
+          <p className="mt-4 text-base sm:text-lg text-neutral-600 leading-relaxed">
             A clear four-step flow so you always know what we&apos;re working on, what comes next, and when it ships.
           </p>
         </div>
@@ -106,10 +106,10 @@ export function DevelopmentProcess() {
         {/* Timeline Container with Dynamic Connected Line */}
         <div className="relative">
           {/* Desktop Progress Line */}
-          <div className="hidden lg:block absolute top-[44px] left-0 right-0 h-0.5 bg-white/[0.08] -z-0">
+          <div className="hidden lg:block absolute top-[44px] left-0 right-0 h-0.5 bg-neutral-200 -z-0">
             <div
               ref={progressLineRef}
-              className="h-full bg-gradient-to-r from-[#2563EB] via-[#60A5FA] to-[#93C5FD]"
+              className="h-full bg-gradient-to-r from-[#EA580C] via-[#F97316] to-[#FB923C]"
             />
           </div>
 
@@ -125,32 +125,32 @@ export function DevelopmentProcess() {
                 <div>
                   {/* Step Header */}
                   <div className="flex items-center justify-between mb-6">
-                    <div className="w-11 h-11 rounded-lg bg-[#080F1F] border border-white/10 flex items-center justify-center font-mono font-bold text-[#60A5FA] text-base shadow-sm">
+                    <div className="w-11 h-11 rounded-lg bg-orange-50 border border-orange-200 flex items-center justify-center font-mono font-bold text-[#EA580C] text-base shadow-xs">
                       {stage.step}
                     </div>
-                    <span className="font-mono text-[10px] uppercase tracking-wider text-[#94A3B8] px-2 py-0.5 rounded bg-[#080F1F] border border-white/[0.06]">
+                    <span className="font-mono text-[10px] uppercase tracking-wider text-neutral-600 px-2.5 py-0.5 rounded bg-neutral-100 border border-neutral-200">
                       {stage.timeline}
                     </span>
                   </div>
 
-                  <h3 className="text-xl font-bold text-white font-[family-name:var(--font-space-grotesk)] mb-2">
+                  <h3 className="text-xl font-bold text-neutral-900 font-[family-name:var(--font-space-grotesk)] mb-2">
                     {stage.title}
                   </h3>
 
-                  <p className="text-xs sm:text-sm text-[#94A3B8] leading-relaxed mb-6">
+                  <p className="text-xs sm:text-sm text-neutral-600 leading-relaxed mb-6">
                     {stage.description}
                   </p>
                 </div>
 
                 {/* Deliverables */}
-                <div className="pt-4 border-t border-white/[0.08] space-y-2">
-                  <div className="font-mono text-[10px] uppercase tracking-wider text-white/70">
+                <div className="pt-4 border-t border-neutral-200 space-y-2">
+                  <div className="font-mono text-[10px] uppercase tracking-wider text-neutral-500">
                     What you get
                   </div>
-                  <ul className="space-y-1.5 text-xs text-[#94A3B8]">
+                  <ul className="space-y-1.5 text-xs text-neutral-700">
                     {stage.deliverables.map((item, idx) => (
                       <li key={idx} className="flex items-center gap-2">
-                        <Check className="w-3.5 h-3.5 text-[#60A5FA] shrink-0" />
+                        <Check className="w-3.5 h-3.5 text-[#EA580C] shrink-0" />
                         <span>{item}</span>
                       </li>
                     ))}

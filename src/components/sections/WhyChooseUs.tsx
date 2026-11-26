@@ -60,20 +60,20 @@ export function WhyChooseUs() {
       ref={sectionRef}
       id="why-choose-us"
       aria-label="Why Partner With Us"
-      className="py-28 bg-[#080F1F] relative border-b border-white/[0.06]"
+      className="py-28 bg-white relative border-b border-neutral-200"
     >
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         {/* Section Header */}
         <div ref={headingRef} className="max-w-3xl mb-16">
-          <div className="font-mono text-xs text-[#60A5FA] uppercase tracking-widest mb-3 flex items-center gap-2">
+          <div className="font-mono text-xs text-[#EA580C] font-semibold uppercase tracking-widest mb-3 flex items-center gap-2">
             <span>06 // WHY US</span>
-            <span className="h-px w-8 bg-[#60A5FA]/30" />
+            <span className="h-px w-8 bg-orange-300" />
             <span>WORKING TOGETHER</span>
           </div>
-          <h2 className="text-3xl sm:text-5xl font-extrabold text-white font-[family-name:var(--font-space-grotesk)] tracking-tight leading-tight">
+          <h2 className="text-3xl sm:text-5xl font-extrabold text-neutral-900 font-[family-name:var(--font-space-grotesk)] tracking-tight leading-tight">
             Why teams work with TRACE Labs
           </h2>
-          <p className="mt-4 text-base sm:text-lg text-[#94A3B8] leading-relaxed">
+          <p className="mt-4 text-base sm:text-lg text-neutral-600 leading-relaxed">
             We keep things straightforward: careful engineering, clear communication, and software your team likes using.
           </p>
         </div>
@@ -81,33 +81,33 @@ export function WhyChooseUs() {
         {/* Structured Engineering Matrix */}
         <div
           ref={matrixRef}
-          className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-px bg-white/[0.08] rounded-xl overflow-hidden border border-white/[0.08]"
+          className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-px bg-neutral-200 rounded-2xl overflow-hidden border border-neutral-200 shadow-xs"
         >
           {WHY_CHOOSE_US.map((item) => (
             <div
               key={item.title}
-              className="matrix-cell p-8 bg-[#0C172E] hover:bg-[#0F1D38] transition-colors flex flex-col justify-between"
+              className="matrix-cell p-8 bg-white hover:bg-orange-50/40 transition-colors flex flex-col justify-between"
             >
               <div>
                 <div className="flex items-center justify-between mb-4">
-                  <span className="font-mono text-xs text-[#60A5FA] font-bold">
+                  <span className="font-mono text-xs text-[#EA580C] font-bold">
                     SPEC // {item.number}
                   </span>
-                  <div className="w-1.5 h-1.5 rounded-full bg-[#60A5FA]/40" />
+                  <div className="w-1.5 h-1.5 rounded-full bg-[#EA580C]/60" />
                 </div>
 
-                <h3 className="text-lg sm:text-xl font-bold text-white font-[family-name:var(--font-space-grotesk)] mb-3">
+                <h3 className="text-lg sm:text-xl font-bold text-neutral-900 font-[family-name:var(--font-space-grotesk)] mb-3">
                   {item.title}
                 </h3>
 
-                <p className="text-xs sm:text-sm text-[#94A3B8] leading-relaxed">
+                <p className="text-xs sm:text-sm text-neutral-600 leading-relaxed">
                   {item.description}
                 </p>
               </div>
 
-              <div className="pt-6 mt-6 border-t border-white/[0.06] flex items-center justify-between text-[11px] font-mono text-[#94A3B8]">
+              <div className="pt-6 mt-6 border-t border-neutral-200 flex items-center justify-between text-[11px] font-mono text-neutral-500">
                 <span>TRACE STANDARD</span>
-                <span className="text-white">EVERY PROJECT</span>
+                <span className="text-neutral-900 font-semibold">EVERY PROJECT</span>
               </div>
             </div>
           ))}

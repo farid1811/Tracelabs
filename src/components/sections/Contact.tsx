@@ -122,20 +122,20 @@ export function Contact() {
       ref={sectionRef}
       id="contact"
       aria-label="Direct Technical Engagement"
-      className="py-28 bg-[#080F1F] relative"
+      className="py-28 bg-[#FAFAFA] relative"
     >
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         {/* Section Display Header */}
         <div ref={headingRef} className="max-w-3xl mb-16">
-          <div className="font-mono text-xs text-[#60A5FA] uppercase tracking-widest mb-3 flex items-center gap-2">
+          <div className="font-mono text-xs text-[#EA580C] font-semibold uppercase tracking-widest mb-3 flex items-center gap-2">
             <span>07 // CONTACT</span>
-            <span className="h-px w-8 bg-[#60A5FA]/30" />
+            <span className="h-px w-8 bg-orange-300" />
             <span>START A CONVERSATION</span>
           </div>
-          <h2 className="text-3xl sm:text-5xl font-extrabold text-white font-[family-name:var(--font-space-grotesk)] tracking-tight leading-tight">
+          <h2 className="text-3xl sm:text-5xl font-extrabold text-neutral-900 font-[family-name:var(--font-space-grotesk)] tracking-tight leading-tight">
             Have something in mind? We&apos;d love to hear about it.
           </h2>
-          <p className="mt-4 text-base sm:text-lg text-[#94A3B8] leading-relaxed">
+          <p className="mt-4 text-base sm:text-lg text-neutral-600 leading-relaxed">
             Tell us a bit about what you&apos;re building or trying to fix. We&apos;ll read through it and reply within 24 hours with honest thoughts and next steps.
           </p>
         </div>
@@ -145,48 +145,48 @@ export function Contact() {
           {/* Left Column: Direct Inquiries & Commitments */}
           <div ref={leftColRef} className="lg:col-span-5 space-y-6">
             <div className="studio-surface rounded-2xl p-7 sm:p-8 space-y-6">
-              <h3 className="text-xl font-bold text-white font-[family-name:var(--font-space-grotesk)]">
+              <h3 className="text-xl font-bold text-neutral-900 font-[family-name:var(--font-space-grotesk)]">
                 What happens next
               </h3>
 
               <div className="space-y-4">
                 <div className="flex items-start gap-3.5">
-                  <div className="p-2 rounded-lg bg-[#080F1F] text-[#60A5FA] shrink-0 mt-0.5 border border-white/[0.06]">
+                  <div className="p-2 rounded-lg bg-orange-50 text-[#EA580C] shrink-0 mt-0.5 border border-orange-200">
                     <Clock className="w-4 h-4" />
                   </div>
                   <div>
-                    <h4 className="text-sm font-semibold text-white">
+                    <h4 className="text-sm font-semibold text-neutral-900">
                       A reply within 24 hours
                     </h4>
-                    <p className="text-xs sm:text-sm text-[#94A3B8] mt-0.5 leading-relaxed">
+                    <p className="text-xs sm:text-sm text-neutral-600 mt-0.5 leading-relaxed">
                       A real engineer reads your note and gets back to you within one business day, not a canned template.
                     </p>
                   </div>
                 </div>
 
                 <div className="flex items-start gap-3.5">
-                  <div className="p-2 rounded-lg bg-[#080F1F] text-[#60A5FA] shrink-0 mt-0.5 border border-white/[0.06]">
+                  <div className="p-2 rounded-lg bg-orange-50 text-[#EA580C] shrink-0 mt-0.5 border border-orange-200">
                     <MessageSquare className="w-4 h-4" />
                   </div>
                   <div>
-                    <h4 className="text-sm font-semibold text-white">
+                    <h4 className="text-sm font-semibold text-neutral-900">
                       A clear plan and estimate
                     </h4>
-                    <p className="text-xs sm:text-sm text-[#94A3B8] mt-0.5 leading-relaxed">
+                    <p className="text-xs sm:text-sm text-neutral-600 mt-0.5 leading-relaxed">
                       We share realistic milestones, suggested tools, and a straightforward cost range.
                     </p>
                   </div>
                 </div>
 
                 <div className="flex items-start gap-3.5">
-                  <div className="p-2 rounded-lg bg-[#080F1F] text-[#60A5FA] shrink-0 mt-0.5 border border-white/[0.06]">
+                  <div className="p-2 rounded-lg bg-orange-50 text-[#EA580C] shrink-0 mt-0.5 border border-orange-200">
                     <ShieldCheck className="w-4 h-4" />
                   </div>
                   <div>
-                    <h4 className="text-sm font-semibold text-white">
+                    <h4 className="text-sm font-semibold text-neutral-900">
                       Your details stay private
                     </h4>
-                    <p className="text-xs sm:text-sm text-[#94A3B8] mt-0.5 leading-relaxed">
+                    <p className="text-xs sm:text-sm text-neutral-600 mt-0.5 leading-relaxed">
                       Everything you share about your product, business, or data stays strictly confidential.
                     </p>
                   </div>
@@ -194,13 +194,13 @@ export function Contact() {
               </div>
 
               {/* Direct Mailbox */}
-              <div className="pt-6 border-t border-white/[0.08] space-y-2">
-                <div className="font-mono text-[10px] uppercase tracking-wider text-[#94A3B8]">
+              <div className="pt-6 border-t border-neutral-200 space-y-2">
+                <div className="font-mono text-[10px] uppercase tracking-wider text-neutral-500">
                   Or email us directly
                 </div>
                 <a
                   href={`mailto:${SITE_CONFIG.contactEmail}`}
-                  className="font-mono text-sm font-semibold text-[#60A5FA] hover:text-white transition-colors flex items-center gap-2"
+                  className="font-mono text-sm font-semibold text-[#EA580C] hover:text-[#C2410C] transition-colors flex items-center gap-2"
                 >
                   <Mail className="w-4 h-4" />
                   <span>{SITE_CONFIG.contactEmail}</span>
@@ -209,7 +209,7 @@ export function Contact() {
             </div>
           </div>
 
-          {/* Right Column: Architectural Intake Form */}
+          {/* Right Column: Clean Intake Form */}
           <div ref={formBoxRef} className="lg:col-span-7">
             <div className="studio-surface rounded-2xl p-7 sm:p-9">
               {submissionStatus === "success" ? (
@@ -218,13 +218,13 @@ export function Contact() {
                   aria-live="polite"
                   className="py-12 px-4 text-center space-y-5 animate-in fade-in zoom-in-95 duration-300"
                 >
-                  <div className="w-16 h-16 rounded-full bg-emerald-500/10 border border-emerald-500/30 flex items-center justify-center mx-auto text-emerald-400">
+                  <div className="w-16 h-16 rounded-full bg-orange-50 border border-orange-200 flex items-center justify-center mx-auto text-[#EA580C]">
                     <CheckCircle2 className="w-8 h-8" />
                   </div>
-                  <h3 className="text-2xl font-bold text-white font-[family-name:var(--font-space-grotesk)]">
+                  <h3 className="text-2xl font-bold text-neutral-900 font-[family-name:var(--font-space-grotesk)]">
                     Message sent
                   </h3>
-                  <p className="text-sm sm:text-base text-[#94A3B8] max-w-md mx-auto leading-relaxed">
+                  <p className="text-sm sm:text-base text-neutral-600 max-w-md mx-auto leading-relaxed">
                     {statusMessage}
                   </p>
                   <div className="pt-4">
@@ -232,7 +232,7 @@ export function Contact() {
                       whileHover={{ scale: 1.02 }}
                       whileTap={{ scale: 0.98 }}
                       onClick={() => setSubmissionStatus("idle")}
-                      className="px-6 py-2.5 rounded-xl text-xs font-semibold uppercase tracking-wider font-mono text-white bg-[#080F1F] hover:bg-[#2563EB] border border-white/10 transition-colors"
+                      className="px-6 py-2.5 rounded-xl text-xs font-semibold uppercase tracking-wider font-mono text-neutral-900 bg-neutral-100 hover:bg-[#EA580C] hover:text-white border border-neutral-200 transition-colors"
                     >
                       Send Another Message
                     </motion.button>
@@ -245,12 +245,12 @@ export function Contact() {
                     <div
                       role="alert"
                       aria-live="assertive"
-                      className="p-4 rounded-xl bg-rose-500/10 border border-rose-500/30 flex items-start gap-3 text-rose-300 text-sm"
+                      className="p-4 rounded-xl bg-red-50 border border-red-200 flex items-start gap-3 text-red-700 text-sm"
                     >
-                      <AlertCircle className="w-5 h-5 shrink-0 mt-0.5 text-rose-400" />
+                      <AlertCircle className="w-5 h-5 shrink-0 mt-0.5 text-red-600" />
                       <div>
                         <p className="font-semibold">Couldn&apos;t send your message</p>
-                        <p className="text-xs text-rose-200/80 mt-0.5">{statusMessage}</p>
+                        <p className="text-xs text-red-600 mt-0.5">{statusMessage}</p>
                       </div>
                     </div>
                   )}
@@ -272,9 +272,9 @@ export function Contact() {
                     <div>
                       <label
                         htmlFor="fullName"
-                        className="block text-xs font-mono uppercase tracking-wider text-white/90 mb-2"
+                        className="block text-xs font-mono uppercase tracking-wider text-neutral-700 font-medium mb-2"
                       >
-                        Full Name <span className="text-rose-400">*</span>
+                        Full Name <span className="text-[#EA580C]">*</span>
                       </label>
                       <input
                         id="fullName"
@@ -283,15 +283,15 @@ export function Contact() {
                         autoComplete="name"
                         aria-invalid={!!errors.fullName}
                         aria-describedby={errors.fullName ? "fullName-error" : undefined}
-                        className={`w-full px-4 py-3 rounded-lg bg-[#080F1F] border text-white placeholder-[#64748B] text-sm focus:outline-none transition-colors ${
+                        className={`w-full px-4 py-3 rounded-lg bg-white border text-neutral-900 placeholder-neutral-400 text-sm focus:outline-none focus:ring-2 focus:ring-orange-500/15 transition-colors ${
                           errors.fullName
-                            ? "border-rose-500 focus:border-rose-400"
-                            : "border-white/10 focus:border-[#60A5FA]"
+                            ? "border-red-500 focus:border-red-500"
+                            : "border-neutral-200 focus:border-[#EA580C]"
                         }`}
                         {...register("fullName")}
                       />
                       {errors.fullName && (
-                        <p id="fullName-error" className="mt-1.5 text-xs text-rose-400">
+                        <p id="fullName-error" className="mt-1.5 text-xs text-red-600">
                           {errors.fullName.message}
                         </p>
                       )}
@@ -300,9 +300,9 @@ export function Contact() {
                     <div>
                       <label
                         htmlFor="email"
-                        className="block text-xs font-mono uppercase tracking-wider text-white/90 mb-2"
+                        className="block text-xs font-mono uppercase tracking-wider text-neutral-700 font-medium mb-2"
                       >
-                        Email Address <span className="text-rose-400">*</span>
+                        Email Address <span className="text-[#EA580C]">*</span>
                       </label>
                       <input
                         id="email"
@@ -311,15 +311,15 @@ export function Contact() {
                         autoComplete="email"
                         aria-invalid={!!errors.email}
                         aria-describedby={errors.email ? "email-error" : undefined}
-                        className={`w-full px-4 py-3 rounded-lg bg-[#080F1F] border text-white placeholder-[#64748B] text-sm focus:outline-none transition-colors ${
+                        className={`w-full px-4 py-3 rounded-lg bg-white border text-neutral-900 placeholder-neutral-400 text-sm focus:outline-none focus:ring-2 focus:ring-orange-500/15 transition-colors ${
                           errors.email
-                            ? "border-rose-500 focus:border-rose-400"
-                            : "border-white/10 focus:border-[#60A5FA]"
+                            ? "border-red-500 focus:border-red-500"
+                            : "border-neutral-200 focus:border-[#EA580C]"
                         }`}
                         {...register("email")}
                       />
                       {errors.email && (
-                        <p id="email-error" className="mt-1.5 text-xs text-rose-400">
+                        <p id="email-error" className="mt-1.5 text-xs text-red-600">
                           {errors.email.message}
                         </p>
                       )}
@@ -331,17 +331,17 @@ export function Contact() {
                     <div>
                       <label
                         htmlFor="companyName"
-                        className="block text-xs font-mono uppercase tracking-wider text-white/90 mb-2"
+                        className="block text-xs font-mono uppercase tracking-wider text-neutral-700 font-medium mb-2"
                       >
                         Company Name{" "}
-                        <span className="text-[10px] text-[#94A3B8] font-normal">(Optional)</span>
+                        <span className="text-[10px] text-neutral-400 font-normal">(Optional)</span>
                       </label>
                       <input
                         id="companyName"
                         type="text"
                         placeholder="Your company or team"
                         autoComplete="organization"
-                        className="w-full px-4 py-3 rounded-lg bg-[#080F1F] border border-white/10 focus:border-[#60A5FA] text-white placeholder-[#64748B] text-sm focus:outline-none transition-colors"
+                        className="w-full px-4 py-3 rounded-lg bg-white border border-neutral-200 focus:border-[#EA580C] focus:ring-2 focus:ring-orange-500/15 text-neutral-900 placeholder-neutral-400 text-sm focus:outline-none transition-colors"
                         {...register("companyName")}
                       />
                     </div>
@@ -349,14 +349,14 @@ export function Contact() {
                     <div>
                       <label
                         htmlFor="budget"
-                        className="block text-xs font-mono uppercase tracking-wider text-white/90 mb-2"
+                        className="block text-xs font-mono uppercase tracking-wider text-neutral-700 font-medium mb-2"
                       >
                         Project Budget{" "}
-                        <span className="text-[10px] text-[#94A3B8] font-normal">(Optional)</span>
+                        <span className="text-[10px] text-neutral-400 font-normal">(Optional)</span>
                       </label>
                       <select
                         id="budget"
-                        className="w-full px-4 py-3 rounded-lg bg-[#080F1F] border border-white/10 focus:border-[#60A5FA] text-white text-sm focus:outline-none transition-colors font-mono"
+                        className="w-full px-4 py-3 rounded-lg bg-white border border-neutral-200 focus:border-[#EA580C] focus:ring-2 focus:ring-orange-500/15 text-neutral-900 text-sm focus:outline-none transition-colors font-mono"
                         {...register("budget")}
                       >
                         <option value="">Select a rough budget</option>
@@ -375,18 +375,18 @@ export function Contact() {
                   <div>
                     <label
                       htmlFor="service-select"
-                      className="block text-xs font-mono uppercase tracking-wider text-white/90 mb-2"
+                      className="block text-xs font-mono uppercase tracking-wider text-neutral-700 font-medium mb-2"
                     >
-                      What can we help with? <span className="text-rose-400">*</span>
+                      What can we help with? <span className="text-[#EA580C]">*</span>
                     </label>
                     <select
                       id="service-select"
                       aria-invalid={!!errors.service}
                       aria-describedby={errors.service ? "service-error" : undefined}
-                      className={`w-full px-4 py-3 rounded-lg bg-[#080F1F] border text-white text-sm focus:outline-none transition-colors font-mono ${
+                      className={`w-full px-4 py-3 rounded-lg bg-white border text-neutral-900 text-sm focus:outline-none focus:ring-2 focus:ring-orange-500/15 transition-colors font-mono ${
                         errors.service
-                          ? "border-rose-500 focus:border-rose-400"
-                          : "border-white/10 focus:border-[#60A5FA]"
+                          ? "border-red-500 focus:border-red-500"
+                          : "border-neutral-200 focus:border-[#EA580C]"
                       }`}
                       {...register("service")}
                     >
@@ -401,7 +401,7 @@ export function Contact() {
                       </option>
                     </select>
                     {errors.service && (
-                      <p id="service-error" className="mt-1.5 text-xs text-rose-400">
+                      <p id="service-error" className="mt-1.5 text-xs text-red-600">
                         {errors.service.message}
                       </p>
                     )}
@@ -411,9 +411,9 @@ export function Contact() {
                   <div>
                     <label
                       htmlFor="message"
-                      className="block text-xs font-mono uppercase tracking-wider text-white/90 mb-2"
+                      className="block text-xs font-mono uppercase tracking-wider text-neutral-700 font-medium mb-2"
                     >
-                      Tell Us About Your Project <span className="text-rose-400">*</span>
+                      Tell Us About Your Project <span className="text-[#EA580C]">*</span>
                     </label>
                     <textarea
                       id="message"
@@ -421,15 +421,15 @@ export function Contact() {
                       placeholder="What are you trying to build, fix, or automate? Any timeline or goals are helpful too."
                       aria-invalid={!!errors.message}
                       aria-describedby={errors.message ? "message-error" : undefined}
-                      className={`w-full px-4 py-3 rounded-lg bg-[#080F1F] border text-white placeholder-[#64748B] text-sm focus:outline-none transition-colors resize-y ${
+                      className={`w-full px-4 py-3 rounded-lg bg-white border text-neutral-900 placeholder-neutral-400 text-sm focus:outline-none focus:ring-2 focus:ring-orange-500/15 transition-colors resize-y ${
                         errors.message
-                          ? "border-rose-500 focus:border-rose-400"
-                          : "border-white/10 focus:border-[#60A5FA]"
+                          ? "border-red-500 focus:border-red-500"
+                          : "border-neutral-200 focus:border-[#EA580C]"
                       }`}
                       {...register("message")}
                     />
                     {errors.message && (
-                      <p id="message-error" className="mt-1.5 text-xs text-rose-400">
+                      <p id="message-error" className="mt-1.5 text-xs text-red-600">
                         {errors.message.message}
                       </p>
                     )}
@@ -442,7 +442,7 @@ export function Contact() {
                       whileTap={{ scale: 0.99 }}
                       type="submit"
                       disabled={submissionStatus === "submitting"}
-                      className="w-full inline-flex items-center justify-center gap-2.5 py-4 px-8 rounded-xl text-xs font-semibold uppercase tracking-wider font-mono text-white bg-[#2563EB] hover:bg-[#1D4ED8] disabled:opacity-50 disabled:cursor-not-allowed shadow-xl shadow-[#2563EB]/20 border border-[#60A5FA]/40 transition-colors"
+                      className="w-full inline-flex items-center justify-center gap-2.5 py-4 px-8 rounded-xl text-xs font-semibold uppercase tracking-wider font-mono text-white bg-[#EA580C] hover:bg-[#C2410C] disabled:opacity-50 disabled:cursor-not-allowed shadow-md shadow-orange-500/20 transition-colors"
                     >
                       {submissionStatus === "submitting" ? (
                         <>
@@ -456,7 +456,7 @@ export function Contact() {
                         </>
                       )}
                     </motion.button>
-                    <p className="text-center font-mono text-[10px] text-[#94A3B8] mt-3">
+                    <p className="text-center font-mono text-[10px] text-neutral-500 mt-3">
                       DIRECT TO OUR INBOX · NO MAILING LISTS OR SPAM
                     </p>
                   </div>

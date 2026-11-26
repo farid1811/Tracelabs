@@ -71,14 +71,14 @@ export async function POST(request: Request) {
           <head>
             <meta charset="utf-8">
             <style>
-              body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; background-color: #080F1F; color: #F8FAFC; padding: 24px; margin: 0; }
-              .container { max-width: 600px; margin: 0 auto; background-color: #0C172E; border: 1px solid #2563EB; border-radius: 12px; padding: 32px; }
-              h1 { color: #60A5FA; font-size: 24px; margin-top: 0; }
-              .field { margin-bottom: 16px; border-bottom: 1px solid rgba(255,255,255,0.08); padding-bottom: 12px; }
-              .label { font-size: 12px; text-transform: uppercase; letter-spacing: 0.05em; color: #94A3B8; margin-bottom: 4px; }
-              .value { font-size: 16px; color: #F8FAFC; font-weight: 500; }
-              .message-box { background-color: #101C32; border-radius: 8px; padding: 16px; margin-top: 8px; white-space: pre-wrap; font-size: 15px; color: #E2E8F0; line-height: 1.6; }
-              .footer { margin-top: 24px; font-size: 12px; color: #64748B; text-align: center; }
+              body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; background-color: #FAFAFA; color: #111827; padding: 24px; margin: 0; }
+              .container { max-width: 600px; margin: 0 auto; background-color: #FFFFFF; border: 1px solid #EA580C; border-radius: 12px; padding: 32px; }
+              h1 { color: #EA580C; font-size: 24px; margin-top: 0; }
+              .field { margin-bottom: 16px; border-bottom: 1px solid #E5E7EB; padding-bottom: 12px; }
+              .label { font-size: 12px; text-transform: uppercase; letter-spacing: 0.05em; color: #6B7280; margin-bottom: 4px; }
+              .value { font-size: 16px; color: #111827; font-weight: 500; }
+              .message-box { background-color: #FFF7ED; border: 1px solid #FED7AA; border-radius: 8px; padding: 16px; margin-top: 8px; white-space: pre-wrap; font-size: 15px; color: #111827; line-height: 1.6; }
+              .footer { margin-top: 24px; font-size: 12px; color: #6B7280; text-align: center; }
             </style>
           </head>
           <body>
@@ -92,7 +92,7 @@ export async function POST(request: Request) {
 
               <div class="field">
                 <div class="label">Email Address</div>
-                <div class="value"><a href="mailto:${email}" style="color: #60A5FA;">${email}</a></div>
+                <div class="value"><a href="mailto:${email}" style="color: #EA580C;">${email}</a></div>
               </div>
 
               <div class="field">

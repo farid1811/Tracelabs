@@ -21,8 +21,8 @@ const inter = Inter({
 });
 
 export const viewport: Viewport = {
-  themeColor: "#080F1F",
-  colorScheme: "dark",
+  themeColor: "#FFFFFF",
+  colorScheme: "light",
   width: "device-width",
   initialScale: 1,
 };
@@ -173,7 +173,7 @@ export default function RootLayout({
   return (
     <html
       lang="en"
-      className={`${spaceGrotesk.variable} ${inter.variable} h-full antialiased dark`}
+      className={`${spaceGrotesk.variable} ${inter.variable} h-full antialiased`}
     >
       <head>
         <script
@@ -181,11 +181,11 @@ export default function RootLayout({
           dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
         />
       </head>
-      <body className="min-h-full flex flex-col bg-[#080F1F] text-[#F8FAFC]">
+      <body className="min-h-full flex flex-col bg-white text-neutral-900">
         {/* Skip to Content for Accessibility */}
         <a
           href="#main-content"
-          className="sr-only focus:not-sr-only focus:fixed focus:top-4 focus:left-4 z-50 px-4 py-2 bg-[#2563EB] text-white font-semibold rounded-lg shadow-lg border border-[#60A5FA]"
+          className="sr-only focus:not-sr-only focus:fixed focus:top-4 focus:left-4 z-50 px-4 py-2 bg-[#EA580C] text-white font-semibold rounded-lg shadow-lg border border-orange-300"
         >
           Skip to main content
         </a>

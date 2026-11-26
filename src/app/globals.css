@@ -1,30 +1,29 @@
 @import "tailwindcss";
 
 @theme {
-  --color-navy-950: #080F1F;
-  --color-navy-900: #0C172E;
-  --color-navy-850: #101C32;
-  --color-navy-800: #13223E;
-  --color-navy-700: #1E3156;
-  --color-navy-600: #2C4372;
+  --color-surface-primary: #FFFFFF;
+  --color-surface-secondary: #FAFAFA;
+  --color-surface-tinted: #FFF7ED;
+  --color-border-subtle: #E5E7EB;
+  --color-border-accent: #FED7AA;
 
-  --color-blue-accent: #2563EB;
-  --color-blue-accent-hover: #1D4ED8;
-  --color-blue-highlight: #60A5FA;
-  --color-blue-glow: rgba(96, 165, 250, 0.25);
+  --color-orange-accent: #EA580C;
+  --color-orange-accent-hover: #C2410C;
+  --color-orange-highlight: #F97316;
+  --color-orange-soft: #FFEDD5;
 
-  --color-text-primary: #F8FAFC;
-  --color-text-secondary: #94A3B8;
-  --color-text-muted: #64748B;
+  --color-text-primary: #111827;
+  --color-text-secondary: #4B5563;
+  --color-text-muted: #6B7280;
 
   --font-heading: var(--font-space-grotesk), ui-sans-serif, system-ui, sans-serif;
   --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
 }
 
 :root {
-  --background: #080F1F;
-  --foreground: #F8FAFC;
-  color-scheme: dark;
+  --background: #FFFFFF;
+  --foreground: #111827;
+  color-scheme: light;
 }
 
 /* Lenis Recommended Root Rules */
@@ -45,16 +44,14 @@ html.lenis, html.lenis body {
 }
 
 body {
-  background-color: #080F1F;
-  color: #F8FAFC;
+  background-color: #FFFFFF;
+  color: #111827;
   font-family: var(--font-inter), -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
   overflow-x: hidden;
-  selection-background-color: #2563EB;
-  selection-color: #FFFFFF;
 }
 
 ::selection {
-  background-color: #2563EB;
+  background-color: #EA580C;
   color: #FFFFFF;
 }
 
@@ -63,34 +60,35 @@ body {
   width: 8px;
 }
 ::-webkit-scrollbar-track {
-  background: #080F1F;
+  background: #FAFAFA;
 }
 ::-webkit-scrollbar-thumb {
-  background: #1E3156;
+  background: #D4D4D8;
   border-radius: 4px;
 }
 ::-webkit-scrollbar-thumb:hover {
-  background: #2563EB;
+  background: #EA580C;
 }
 
-/* Subtle Technical Grid & Architectural Pattern */
+/* Subtle Clean Architectural Grid */
 .bg-tech-grid {
-  background-size: 60px 60px;
-  background-image: 
-    linear-gradient(to right, rgba(96, 165, 250, 0.04) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(96, 165, 250, 0.04) 1px, transparent 1px);
+  background-size: 64px 64px;
+  background-image:
+    linear-gradient(to right, rgba(17, 24, 39, 0.04) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(17, 24, 39, 0.04) 1px, transparent 1px);
 }
 
 .bg-dot-matrix {
   background-size: 32px 32px;
-  background-image: radial-gradient(rgba(96, 165, 250, 0.1) 1.5px, transparent 1.5px);
+  background-image: radial-gradient(rgba(234, 88, 12, 0.14) 1.5px, transparent 1.5px);
 }
 
 /* Mask Reveal Utilities for GSAP */
 .text-mask {
   overflow: hidden;
-  display: inline-block;
-  vertical-align: top;
+  display: block;
+  padding-bottom: 0.08em;
+  margin-bottom: -0.08em;
 }
 
 .char-wrap {
@@ -98,21 +96,22 @@ body {
   will-change: transform, opacity;
 }
 
-/* Restrained Architectural Surface */
+/* Clean Editorial Card Surface */
 .studio-surface {
-  background: #0C172E;
-  border: 1px solid rgba(255, 255, 255, 0.08);
-  transition: border-color 0.3s cubic-bezier(0.16, 1, 0.3, 1), background-color 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+  background: #FFFFFF;
+  border: 1px solid #E5E7EB;
+  box-shadow: 0 1px 2px rgba(17, 24, 39, 0.04);
+  transition: border-color 0.25s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.25s cubic-bezier(0.16, 1, 0.3, 1), background-color 0.25s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 .studio-surface:hover {
-  border-color: rgba(96, 165, 250, 0.35);
-  background: #0F1D38;
+  border-color: rgba(234, 88, 12, 0.4);
+  box-shadow: 0 12px 30px -16px rgba(234, 88, 12, 0.16);
 }
 
 /* Focus outline for accessibility */
 :focus-visible {
-  outline: 2px solid #60A5FA;
+  outline: 2px solid #EA580C;
   outline-offset: 3px;
 }
 

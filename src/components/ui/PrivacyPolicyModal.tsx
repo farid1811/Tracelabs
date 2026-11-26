@@ -32,26 +32,26 @@ export function PrivacyPolicyModal({ isOpen, onClose }: PrivacyPolicyModalProps)
       role="dialog"
       aria-modal="true"
       aria-labelledby="privacy-modal-title"
-      className="fixed inset-0 z-50 flex items-center justify-center p-4 sm:p-6 bg-black/80 backdrop-blur-sm"
+      className="fixed inset-0 z-50 flex items-center justify-center p-4 sm:p-6 bg-neutral-900/45 backdrop-blur-sm"
       onClick={onClose}
     >
       <div
-        className="relative w-full max-w-2xl max-h-[85vh] overflow-y-auto bg-[#0C172E] border border-[#60A5FA]/20 rounded-2xl p-6 sm:p-8 text-[#F8FAFC] shadow-2xl"
+        className="relative w-full max-w-2xl max-h-[85vh] overflow-y-auto bg-white border border-neutral-200 rounded-2xl p-6 sm:p-8 text-neutral-900 shadow-2xl"
         onClick={(e) => e.stopPropagation()}
       >
-        <div className="flex items-center justify-between border-b border-white/10 pb-4 mb-6">
+        <div className="flex items-center justify-between border-b border-neutral-200 pb-4 mb-6">
           <div className="flex items-center gap-3">
-            <div className="p-2 rounded-lg bg-[#2563EB]/10 text-[#60A5FA]">
+            <div className="p-2 rounded-lg bg-orange-50 text-[#EA580C] border border-orange-200">
               <ShieldCheck className="w-6 h-6" />
             </div>
             <div>
               <h3
                 id="privacy-modal-title"
-                className="text-xl font-bold font-[family-name:var(--font-space-grotesk)]"
+                className="text-xl font-bold font-[family-name:var(--font-space-grotesk)] text-neutral-900"
               >
                 Privacy Policy
               </h3>
-              <p className="text-xs text-[#94A3B8]">
+              <p className="text-xs text-neutral-500">
                 Last updated: November 2026
               </p>
             </div>
@@ -59,15 +59,15 @@ export function PrivacyPolicyModal({ isOpen, onClose }: PrivacyPolicyModalProps)
           <button
             onClick={onClose}
             aria-label="Close privacy policy modal"
-            className="p-2 rounded-lg text-[#94A3B8] hover:text-white hover:bg-white/5 transition-colors focus:ring-2 focus:ring-[#60A5FA]"
+            className="p-2 rounded-lg text-neutral-500 hover:text-neutral-900 hover:bg-neutral-100 transition-colors focus:ring-2 focus:ring-[#EA580C]"
           >
             <X className="w-5 h-5" />
           </button>
         </div>
 
-        <div className="space-y-4 text-sm text-[#94A3B8] leading-relaxed">
+        <div className="space-y-4 text-sm text-neutral-600 leading-relaxed">
           <section>
-            <h4 className="text-base font-semibold text-white mb-1">
+            <h4 className="text-base font-semibold text-neutral-900 mb-1">
               1. Information We Collect
             </h4>
             <p>
@@ -79,7 +79,7 @@ export function PrivacyPolicyModal({ isOpen, onClose }: PrivacyPolicyModalProps)
           </section>
 
           <section>
-            <h4 className="text-base font-semibold text-white mb-1">
+            <h4 className="text-base font-semibold text-neutral-900 mb-1">
               2. How We Use Your Information
             </h4>
             <p>
@@ -91,7 +91,7 @@ export function PrivacyPolicyModal({ isOpen, onClose }: PrivacyPolicyModalProps)
           </section>
 
           <section>
-            <h4 className="text-base font-semibold text-white mb-1">
+            <h4 className="text-base font-semibold text-neutral-900 mb-1">
               3. Data Security &amp; Storage
             </h4>
             <p>
@@ -103,7 +103,7 @@ export function PrivacyPolicyModal({ isOpen, onClose }: PrivacyPolicyModalProps)
           </section>
 
           <section>
-            <h4 className="text-base font-semibold text-white mb-1">
+            <h4 className="text-base font-semibold text-neutral-900 mb-1">
               4. Third-Party Services
             </h4>
             <p>
@@ -113,7 +113,7 @@ export function PrivacyPolicyModal({ isOpen, onClose }: PrivacyPolicyModalProps)
           </section>
 
           <section>
-            <h4 className="text-base font-semibold text-white mb-1">
+            <h4 className="text-base font-semibold text-neutral-900 mb-1">
               5. Your Rights &amp; Inquiries
             </h4>
             <p>
@@ -121,7 +121,7 @@ export function PrivacyPolicyModal({ isOpen, onClose }: PrivacyPolicyModalProps)
               any time. Just send an email to{" "}
               <a
                 href="mailto:contact@tracelabs.dev"
-                className="text-[#60A5FA] underline hover:text-white"
+                className="text-[#EA580C] underline hover:text-[#C2410C]"
               >
                 contact@tracelabs.dev
               </a>
@@ -130,10 +130,10 @@ export function PrivacyPolicyModal({ isOpen, onClose }: PrivacyPolicyModalProps)
           </section>
         </div>
 
-        <div className="mt-8 pt-4 border-t border-white/10 flex justify-end">
+        <div className="mt-8 pt-4 border-t border-neutral-200 flex justify-end">
           <button
             onClick={onClose}
-            className="px-5 py-2.5 rounded-lg text-sm font-medium bg-[#2563EB] text-white hover:bg-[#1D4ED8] transition-colors focus:ring-2 focus:ring-[#60A5FA]"
+            className="px-5 py-2.5 rounded-lg text-sm font-medium bg-[#EA580C] text-white hover:bg-[#C2410C] transition-colors focus:ring-2 focus:ring-[#EA580C]"
           >
             Got It
           </button>
