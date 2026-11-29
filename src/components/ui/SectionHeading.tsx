@@ -1,44 +1,52 @@
 import React from "react";
 
 interface SectionHeadingProps {
-  badge?: string;
+  eyebrow: string;
   title: string;
-  subtitle?: string;
+  description?: string;
+  theme?: "light" | "dark";
   align?: "left" | "center";
   className?: string;
 }
 
 export function SectionHeading({
-  badge,
+  eyebrow,
   title,
-  subtitle,
-  align = "center",
+  description,
+  theme = "light",
+  align = "left",
   className = "",
 }: SectionHeadingProps) {
-  const isCenter = align === "center";
+  const isDark = theme === "dark";
 
   return (
     <div
-      className={`max-w-3xl ${
-        isCenter ? "mx-auto text-center" : "text-left"
-      } ${className}`}
+      className={`${align === "center" ? "text-center mx-auto" : ""} max-w-3xl ${className}`}
     >
-      {badge && (
-        <div
-          className={`inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-medium tracking-wide uppercase bg-orange-50 border border-orange-200 text-[#C2410C] mb-4 ${
-            isCenter ? "mx-auto" : ""
-          }`}
-        >
-          <span className="w-1.5 h-1.5 rounded-full bg-[#EA580C] animate-pulse" />
-          {badge}
-        </div>
-      )}
-      <h2 className="text-3xl sm:text-4xl lg:text-5xl font-bold tracking-tight text-neutral-900 font-[family-name:var(--font-space-grotesk)]">
+      <div
+        className={`inline-flex items-center gap-2.5 text-xs font-mono font-semibold uppercase tracking-[0.14em] mb-3 ${
+          isDark ? "text-[#16B8D4]" : "text-[#0E7490]"
+        }`}
+      >
+        <span className="h-px w-6 bg-[#16B8D4]" aria-hidden="true" />
+        <span>{eyebrow}</span>
+      </div>
+
+      <h2
+        className={`text-3xl sm:text-4xl lg:text-[2.65rem] font-bold tracking-tight font-[family-name:var(--font-heading)] leading-[1.14] ${
+          isDark ? "text-[#F4F7FB]" : "text-[#101828]"
+        }`}
+      >
         {title}
       </h2>
-      {subtitle && (
-        <p className="mt-4 text-base sm:text-lg text-neutral-600 leading-relaxed">
-          {subtitle}
+
+      {description && (
+        <p
+          className={`mt-4 text-base sm:text-lg leading-relaxed ${
+            isDark ? "text-slate-300" : "text-slate-600"
+          }`}
+        >
+          {description}
         </p>
       )}
     </div>

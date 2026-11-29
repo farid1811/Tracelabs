@@ -1,17 +1,28 @@
 import { NextResponse } from "next/server";
 import { Resend } from "resend";
 import { contactFormSchema } from "@/types";
+import { SITE_CONFIG } from "@/lib/constants";
+
+function escapeHtml(value: string): string {
+  return value
+    .replaceAll("&", "&amp;")
+    .replaceAll("<", "&lt;")
+    .replaceAll(">", "&gt;")
+    .replaceAll('"', "&quot;")
+    .replaceAll("'", "&#39;");
+}
 
 export async function POST(request: Request) {
   try {
     const body = await request.json();
 
-    // 1. Zod Validation
+    // 1. Zod validation
     const validationResult = contactFormSchema.safeParse(body);
     if (!validationResult.success) {
       return NextResponse.json(
         {
           success: false,
+          delivered: false,
           message: "Please check the highlighted fields and try again.",
           errors: validationResult.error.flatten().fieldErrors,
         },
@@ -19,104 +30,117 @@ export async function POST(request: Request) {
       );
     }
 
-    const { fullName, email, companyName, service, budget, message, websiteUrl } =
-      validationResult.data;
+    const {
+      fullName,
+      email,
+      companyName,
+      service,
+      budget,
+      timeline,
+      message,
+      websiteUrl,
+    } = validationResult.data;
 
     // 2. Anti-spam honeypot check
     if (websiteUrl && websiteUrl.length > 0) {
-      // Silently discard spam bots
       return NextResponse.json({
         success: true,
-        message: "Message received.",
+        delivered: true,
+        message: "Inquiry processed.",
       });
     }
 
-    // 3. Resend Integration check
+    // 3. Resend integration check
     const resendApiKey = process.env.RESEND_API_KEY;
-    const receiverEmail = process.env.CONTACT_RECEIVER_EMAIL || "contact@tracelabs.dev";
+    const receiverEmail =
+      process.env.CONTACT_RECEIVER_EMAIL || SITE_CONFIG.contactEmail;
 
     if (!resendApiKey) {
-      // Resend API key is not yet configured by the operator
-      // Log lead information securely to server telemetry for follow-up
-      console.warn(
-        `[TRACE Labs Lead Received - RESEND_API_KEY Missing]:\n` +
-          `Name: ${fullName}\n` +
-          `Email: ${email}\n` +
-          `Company: ${companyName || "N/A"}\n` +
-          `Service: ${service}\n` +
-          `Budget: ${budget || "Not Specified"}\n` +
-          `Message: ${message}\n` +
-          `Timestamp: ${new Date().toISOString()}`
+      // Do not falsely claim email delivery when RESEND_API_KEY is unconfigured
+      return NextResponse.json(
+        {
+          success: false,
+          isConfigured: false,
+          delivered: false,
+          message: `Automated email delivery is not configured in this environment. Please use the direct email button to send your inquiry to ${SITE_CONFIG.contactEmail}.`,
+        },
+        { status: 503 }
       );
-
-      return NextResponse.json({
-        success: true,
-        isConfigured: false,
-        message:
-          "Thanks for reaching out! We've saved your message and will get back to you within 24 hours.",
-      });
     }
 
     // 4. Send email via Resend
     const resend = new Resend(resendApiKey);
 
+    const safeName = escapeHtml(fullName);
+    const safeEmail = escapeHtml(email);
+    const safeCompany = escapeHtml(companyName || "Not provided");
+    const safeService = escapeHtml(service);
+    const safeBudget = escapeHtml(budget || "Not specified");
+    const safeTimeline = escapeHtml(timeline || "Not specified");
+    const safeMessage = escapeHtml(message);
+
     const { data: emailData, error: emailError } = await resend.emails.send({
       from: "TRACE Labs Inquiries <onboarding@resend.dev>",
       to: [receiverEmail],
       replyTo: email,
-      subject: `[New Project Inquiry] ${service} - ${fullName}`,
+      subject: `[Project Inquiry] ${service} — ${fullName}`,
       html: `
         <!DOCTYPE html>
         <html>
           <head>
             <meta charset="utf-8">
             <style>
-              body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; background-color: #FAFAFA; color: #111827; padding: 24px; margin: 0; }
-              .container { max-width: 600px; margin: 0 auto; background-color: #FFFFFF; border: 1px solid #EA580C; border-radius: 12px; padding: 32px; }
-              h1 { color: #EA580C; font-size: 24px; margin-top: 0; }
-              .field { margin-bottom: 16px; border-bottom: 1px solid #E5E7EB; padding-bottom: 12px; }
-              .label { font-size: 12px; text-transform: uppercase; letter-spacing: 0.05em; color: #6B7280; margin-bottom: 4px; }
-              .value { font-size: 16px; color: #111827; font-weight: 500; }
-              .message-box { background-color: #FFF7ED; border: 1px solid #FED7AA; border-radius: 8px; padding: 16px; margin-top: 8px; white-space: pre-wrap; font-size: 15px; color: #111827; line-height: 1.6; }
-              .footer { margin-top: 24px; font-size: 12px; color: #6B7280; text-align: center; }
+              body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; background-color: #F4F7FB; color: #101828; padding: 24px; margin: 0; }
+              .container { max-width: 600px; margin: 0 auto; background-color: #FFFFFF; border: 1px solid #DCE4EE; border-top: 4px solid #16B8D4; border-radius: 12px; padding: 32px; }
+              h1 { color: #101828; font-size: 22px; margin-top: 0; margin-bottom: 20px; }
+              .field { margin-bottom: 14px; border-bottom: 1px solid #E2E8F0; padding-bottom: 12px; }
+              .label { font-size: 11px; text-transform: uppercase; letter-spacing: 0.06em; color: #64748B; margin-bottom: 4px; font-weight: 600; }
+              .value { font-size: 15px; color: #101828; font-weight: 500; }
+              .message-box { background-color: #F4F7FB; border: 1px solid #DCE4EE; border-radius: 8px; padding: 16px; margin-top: 8px; white-space: pre-wrap; font-size: 14px; color: #101828; line-height: 1.6; }
+              .footer { margin-top: 24px; font-size: 12px; color: #64748B; text-align: center; }
             </style>
           </head>
           <body>
             <div class="container">
               <h1>New Project Inquiry — TRACE Labs</h1>
-              
+
               <div class="field">
-                <div class="label">Client Name</div>
-                <div class="value">${fullName}</div>
+                <div class="label">Name</div>
+                <div class="value">${safeName}</div>
               </div>
 
               <div class="field">
-                <div class="label">Email Address</div>
-                <div class="value"><a href="mailto:${email}" style="color: #EA580C;">${email}</a></div>
+                <div class="label">Email</div>
+                <div class="value"><a href="mailto:${safeEmail}" style="color: #0E7490;">${safeEmail}</a></div>
               </div>
 
               <div class="field">
                 <div class="label">Company / Organization</div>
-                <div class="value">${companyName || "N/A (Individual / Not Provided)"}</div>
+                <div class="value">${safeCompany}</div>
               </div>
 
               <div class="field">
-                <div class="label">Requested Service</div>
-                <div class="value">${service}</div>
+                <div class="label">Service of Interest</div>
+                <div class="value">${safeService}</div>
               </div>
 
               <div class="field">
-                <div class="label">Estimated Budget</div>
-                <div class="value">${budget || "Flexible / Not Specified"}</div>
+                <div class="label">Budget Range</div>
+                <div class="value">${safeBudget}</div>
+              </div>
+
+              <div class="field">
+                <div class="label">Expected Timeline</div>
+                <div class="value">${safeTimeline}</div>
               </div>
 
               <div class="field" style="border-bottom: none;">
-                <div class="label">Project Scope & Details</div>
-                <div class="message-box">${message}</div>
+                <div class="label">Project Description</div>
+                <div class="message-box">${safeMessage}</div>
               </div>
 
               <div class="footer">
-                Delivered automatically via TRACE Labs Website Platform (${new Date().toUTCString()})
+                Delivered via TRACE Labs Website (${new Date().toUTCString()})
               </div>
             </div>
           </body>
@@ -129,26 +153,29 @@ export async function POST(request: Request) {
       return NextResponse.json(
         {
           success: false,
-          message:
-            "We couldn't send your message right now. Please email us directly at contact@tracelabs.dev.",
+          isConfigured: true,
+          delivered: false,
+          message: `We could not deliver your inquiry right now. Please email us directly at ${SITE_CONFIG.contactEmail}.`,
         },
-        { status: 500 }
+        { status: 502 }
       );
     }
 
     return NextResponse.json({
       success: true,
       isConfigured: true,
+      delivered: true,
       id: emailData?.id,
       message:
-        "Thanks for reaching out! Your message is on its way to our team, and we'll reply within 24 hours.",
+        "Thank you. Your inquiry has been delivered to our team, and we will review your requirements shortly.",
     });
   } catch (error) {
     console.error("[Contact API Error]:", error);
     return NextResponse.json(
       {
         success: false,
-        message: "Something went wrong on our end. Please try again or email contact@tracelabs.dev.",
+        delivered: false,
+        message: `Something went wrong while processing your request. Please try again or email ${SITE_CONFIG.contactEmail}.`,
       },
       { status: 500 }
     );

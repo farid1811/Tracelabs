@@ -2,28 +2,10 @@
 
 import React, { useState } from "react";
 import Link from "next/link";
-import { ArrowUp, ExternalLink, Mail, CheckCircle2 } from "lucide-react";
-import { SITE_CONFIG, NAV_LINKS, SERVICES } from "@/lib/constants";
+import { ArrowUp, Mail, ArrowUpRight } from "lucide-react";
+import { SITE_CONFIG, NAV_LINKS, SERVICE_CATEGORIES } from "@/lib/constants";
+import { BrandLogo } from "@/components/brand/BrandLogo";
 import { PrivacyPolicyModal } from "@/components/ui/PrivacyPolicyModal";
-
-function GithubIcon({ className = "w-4 h-4" }: { className?: string }) {
-  return (
-    <svg viewBox="0 0 24 24" width="16" height="16" stroke="currentColor" strokeWidth="2" fill="none" strokeLinecap="round" strokeLinejoin="round" className={className}>
-      <path d="M15 22v-4a4.8 4.8 0 0 0-1-3.5c3 0 6-2 6-5.5.08-1.25-.27-2.48-1-3.5.28-1.15.28-2.35 0-3.5 0 0-1 0-3 1.5-2.64-.5-5.36-.5-8 0C6 2 5 2 5 2c-.3 1.15-.3 2.35 0 3.5A5.403 5.403 0 0 0 4 9c0 3.5 3 5.5 6 5.5-.39.49-.68 1.05-.85 1.65-.17.6-.22 1.23-.15 1.85v4" />
-      <path d="M9 18c-4.51 2-5-2-7-2" />
-    </svg>
-  );
-}
-
-function LinkedinIcon({ className = "w-4 h-4" }: { className?: string }) {
-  return (
-    <svg viewBox="0 0 24 24" width="16" height="16" stroke="currentColor" strokeWidth="2" fill="none" strokeLinecap="round" strokeLinejoin="round" className={className}>
-      <path d="M16 8a6 6 0 0 1 6 6v7h-4v-7a2 2 0 0 0-2-2 2 2 0 0 0-2 2v7h-4v-7a6 6 0 0 1 6-6z" />
-      <rect x="2" y="9" width="4" height="12" />
-      <circle cx="4" cy="4" r="2" />
-    </svg>
-  );
-}
 
 export function Footer() {
   const [privacyOpen, setPrivacyOpen] = useState(false);
@@ -33,108 +15,58 @@ export function Footer() {
   };
 
   return (
-    <footer className="relative bg-white border-t border-neutral-200 text-neutral-600 pt-16 pb-12 overflow-hidden">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-10 lg:gap-8 mb-12">
+    <footer className="bg-[#101828] text-slate-300 border-t border-white/10 pt-16 pb-10">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-12 gap-10 lg:gap-8 pb-12 border-b border-white/10">
           {/* Brand Column */}
-          <div className="lg:col-span-2 space-y-4">
+          <div className="lg:col-span-4 space-y-5">
             <Link
-              href="#hero"
-              className="inline-flex items-center gap-2.5 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#EA580C] rounded-lg"
-              aria-label={`${SITE_CONFIG.name} Home`}
+              href="/"
+              className="inline-flex rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#16B8D4]"
+              aria-label={`${SITE_CONFIG.name} — Home`}
             >
-              <div className="relative flex items-center justify-center w-8 h-8 rounded-lg bg-[#EA580C] shadow-xs">
-                <svg
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="currentColor"
-                  strokeWidth="2.2"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  className="w-4 h-4 text-white"
-                >
-                  <polygon points="12 2 2 7 12 12 22 7 12 2" />
-                  <polyline points="2 17 12 22 22 17" />
-                  <polyline points="2 12 12 17 22 12" />
-                </svg>
-              </div>
-              <span className="text-xl font-bold tracking-tight text-neutral-900 font-[family-name:var(--font-space-grotesk)]">
-                TRACE<span className="text-[#EA580C] ml-0.5">Labs</span>
-              </span>
+              <BrandLogo variant="full" tone="light" />
             </Link>
 
-            <p className="text-sm text-neutral-600 max-w-sm leading-relaxed">
+            <p className="text-sm text-slate-300 leading-relaxed max-w-sm">
               {SITE_CONFIG.positioning}
             </p>
 
-            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-orange-50 border border-orange-200 text-xs text-neutral-800 font-medium">
-              <span className="w-2 h-2 rounded-full bg-[#EA580C] animate-pulse" />
-              <span>Open for new projects worldwide</span>
-            </div>
-
-            {/* Social & Direct Links */}
-            <div className="flex items-center gap-3 pt-2">
-              <a
-                href={SITE_CONFIG.githubUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="p-2.5 rounded-lg bg-neutral-100 hover:bg-orange-50 text-neutral-600 hover:text-[#EA580C] transition-colors border border-neutral-200 hover:border-orange-200"
-                aria-label="TRACE Labs GitHub Profile"
-              >
-                <GithubIcon className="w-4 h-4" />
-              </a>
-              <a
-                href={SITE_CONFIG.linkedinUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="p-2.5 rounded-lg bg-neutral-100 hover:bg-orange-50 text-neutral-600 hover:text-[#EA580C] transition-colors border border-neutral-200 hover:border-orange-200"
-                aria-label="TRACE Labs LinkedIn Organization"
-              >
-                <LinkedinIcon className="w-4 h-4" />
-              </a>
-              <a
-                href={SITE_CONFIG.upworkUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="p-2.5 rounded-lg bg-neutral-100 hover:bg-orange-50 text-neutral-600 hover:text-[#EA580C] transition-colors border border-neutral-200 hover:border-orange-200 flex items-center gap-1.5 text-xs font-medium"
-                aria-label="TRACE Labs Upwork Agency Profile"
-              >
-                <span>Upwork</span>
-                <ExternalLink className="w-3.5 h-3.5" />
-              </a>
-            </div>
+            <p className="text-xs font-mono text-[#16B8D4]">
+              {SITE_CONFIG.philosophy}
+            </p>
           </div>
 
-          {/* Navigation Links */}
-          <div className="space-y-4">
-            <h3 className="text-sm font-semibold text-neutral-900 tracking-wider uppercase font-[family-name:var(--font-space-grotesk)]">
+          {/* Navigation Column */}
+          <div className="lg:col-span-2 space-y-4">
+            <h3 className="text-xs font-semibold uppercase tracking-wider text-[#F4F7FB]">
               Navigation
             </h3>
             <ul className="space-y-2.5 text-sm">
               {NAV_LINKS.map((link) => (
-                <li key={link.name}>
+                <li key={link.href}>
                   <Link
                     href={link.href}
-                    className="hover:text-[#EA580C] transition-colors flex items-center gap-1.5"
+                    className="text-slate-300 hover:text-[#16B8D4] transition-colors"
                   >
-                    <span>{link.name}</span>
+                    {link.name}
                   </Link>
                 </li>
               ))}
             </ul>
           </div>
 
-          {/* Solutions / Services */}
-          <div className="space-y-4">
-            <h3 className="text-sm font-semibold text-neutral-900 tracking-wider uppercase font-[family-name:var(--font-space-grotesk)]">
-              Core Services
+          {/* Services Column */}
+          <div className="lg:col-span-3 space-y-4">
+            <h3 className="text-xs font-semibold uppercase tracking-wider text-[#F4F7FB]">
+              Service Capabilities
             </h3>
             <ul className="space-y-2.5 text-sm">
-              {SERVICES.map((service) => (
+              {SERVICE_CATEGORIES.map((service) => (
                 <li key={service.id}>
                   <Link
-                    href="#services"
-                    className="hover:text-[#EA580C] transition-colors"
+                    href={`/services#${service.id}`}
+                    className="text-slate-300 hover:text-[#16B8D4] transition-colors"
                   >
                     {service.title}
                   </Link>
@@ -143,30 +75,29 @@ export function Footer() {
             </ul>
           </div>
 
-          {/* Contact & Inquiries */}
-          <div className="space-y-4">
-            <h3 className="text-sm font-semibold text-neutral-900 tracking-wider uppercase font-[family-name:var(--font-space-grotesk)]">
-              Direct Contact
+          {/* Contact Column */}
+          <div className="lg:col-span-3 space-y-4">
+            <h3 className="text-xs font-semibold uppercase tracking-wider text-[#F4F7FB]">
+              Get in Touch
             </h3>
             <div className="space-y-3 text-sm">
               <a
                 href={`mailto:${SITE_CONFIG.contactEmail}`}
-                className="flex items-center gap-2 text-[#EA580C] hover:text-[#C2410C] font-medium transition-colors"
+                className="flex items-center gap-2 text-[#16B8D4] hover:text-cyan-300 font-medium transition-colors"
               >
                 <Mail className="w-4 h-4 shrink-0" />
                 <span>{SITE_CONFIG.contactEmail}</span>
               </a>
-              <p className="text-xs text-neutral-500 leading-relaxed">
-                We usually reply within 24 hours on business days with initial
-                thoughts on scope and timeline.
+              <p className="text-xs text-slate-400 leading-relaxed">
+                Share your operational challenge or technical requirements to start a structured discovery conversation.
               </p>
-              <div className="pt-2">
+              <div className="pt-1">
                 <Link
-                  href="#contact"
-                  className="inline-flex items-center gap-1.5 text-xs font-semibold text-white bg-[#EA580C] hover:bg-[#C2410C] px-3.5 py-2 rounded-lg transition-colors shadow-xs"
+                  href="/contact"
+                  className="inline-flex items-center gap-2 text-xs font-semibold text-[#101828] bg-[#16B8D4] hover:bg-[#0E9EB8] px-4 py-2.5 rounded-lg transition-colors"
                 >
-                  <CheckCircle2 className="w-3.5 h-3.5 text-white" />
-                  <span>Start a Conversation</span>
+                  <span>Discuss Your Project</span>
+                  <ArrowUpRight className="w-3.5 h-3.5" />
                 </Link>
               </div>
             </div>
@@ -174,22 +105,26 @@ export function Footer() {
         </div>
 
         {/* Bottom Bar */}
-        <div className="pt-8 mt-8 border-t border-neutral-200 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs">
-          <p className="text-neutral-500 text-center sm:text-left">
+        <div className="pt-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-slate-400">
+          <p className="text-center sm:text-left">
             &copy; 2026 {SITE_CONFIG.legalName}. All rights reserved.
           </p>
 
-          <div className="flex items-center gap-6">
+          <div className="flex items-center gap-5">
             <button
+              type="button"
               onClick={() => setPrivacyOpen(true)}
-              className="text-neutral-500 hover:text-[#EA580C] transition-colors underline-offset-4 hover:underline"
+              className="hover:text-[#16B8D4] transition-colors underline-offset-4 hover:underline"
             >
               Privacy Policy
             </button>
-            <span className="text-neutral-300">•</span>
+            <span className="text-slate-600" aria-hidden="true">
+              &bull;
+            </span>
             <button
+              type="button"
               onClick={scrollToTop}
-              className="flex items-center gap-1.5 text-neutral-500 hover:text-[#EA580C] transition-colors"
+              className="inline-flex items-center gap-1.5 hover:text-[#16B8D4] transition-colors"
               aria-label="Scroll back to top"
             >
               <span>Back to Top</span>
