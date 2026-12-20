@@ -30,7 +30,8 @@ export function usePosData() {
   const openBills = useLiveQuery(() => db.pendingOrders.filter((o) => o.payload.status === "open").toArray(), [], []);
   const outletId = useLiveQuery(() => getMeta<string>(db, "outletId"));
   const cashier = useLiveQuery(() => getMeta<{ id: string; name: string }>(db, "cashier"));
-  const shiftId = useLiveQuery(() => getMeta<string | null>(db, "shiftId"));
+  // undefined = masih memuat, null = tidak ada shift terbuka
+  const shiftId = useLiveQuery(async () => (await getMeta<string | null>(db, "shiftId")) ?? null);
   const shift = useLiveQuery(() => (shiftId ? db.pendingShifts.get(shiftId) : undefined), [shiftId]);
   const [syncing, setSyncing] = useState(false);
   const [lastSync, setLastSync] = useState<SyncSummary | null>(null);

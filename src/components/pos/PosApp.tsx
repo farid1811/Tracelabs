@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useEffect, useMemo, useRef, useState } from "react";
 import {
-  ArrowLeft, Camera, ClipboardList, Minus, Plus, RefreshCw, Save, ScanBarcode, Search, Timer, Trash2, UserRound, Wifi, WifiOff, X,
+  ArrowLeft, Camera, CheckCircle2, ClipboardList, Minus, Plus, RefreshCw, Save, ScanBarcode, Search, Timer, Trash2, UserRound, Wifi, WifiOff, X,
 } from "lucide-react";
 import { openUpgrade } from "@/components/app/plan";
 import type { Feature } from "@/lib/entitlements/plans";
@@ -14,8 +14,9 @@ import { retryFailed } from "@/lib/offline/sync";
 import { computeCart, tierPrice, type Discount, type PaymentInput } from "@/lib/pos/cart";
 import type { OrderPayload } from "@/lib/pos/payload";
 import { extraDiscount } from "@/lib/pos/promo";
+import { escposBytes, receiptText } from "@/lib/pos/receipt";
 import { PaymentPanel } from "./PaymentPanel";
-import { ReceiptView } from "./ReceiptView";
+import { ReceiptView, printIfPaired } from "./ReceiptView";
 import { ShiftPanel } from "./ShiftPanel";
 import { usePosData } from "./usePos";
 
@@ -61,7 +62,8 @@ export function PosApp() {
   const [sheet, setSheet] = useState<LocalProduct | null>(null);
   const [editing, setEditing] = useState<Line | null>(null);
   const [panel, setPanel] = useState<null | "pay" | "shift" | "bills" | "pin" | "camera" | "discount" | "failed">(null);
-  const [receipt, setReceipt] = useState<{ data: ReceiptData; phone?: string | null } | null>(null);
+  // transaksi terakhir: banner "Lunas · Kembalian" tetap tampil, keranjang sudah kosong untuk pembeli berikutnya
+  const [receipt, setReceipt] = useState<{ data: ReceiptData; phone?: string | null; open: boolean; printed: boolean } | null>(null);
   const [mobileCart, setMobileCart] = useState(false);
   const search = useRef<HTMLInputElement>(null);
 
@@ -126,6 +128,15 @@ export function PosApp() {
     show(false, `Barcode ${c} tidak ditemukan`);
     return false;
   }
+
+  // shift wajib (paket dgn fitur shift): tawarkan buka shift sekali saat kasir dibuka, bukan saat pembeli sudah menunggu bayar
+  const askedShift = useRef(false);
+  const shiftNeeded = !!catalog && has("shift") && d.shiftId === null;
+  useEffect(() => {
+    if (!shiftNeeded || askedShift.current) return;
+    askedShift.current = true;
+    setPanel((p) => p ?? "shift");
+  }, [shiftNeeded]);
 
   // dari tombol "Buka/Tutup Shift" di dashboard
   useEffect(() => {
@@ -336,7 +347,7 @@ export function PosApp() {
           <button type="button" onClick={() => setPanel("discount")} className="min-h-11 flex-1 rounded-lg border border-pos-line text-sm font-medium">Diskon / Voucher</button>
           {fnb && (
             <button type="button" onClick={saveBill} className="inline-flex min-h-11 flex-1 items-center justify-center gap-1 rounded-lg border border-pos-line text-sm font-medium">
-              <Save className="h-4 w-4" aria-hidden /> Simpan Bill
+              <Save className="h-4 w-4" aria-hidden /> Simpan Pesanan
             </button>
           )}
           {cart.lines.length > 0 && (
@@ -369,7 +380,7 @@ export function PosApp() {
         </button>
         {fnb && (
           <button type="button" onClick={() => setPanel("bills")} className="inline-flex items-center gap-1 rounded-lg px-2 py-1 text-sm hover:bg-pos-ink2">
-            <ClipboardList className="h-4 w-4" aria-hidden /> <span className="hidden md:inline">Open bill</span> <span className="tabular-nums">({d.openBills.length})</span>
+            <ClipboardList className="h-4 w-4" aria-hidden /> <span className="hidden md:inline">Pesanan Tersimpan</span> <span className="tabular-nums">({d.openBills.length})</span>
           </button>
         )}
         <div className="flex-1" />
@@ -394,7 +405,7 @@ export function PosApp() {
           <div className="flex gap-2 p-3">
             <form className="relative flex-1" onSubmit={(e) => { e.preventDefault(); if (scan(query)) setQuery(""); }}>
               <Search className="absolute left-3 top-1/2 h-5 w-5 -translate-y-1/2 text-pos-muted" aria-hidden />
-              <input ref={search} autoFocus value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Cari produk atau scan barcode (F2)" aria-label="Cari produk atau scan barcode"
+              <input ref={search} autoFocus value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Cari produk atau scan barcode" aria-label="Cari produk atau scan barcode"
                 className="min-h-12 w-full rounded-xl border border-pos-line bg-white pl-10 pr-3" />
             </form>
             <button type="button" onClick={() => setPanel("camera")} className="flex min-h-12 items-center gap-2 rounded-xl border border-pos-line bg-white px-3 text-sm font-semibold hover:border-pos-accent">
@@ -415,12 +426,16 @@ export function PosApp() {
               const low = p.track_stock && catalog.business.mode === "retail" && p.variants.some((v) => v.stock <= v.min_stock);
               const prices = p.variants.map((v) => v.price);
               return (
-                <button key={p.id} type="button" onClick={() => tapProduct(p)} className="flex min-h-24 flex-col rounded-xl border border-pos-line bg-white p-3 text-left transition-[transform,border-color,box-shadow] duration-150 ease-out hover:-translate-y-0.5 hover:border-pos-accent hover:shadow-sm active:translate-y-0 active:scale-[0.98]">
+                <button key={p.id} type="button" onClick={() => tapProduct(p)} className="flex min-h-24 flex-col overflow-hidden rounded-xl border border-pos-line bg-white text-left transition-[transform,border-color,box-shadow] duration-150 ease-out hover:-translate-y-0.5 hover:border-pos-accent hover:shadow-sm active:translate-y-0 active:scale-[0.98]">
+                  {/* eslint-disable-next-line @next/next/no-img-element -- data URL kecil dari katalog offline */}
+                  {p.image && <img src={p.image} alt="" className="aspect-[4/3] w-full object-cover" />}
+                  <span className="flex flex-1 flex-col p-3 pt-2">
                   <span className="line-clamp-2 text-sm font-semibold">{p.name}</span>
                   <span className="mt-auto pt-2 text-sm tabular-nums text-pos-muted">
                     {formatRupiah(Math.min(...prices))}{prices.some((x) => x !== prices[0]) ? "+" : ""}
                   </span>
                   {low && <span className={`mt-1 w-fit rounded px-1.5 text-[11px] font-semibold ${stock <= 0 ? "bg-red-100 text-pos-bad" : "bg-amber-100 text-amber-800"}`}>{stock <= 0 ? "Stok habis" : p.variants.length > 1 ? "Ada varian menipis" : `Stok menipis (${stock})`}</span>}
+                  </span>
                 </button>
               );
             })}
@@ -462,16 +477,20 @@ export function PosApp() {
       {panel === "pay" && (
         <PaymentPanel total={totals.total} config={catalog.payment} onClose={() => setPanel(null)} onPaid={async (payments, change) => {
           const r = await save("paid", payments, change);
-          setReceipt({ data: r, phone: d.customers.find((c) => c.id === cart.customer_id)?.phone });
+          setReceipt({ data: r, phone: d.customers.find((c) => c.id === cart.customer_id)?.phone, open: false, printed: false });
+          setCart(emptyCart());
           setPanel(null);
           setMobileCart(false);
+          search.current?.focus();
+          if (await printIfPaired(escposBytes(receiptText(r, outlet.receipt_width, !has("receipt_no_watermark")))))
+            setReceipt((x) => (x?.data === r ? { ...x, printed: true } : x));
         }} />
       )}
       {panel === "shift" && <ShiftPanel db={db} shift={d.shift} outletId={outlet.id} cashier={d.cashier ?? null} onClose={() => setPanel(null)} onSynced={d.sync} />}
       {panel === "pin" && <PinPanel onClose={() => setPanel(null)} onOk={async (u) => { await setMeta(db, "cashier", u); setPanel(null); show(true, `Kasir: ${u.name}`); }} online={d.online} />}
       {panel === "camera" && <CameraScanner onClose={() => setPanel(null)} onCode={(c) => { const ok = scan(c); if (ok) setPanel(null); return ok; }} />}
       {panel === "bills" && (
-        <Modal title="Open bill" onClose={() => setPanel(null)}>
+        <Modal title="Pesanan Tersimpan" onClose={() => setPanel(null)}>
           {d.openBills.length === 0 ? <p className="text-sm text-pos-muted">Belum ada bill tersimpan.</p> : (
             <ul className="divide-y divide-pos-line">
               {d.openBills.map((o) => (
@@ -502,9 +521,20 @@ export function PosApp() {
           <button type="button" onClick={async () => { await retryFailed(db); d.sync(); setPanel(null); }} className="mt-3 min-h-12 w-full rounded-lg bg-pos-accent font-semibold text-white">Coba kirim ulang</button>
         </Modal>
       )}
-      {receipt && (
+      {receipt && !receipt.open && (
+        <div role="status" aria-label="Transaksi terakhir" className="anim-fade-up fixed inset-x-3 bottom-20 z-40 mx-auto flex max-w-lg items-center gap-3 rounded-xl bg-pos-ok p-3 text-white shadow-lg lg:bottom-4">
+          <CheckCircle2 className="h-6 w-6 shrink-0" aria-hidden />
+          <div className="min-w-0 flex-1">
+            <p className="text-sm font-semibold">Lunas {formatRupiah(receipt.data.total)}{receipt.printed ? " · struk tercetak" : ""}</p>
+            {receipt.data.change > 0 && <p className="text-xl font-bold tabular-nums">Kembalian {formatRupiah(receipt.data.change)}</p>}
+          </div>
+          <button type="button" onClick={() => setReceipt({ ...receipt, open: true })} className="min-h-11 rounded-lg bg-white px-3 text-sm font-semibold text-pos-ok">Struk</button>
+          <button type="button" onClick={() => setReceipt(null)} className="rounded-lg p-2 hover:bg-white/15" aria-label="Tutup pemberitahuan"><X className="h-5 w-5" /></button>
+        </div>
+      )}
+      {receipt?.open && (
         <ReceiptView receipt={receipt.data} width={outlet.receipt_width} watermark={!has("receipt_no_watermark")} canWhatsapp={has("receipt_whatsapp")} phone={receipt.phone}
-          onNew={() => { setReceipt(null); setCart(emptyCart()); search.current?.focus(); }} />
+          onNew={() => { setReceipt({ ...receipt, open: false }); search.current?.focus(); }} />
       )}
     </div>
   );
@@ -602,7 +632,7 @@ function LineEditor({ line, canSplit, onClose, onSave, onSplit }: { line: Line; 
       <input value={l.note} onChange={(e) => setL({ ...l, note: e.target.value })} placeholder="Catatan" aria-label="Catatan" className="mt-3 min-h-11 w-full rounded-lg border border-pos-line px-3 text-sm" />
       <div className="mt-4 flex gap-2">
         <button type="button" onClick={() => onSave({ ...l, qty: 0 })} className="min-h-12 rounded-lg border border-pos-line px-4 text-pos-bad">Hapus</button>
-        {canSplit && <button type="button" onClick={onSplit} className="min-h-12 rounded-lg border border-pos-line px-3 text-sm">Pisah bill</button>}
+        {canSplit && <button type="button" onClick={onSplit} className="min-h-12 rounded-lg border border-pos-line px-3 text-sm">Pisah Tagihan</button>}
         <button type="button" onClick={() => onSave(l)} className="min-h-12 flex-1 rounded-lg bg-pos-accent font-semibold text-white">Simpan</button>
       </div>
     </Modal>

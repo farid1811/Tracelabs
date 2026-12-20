@@ -9,7 +9,7 @@ import type { PaymentConfig } from "@/lib/offline/db";
 import { CASH_NOTES, METHOD_LABEL, cashPayment, payLabel, splitEven, summarizePayments, type PaymentInput } from "@/lib/pos/cart";
 
 const ICONS: Record<PayMethod, typeof Banknote> = { cash: Banknote, qris: QrCode, card: CreditCard, ewallet: Smartphone, transfer: Landmark };
-const LABEL: Record<PayMethod, string> = { ...METHOD_LABEL, card: "EDC" } as Record<PayMethod, string>;
+const LABEL: Record<PayMethod, string> = { ...METHOD_LABEL, card: "Mesin Kartu" } as Record<PayMethod, string>;
 export { METHOD_LABEL };
 
 const chip = (on: boolean) =>
@@ -57,11 +57,11 @@ export function PaymentPanel({ total, config, onClose, onPaid }: {
     setReference("");
   }
 
-  async function finish() {
+  async function finish(list = payments, change = sum.change) {
     setBusy(true);
     setErr("");
     try {
-      await onPaid(payments, sum.change);
+      await onPaid(list, change);
     } catch (e) {
       setErr((e as Error).message);
       setBusy(false);
@@ -131,7 +131,8 @@ export function PaymentPanel({ total, config, onClose, onPaid }: {
                 <>
                   <div className="grid grid-cols-3 gap-2 sm:grid-cols-5">
                     {[sum.remaining, ...CASH_NOTES].map((v, i) => (
-                      <button key={i} type="button" onClick={() => addCash(v)}
+                      // "Uang Pas" tanpa pembayaran lain = langsung selesai (1 ketukan saat antre)
+                      <button key={i} type="button" disabled={busy} onClick={() => (i === 0 && !payments.length ? finish([cashPayment(v, v)], 0) : addCash(v))}
                         className="min-h-12 rounded-lg border border-pos-line px-2 text-sm font-semibold tabular-nums transition-[transform,border-color] duration-150 ease-out hover:border-pos-accent active:scale-[0.98]">
                         {i === 0 ? "Uang Pas" : formatRupiah(v)}
                       </button>
@@ -198,7 +199,7 @@ export function PaymentPanel({ total, config, onClose, onPaid }: {
                       <button key={p} type="button" role="radio" aria-checked={provider === p} onClick={() => setProvider(p)} className={chip(provider === p)}>{p}</button>
                     ))}
                   </div>
-                  {refInput("Kode approval")}
+                  {refInput("Kode approval di struk mesin")}
                   {nominalInput("Nominal (isi bila bayar sebagian)")}
                   {confirm("Konfirmasi Pembayaran Diterima")}
                 </>
@@ -231,7 +232,7 @@ export function PaymentPanel({ total, config, onClose, onPaid }: {
           </ul>
         )}
         {err && <p role="alert" className="mt-3 text-sm text-pos-bad">{err}</p>}
-        <button type="button" disabled={!sum.complete || busy} onClick={finish}
+        <button type="button" disabled={!sum.complete || busy} onClick={() => finish()}
           className="mt-4 min-h-14 w-full rounded-xl bg-pos-ok text-lg font-bold text-white transition-[transform] duration-150 ease-out active:scale-[0.99] disabled:bg-slate-300">
           {busy ? "Menyimpan…" : sum.complete ? `Selesaikan & Cetak Struk${sum.change ? ` · Kembalian ${formatRupiah(sum.change)}` : ""}` : `Kurang ${formatRupiah(sum.remaining)}`}
         </button>
