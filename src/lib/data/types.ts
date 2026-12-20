@@ -9,7 +9,7 @@ export type KitchenStatus = "new" | "cooking" | "ready" | "served";
 
 type Base = { id: string; business_id: string; created_at: string };
 
-export type Business = { id: string; name: string; mode: Mode; owner_id: string | null; created_at: string };
+export type Business = { id: string; name: string; mode: Mode; owner_id: string | null; created_at: string; is_dummy?: boolean };
 export type Subscription = Base & {
   plan: Plan;
   status: "active" | "expired";
@@ -119,7 +119,11 @@ export type OrderPayment = Base & {
   amount: number;
   tendered: number | null;
   change: number | null;
+  provider: string | null; // bank tujuan / penyedia e-wallet / EDC
+  reference: string | null; // no. referensi transfer / kode approval
 };
+export type PaymentSettings = Base & { methods: PayMethod[]; qris_merchant: string | null; qris_image: string | null };
+export type BankAccount = Base & { bank: string; account_no: string; account_name: string; is_active: boolean };
 export type MovementType = "sale" | "purchase" | "adjust" | "transfer_in" | "transfer_out" | "opname" | "return";
 export type StockMovement = Base & {
   outlet_id: string;
@@ -195,5 +199,7 @@ export type Tables = {
   attendance_logs: AttendanceLog;
   audit_logs: AuditLog;
   api_keys: ApiKey;
+  payment_settings: PaymentSettings;
+  bank_accounts: BankAccount;
 };
 export type TableName = keyof Tables;

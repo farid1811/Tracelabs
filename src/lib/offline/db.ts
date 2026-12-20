@@ -1,5 +1,5 @@
 import Dexie, { type Table } from "dexie";
-import type { Outlet, Promo, SelectedModifier, WholesaleTier } from "@/lib/data/types";
+import type { Outlet, PayMethod, Promo, SelectedModifier, WholesaleTier } from "@/lib/data/types";
 import type { OrderPayload, ShiftPayload } from "@/lib/pos/payload";
 
 export type LocalVariant = { id: string; name: string; sku: string | null; barcode: string | null; price: number; min_stock: number; wholesale_tiers: WholesaleTier[]; stock: number };
@@ -26,6 +26,7 @@ export type ReceiptData = {
   rounding: number;
   total: number;
   change: number;
+  payments?: { method: PayMethod; amount: number; provider?: string | null; reference?: string | null }[];
 };
 
 export type PendingOrder = {
@@ -56,6 +57,14 @@ export type CatalogMeta = {
   promos: Promo[];
   employees: { id: string; name: string; role: string }[];
   user: { id: string; name: string; role: string; permissions: string[] };
+  /** opsional: katalog lama di perangkat belum punya data ini */
+  payment?: PaymentConfig;
+};
+export type PaymentConfig = {
+  methods: PayMethod[];
+  banks: { id: string; bank: string; account_no: string; account_name: string }[];
+  qris_merchant: string | null;
+  qris_image: string | null;
 };
 
 export class PosDB extends Dexie {

@@ -1,6 +1,7 @@
 import { json, withSession } from "@/lib/api";
 import { PLAN_CONFIG, hasFeature } from "@/lib/entitlements/plans";
 import { countQuota } from "@/lib/entitlements/server";
+import { paymentConfig } from "@/lib/data/payments";
 
 /** Katalog lengkap untuk disimpan di IndexedDB kasir. ?outlet= menentukan stok yang dihitung. */
 export const GET = withSession(async (s, req) => {
@@ -42,5 +43,6 @@ export const GET = withSession(async (s, req) => {
     promos: can("promo") ? (await st.list("promos", { is_active: true })) : [],
     employees: (await st.list("users_roles")).map((u) => ({ id: u.id, name: u.name, role: u.role })),
     user: s.user,
+    payment: await paymentConfig(s.store),
   });
 });

@@ -1,5 +1,6 @@
 import type { ReceiptData } from "@/lib/offline/db";
 import { formatRupiah } from "@/lib/money";
+import { payLabel } from "./cart";
 
 /** Lebar karakter struk thermal: 58mm ≈ 32 kolom, 80mm ≈ 48 kolom (font A). */
 export const receiptCols = (width: 58 | 80) => (width === 80 ? 48 : 32);
@@ -36,6 +37,13 @@ export function receiptText(r: ReceiptData, width: 58 | 80, watermark: boolean):
   if (r.tax_total) out.push(row(r.taxInclusive ? "Pajak (termasuk)" : "Pajak", rp(r.tax_total), c));
   if (r.rounding) out.push(row("Pembulatan", rp(r.rounding), c));
   out.push(row("TOTAL", rp(r.total), c));
+  const pays = r.payments ?? [];
+  const lastCash = pays.map((p) => p.method).lastIndexOf("cash");
+  for (const [i, p] of pays.entries()) {
+    // tunai dicetak sebesar uang diterima (termasuk kembalian), seperti struk kasir pada umumnya
+    out.push(row(payLabel({ ...p, reference: null }), rp(p.amount + (i === lastCash ? r.change ?? 0 : 0)), c));
+    if (p.reference) out.push(`  Ref ${p.reference}`.slice(0, c));
+  }
   if (r.change) out.push(row("Kembalian", rp(r.change), c));
   out.push(hr, center("Terima kasih!", c));
   if (watermark) out.push(center("Dibuat dengan TRACE POS (Trial)", c));

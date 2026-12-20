@@ -82,7 +82,8 @@ export type CartTotals = ReturnType<typeof computeCart>;
 
 // ===== Pembayaran =====
 export const METHOD_LABEL: Record<string, string> = { cash: "Tunai", qris: "QRIS", card: "Debit/Kredit", ewallet: "E-Wallet", transfer: "Transfer" };
-export type PaymentInput = { method: PayMethod; amount: number; tendered?: number | null };
+/** provider = bank tujuan / penyedia e-wallet / EDC; reference = no. referensi / kode approval */
+export type PaymentInput = { method: PayMethod; amount: number; tendered?: number | null; provider?: string | null; reference?: string | null };
 
 export function summarizePayments(total: number, payments: PaymentInput[]) {
   let remaining = total;
@@ -109,13 +110,13 @@ export function cashPayment(tendered: number, remaining: number): PaymentInput {
   return { method: "cash", amount: Math.min(tendered, remaining), tendered };
 }
 
-const NOTES = [2000, 5000, 10000, 20000, 50000, 100000];
-/** Tombol cepat tunai: uang pas + pecahan wajar di atas sisa tagihan. */
-export function quickCash(remaining: number): number[] {
-  if (remaining <= 0) return [];
-  const out = new Set<number>([remaining]);
-  for (const n of NOTES) out.add(Math.ceil(remaining / n) * n);
-  return [...out].sort((a, b) => a - b).slice(0, 5);
+/** Tombol cepat tunai (selain "Uang Pas"): pecahan Rupiah yang umum diterima kasir. */
+export const CASH_NOTES = [10000, 20000, 50000, 100000] as const;
+
+/** Label baris pembayaran untuk layar & struk, mis. "Transfer BCA (Ref TRX-1)". */
+export function payLabel(p: Pick<PaymentInput, "method" | "provider" | "reference">): string {
+  const base = !p.provider ? METHOD_LABEL[p.method] : p.method === "transfer" ? `Transfer ${p.provider}` : p.provider;
+  return p.reference ? `${base} (Ref ${p.reference})` : base; // ASCII: ikut tercetak di printer thermal
 }
 
 /** Bagi rata N orang: sisa pembagian masuk ke bagian pertama. */

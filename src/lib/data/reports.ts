@@ -1,6 +1,6 @@
 import { z } from "zod";
 import { hasFeature, type Feature } from "@/lib/entitlements/plans";
-import { METHOD_LABEL } from "@/lib/pos/cart";
+import { payLabel } from "@/lib/pos/cart";
 import { aggregate, wibDate, type Report } from "@/lib/reports/aggregate";
 import type { Session } from "./session";
 
@@ -73,7 +73,7 @@ export function exportSheets({ report: r, orders, payments }: Awaited<ReturnType
     ...orders.sort((a, b) => a.created_at.localeCompare(b.created_at)).map((o) => [
       new Date(o.created_at).toLocaleString("id-ID", { timeZone: "Asia/Jakarta" }), o.client_tx_id.slice(0, 8).toUpperCase(), outletName.get(o.outlet_id) ?? "",
       o.total, o.discount_total, o.tax_total, o.service_charge, ...(profit ? [o.cogs] : []),
-      payments.filter((p) => p.order_id === o.id).map((p) => METHOD_LABEL[p.method] ?? p.method).join(" + "),
+      payments.filter((p) => p.order_id === o.id).map(payLabel).join(" + "),
     ]),
   ];
   return [

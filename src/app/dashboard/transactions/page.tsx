@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { CrudPage, Money } from "@/components/app/CrudPage";
 import { Modal } from "@/components/pos/PosApp";
-import { METHOD_LABEL } from "@/components/pos/PaymentPanel";
+import { payLabel } from "@/lib/pos/cart";
 import { api } from "@/lib/client-api";
 import type { Order, OrderItem, OrderPayment } from "@/lib/data/types";
 import { formatRupiah } from "@/lib/money";
@@ -64,7 +64,7 @@ export default function TransactionsPage() {
             <div className="flex justify-between font-bold"><dt>Total</dt><dd><Money value={detail.total} /></dd></div>
             <div className="flex justify-between text-pos-muted"><dt>HPP</dt><dd>{formatRupiah(detail.cogs)}</dd></div>
             {detail.payments.map((p) => (
-              <div key={p.id} className="flex justify-between text-pos-muted"><dt>{METHOD_LABEL[p.method]}</dt><dd>{formatRupiah(p.amount)}</dd></div>
+              <div key={p.id} className="flex justify-between text-pos-muted"><dt>{payLabel(p)}</dt><dd>{formatRupiah(p.amount)}</dd></div>
             ))}
           </dl>
           {(detail.status === "paid" || detail.status === "open") && (

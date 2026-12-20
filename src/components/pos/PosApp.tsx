@@ -127,18 +127,29 @@ export function PosApp() {
     return false;
   }
 
+  // dari tombol "Buka/Tutup Shift" di dashboard
+  useEffect(() => {
+    if (!location.search.includes("panel=shift")) return;
+    history.replaceState(null, "", "/pos");
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- baca query sekali saat halaman dibuka
+    setPanel("shift");
+  }, []);
+
   // Scanner USB berperilaku seperti keyboard cepat + Enter; tangkap juga saat fokus tidak di input.
   useEffect(() => {
     let buf = "";
     let last = 0;
     const onKey = (e: KeyboardEvent) => {
       const t = e.target as HTMLElement;
-      if (t.tagName === "INPUT" || t.tagName === "TEXTAREA" || t.tagName === "SELECT") return;
+      if (panel || t.tagName === "INPUT" || t.tagName === "TEXTAREA" || t.tagName === "SELECT") return;
       const now = Date.now();
       if (now - last > 80) buf = "";
       last = now;
-      if (e.key === "Enter" && buf.length >= 4) scan(buf);
-      else if (e.key.length === 1) buf += e.key;
+      if (e.key === "Enter" && buf.length >= 4) {
+        e.preventDefault(); // jangan ikut "mengklik" tombol yang sedang fokus
+        scan(buf);
+        buf = "";
+      } else if (e.key.length === 1) buf += e.key;
       if (e.key === "F2") search.current?.focus();
     };
     window.addEventListener("keydown", onKey);
@@ -173,7 +184,7 @@ export function PosApp() {
     };
   }
 
-  function receiptData(change: number): ReceiptData {
+  function receiptData(change: number, payments: PaymentInput[] = []): ReceiptData {
     return {
       number: cart.client_tx_id.slice(0, 8).toUpperCase(),
       outletName: outlet?.name ?? "",
@@ -184,12 +195,13 @@ export function PosApp() {
       lines: cart.lines.map((l, i) => ({ name: l.name, qty: l.qty, unit_price: totals.lines[i].unit_price, modifiers: l.modifiers, line_total: totals.lines[i].line_total, discount: totals.lines[i].discount, note: l.note })),
       subtotal: totals.subtotal, discount_total: totals.discount_total, service_charge: totals.service_charge, tax_total: totals.tax_total,
       taxInclusive: settings.taxInclusive, rounding: totals.rounding, total: totals.total, change,
+      payments: payments.map((p) => ({ method: p.method, amount: p.amount, provider: p.provider ?? null, reference: p.reference ?? null })),
     };
   }
 
   async function save(status: "open" | "paid", payments: PaymentInput[] = [], change = 0) {
     const p = payload(status, payments);
-    const r = receiptData(change);
+    const r = receiptData(change, payments);
     await queueOrder(db, p, r);
     if (status === "paid") {
       // estimasi stok lokal; angka pasti dihitung server saat sync
@@ -385,8 +397,8 @@ export function PosApp() {
               <input ref={search} autoFocus value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Cari produk atau scan barcode (F2)" aria-label="Cari produk atau scan barcode"
                 className="min-h-12 w-full rounded-xl border border-pos-line bg-white pl-10 pr-3" />
             </form>
-            <button type="button" onClick={() => setPanel("camera")} className="flex min-h-12 w-12 items-center justify-center rounded-xl border border-pos-line bg-white" aria-label="Scan dengan kamera">
-              <Camera className="h-5 w-5" />
+            <button type="button" onClick={() => setPanel("camera")} className="flex min-h-12 items-center gap-2 rounded-xl border border-pos-line bg-white px-3 text-sm font-semibold hover:border-pos-accent">
+              <Camera className="h-5 w-5" aria-hidden /> <span className="sr-only sm:not-sr-only">Scan Barcode</span>
             </button>
           </div>
           <div className="flex gap-2 overflow-x-auto px-3 pb-2" role="tablist" aria-label="Kategori">
@@ -448,7 +460,7 @@ export function PosApp() {
           onClose={() => setPanel(null)} onApply={(c) => { setCart(c); setPanel(null); }} />
       )}
       {panel === "pay" && (
-        <PaymentPanel total={totals.total} onClose={() => setPanel(null)} onPaid={async (payments, change) => {
+        <PaymentPanel total={totals.total} config={catalog.payment} onClose={() => setPanel(null)} onPaid={async (payments, change) => {
           const r = await save("paid", payments, change);
           setReceipt({ data: r, phone: d.customers.find((c) => c.id === cart.customer_id)?.phone });
           setPanel(null);
@@ -457,7 +469,7 @@ export function PosApp() {
       )}
       {panel === "shift" && <ShiftPanel db={db} shift={d.shift} outletId={outlet.id} cashier={d.cashier ?? null} onClose={() => setPanel(null)} onSynced={d.sync} />}
       {panel === "pin" && <PinPanel onClose={() => setPanel(null)} onOk={async (u) => { await setMeta(db, "cashier", u); setPanel(null); show(true, `Kasir: ${u.name}`); }} online={d.online} />}
-      {panel === "camera" && <CameraScanner onClose={() => setPanel(null)} onCode={(c) => { if (scan(c)) setPanel(null); }} />}
+      {panel === "camera" && <CameraScanner onClose={() => setPanel(null)} onCode={(c) => { const ok = scan(c); if (ok) setPanel(null); return ok; }} />}
       {panel === "bills" && (
         <Modal title="Open bill" onClose={() => setPanel(null)}>
           {d.openBills.length === 0 ? <p className="text-sm text-pos-muted">Belum ada bill tersimpan.</p> : (
@@ -661,43 +673,72 @@ function PinPanel({ onClose, onOk, online }: { onClose: () => void; onOk: (u: { 
 
 type Detector = { detect: (v: HTMLVideoElement) => Promise<{ rawValue: string }[]> };
 
-function CameraScanner({ onClose, onCode }: { onClose: () => void; onCode: (c: string) => void }) {
+function cameraError(e: unknown) {
+  const name = (e as Error)?.name;
+  if (name === "NotAllowedError" || name === "SecurityError") return "Izin kamera ditolak. Ketuk ikon gembok di address bar → izinkan Kamera, lalu buka scan lagi. Atau ketik barcode di bawah.";
+  if (name === "NotFoundError" || name === "OverconstrainedError") return "Kamera tidak ditemukan di perangkat ini. Ketik barcode di bawah.";
+  if (name === "NotReadableError") return "Kamera sedang dipakai aplikasi lain. Tutup aplikasi itu lalu coba lagi.";
+  return "Kamera tidak bisa dibuka. Ketik barcode di bawah.";
+}
+
+function CameraScanner({ onClose, onCode }: { onClose: () => void; onCode: (c: string) => boolean }) {
   const video = useRef<HTMLVideoElement>(null);
-  const supported = typeof window !== "undefined" && "BarcodeDetector" in window;
-  const [err, setErr] = useState(supported ? "" : "Browser ini belum mendukung scan kamera. Ketik barcode di kolom cari.");
+  const handler = useRef(onCode);
+  useEffect(() => { handler.current = onCode; });
+  const supported = typeof window !== "undefined" && "BarcodeDetector" in window && !!navigator.mediaDevices && isSecureContext;
+  const [err, setErr] = useState(
+    supported ? "" : typeof window !== "undefined" && !isSecureContext ? "Scan kamera butuh koneksi aman (https). Ketik barcode di bawah." : "Browser ini belum mendukung scan kamera (coba Chrome di Android). Ketik barcode di bawah.",
+  );
+  const [ready, setReady] = useState(false);
   const [manual, setManual] = useState("");
   useEffect(() => {
     if (!supported) return;
     let stream: MediaStream | null = null;
     let stop = false;
+    let lastCode = "";
+    let lastAt = 0;
     const Ctor = (window as unknown as { BarcodeDetector: new (o: object) => Detector }).BarcodeDetector;
-    const detector = new Ctor({ formats: ["ean_13", "ean_8", "upc_a", "code_128", "qr_code"] });
+    const detector = new Ctor({ formats: ["ean_13", "ean_8", "upc_a", "upc_e", "code_128", "code_39", "qr_code"] });
     navigator.mediaDevices.getUserMedia({ video: { facingMode: "environment" } }).then(async (s) => {
       stream = s;
-      if (!video.current) return;
+      if (stop || !video.current) return s.getTracks().forEach((t) => t.stop());
       video.current.srcObject = s;
-      await video.current.play();
+      await video.current.play().catch(() => {});
+      setReady(true);
       const tick = async () => {
         if (stop || !video.current) return;
         const [hit] = await detector.detect(video.current).catch(() => []);
-        if (hit) onCode(hit.rawValue);
-        else requestAnimationFrame(tick);
+        // kode tak dikenal: tetap scan, tapi jangan spam pesan untuk kode yang sama
+        if (hit && (hit.rawValue !== lastCode || Date.now() - lastAt > 2500)) {
+          lastCode = hit.rawValue;
+          lastAt = Date.now();
+          if (handler.current(hit.rawValue)) return;
+        }
+        setTimeout(tick, 120);
       };
       tick();
-    }, () => setErr("Akses kamera ditolak."));
+    }, (e) => setErr(cameraError(e)));
     return () => {
       stop = true;
       stream?.getTracks().forEach((t) => t.stop());
     };
-  }, [supported, onCode]);
+  }, [supported]);
   return (
-    <Modal title="Scan barcode" onClose={onClose}>
-      {supported && <video ref={video} className="aspect-video w-full rounded-lg bg-black" muted playsInline />}
-      {err && <p className="mt-2 text-sm text-pos-warn">{err}</p>}
-      <form className="mt-3 flex gap-2" onSubmit={(e) => { e.preventDefault(); onCode(manual); }}>
-        <ScanBarcode className="mt-3 h-5 w-5 text-pos-muted" aria-hidden />
-        <input value={manual} onChange={(e) => setManual(e.target.value)} placeholder="Ketik barcode" aria-label="Ketik barcode" className="min-h-12 flex-1 rounded-lg border border-pos-line px-3" />
-        <button className="min-h-12 rounded-lg bg-pos-accent px-4 font-semibold text-white">Cari</button>
+    <Modal title="Scan Barcode" onClose={onClose}>
+      {supported && !err && (
+        <>
+          <p className="mb-2 text-sm text-pos-muted">{ready ? "Arahkan barcode ke kotak. Produk otomatis masuk keranjang." : "Meminta izin kamera… pilih \"Izinkan\" bila browser bertanya."}</p>
+          <div className="relative overflow-hidden rounded-lg bg-black">
+            <video ref={video} className="aspect-video w-full object-cover" muted playsInline />
+            <div aria-hidden className="pointer-events-none absolute inset-x-[12%] inset-y-[28%] rounded-lg border-2 border-white/80 shadow-[0_0_0_9999px_rgba(0,0,0,0.35)]" />
+          </div>
+        </>
+      )}
+      {err && <p role="alert" className="rounded-lg bg-amber-50 p-3 text-sm text-amber-900">{err}</p>}
+      <form className="mt-3 flex gap-2" onSubmit={(e) => { e.preventDefault(); if (handler.current(manual)) setManual(""); }}>
+        <ScanBarcode className="mt-3 h-5 w-5 shrink-0 text-pos-muted" aria-hidden />
+        <input value={manual} onChange={(e) => setManual(e.target.value)} inputMode="numeric" placeholder="Atau ketik nomor barcode" aria-label="Ketik nomor barcode" className="min-h-12 min-w-0 flex-1 rounded-lg border border-pos-line px-3" />
+        <button className="min-h-12 rounded-lg bg-pos-accent px-4 font-semibold text-white">Tambah</button>
       </form>
     </Modal>
   );
