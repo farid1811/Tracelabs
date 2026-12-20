@@ -3,7 +3,7 @@ import type { Outlet, PayMethod, Promo, SelectedModifier, WholesaleTier } from "
 import type { OrderPayload, ShiftPayload } from "@/lib/pos/payload";
 
 export type LocalVariant = { id: string; name: string; sku: string | null; barcode: string | null; price: number; min_stock: number; wholesale_tiers: WholesaleTier[]; stock: number };
-export type LocalProduct = { id: string; name: string; category_id: string | null; track_stock: boolean; variants: LocalVariant[]; barcodes: string[] };
+export type LocalProduct = { id: string; name: string; image?: string | null; category_id: string | null; track_stock: boolean; variants: LocalVariant[]; barcodes: string[] };
 export type LocalCategory = { id: string; name: string; sort_order: number };
 export type LocalCustomer = { id: string; name: string; phone: string | null; points: number };
 export type SyncStatus = "pending" | "syncing" | "failed" | "synced";

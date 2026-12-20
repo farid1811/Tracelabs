@@ -31,7 +31,7 @@ export const DEFAULTS: { [K in TableName]?: Partial<Row<K>> } = {
   outlets: { address: null, is_warehouse: false, tax_bps: 0, tax_inclusive: false, service_charge_bps: 0, rounding_step: 0, receipt_width: 58 },
   users_roles: { user_id: null, outlet_id: null, permissions: [], pin_hash: null, commission_bps: 0 },
   categories: { sort_order: 0 },
-  products: { category_id: null, track_stock: true, is_active: true },
+  products: { category_id: null, track_stock: true, is_active: true, image: null },
   product_variants: { sku: null, barcode: null, cost: 0, min_stock: 0, wholesale_tiers: [] },
   modifiers: { product_id: null, price: 0, is_required: false },
   ingredients: { min_stock: 0, cost_per_unit: 0 },

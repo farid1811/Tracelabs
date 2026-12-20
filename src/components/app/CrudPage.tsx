@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useMemo, useState, type ReactNode } from "react";
 import { Pencil, Plus, Search, Trash2, X } from "lucide-react";
 import { api } from "@/lib/client-api";
+import { shrinkImage } from "@/lib/image";
 import type { Feature } from "@/lib/entitlements/plans";
 import { formatBps, formatRupiah } from "@/lib/money";
 import { hasFeature } from "@/lib/entitlements/plans";
@@ -14,7 +15,7 @@ type Opt = { value: string; label: string };
 export type Field = {
   key: string;
   label: string;
-  type?: "text" | "number" | "money" | "bps" | "bool" | "select" | "tiers" | "date";
+  type?: "text" | "number" | "money" | "bps" | "bool" | "select" | "tiers" | "date" | "image";
   options?: Opt[];
   /** opsi diambil dari tabel lain: value = id, label = kolom */
   ref?: { table: string; label: string };
@@ -78,6 +79,9 @@ function display(f: Field, row: Row, refs: Record<string, Row[]>): ReactNode {
       return v ? "Ya" : "Tidak";
     case "tiers":
       return tiersText(v) || "—";
+    case "image":
+      // eslint-disable-next-line @next/next/no-img-element -- data URL kecil
+      return <img src={String(v)} alt="" className="h-10 w-10 rounded-md object-cover" />;
     case "date":
       return new Date(v as string).toLocaleString("id-ID", { dateStyle: "medium", timeStyle: "short" });
     case "select": {
@@ -352,8 +356,9 @@ function FieldInput({ f, value, refs, onChange }: { f: Field; value: unknown; re
       break;
     }
     case "tiers":
-      input = <input id={id} value={typeof value === "string" ? value : tiersText(value)} onChange={(e) => onChange(e.target.value)} placeholder="min_qty:harga, mis. 5:75000, 20:72000" className={cls} />;
-      break;
+      return <TiersInput label={f.label} help={f.help} value={typeof value === "string" ? parseTiers(value) : ((value as Tier[] | undefined) ?? [])} onChange={onChange} />;
+    case "image":
+      return <ImageInput label={f.label} help={f.help} value={(value as string | null) ?? null} onChange={onChange} />;
     case "date":
       input = <input id={id} type="datetime-local" value={value ? localInput(String(value)) : ""} onChange={(e) => onChange(e.target.value ? new Date(e.target.value).toISOString() : null)} className={cls} />;
       break;
@@ -365,6 +370,63 @@ function FieldInput({ f, value, refs, onChange }: { f: Field; value: unknown; re
       <label htmlFor={id} className="block text-sm font-medium">{f.label}{f.required && <span className="text-pos-bad"> *</span>}</label>
       {input}
       {f.help && <p className="mt-1 text-xs text-pos-muted">{f.help}</p>}
+    </div>
+  );
+}
+
+type Tier = { min_qty: number; price: number };
+
+/** Harga grosir sebagai baris "Beli minimal … → harga …" (bukan format teks). */
+function TiersInput({ label, help, value, onChange }: { label: string; help?: string; value: Tier[]; onChange: (v: Tier[]) => void }) {
+  const set = (i: number, k: keyof Tier, n: string) => onChange(value.map((t, j) => (j === i ? { ...t, [k]: Math.max(0, Math.round(Number(n) || 0)) } : t)));
+  const num = "w-full min-w-0 rounded-lg border border-pos-line px-3 py-2.5 text-sm tabular-nums";
+  return (
+    <fieldset>
+      <legend className="block text-sm font-medium">{label}</legend>
+      {help && <p className="text-xs text-pos-muted">{help}</p>}
+      <ul className="mt-1 space-y-2">
+        {value.map((t, i) => (
+          <li key={i} className="flex items-center gap-2 text-sm">
+            <span className="shrink-0 text-pos-muted">Beli min.</span>
+            <input type="number" inputMode="numeric" min={2} value={t.min_qty || ""} onChange={(e) => set(i, "min_qty", e.target.value)} aria-label={`Jumlah minimal ${i + 1}`} className={num} />
+            <span className="shrink-0 text-pos-muted">harga</span>
+            <input type="number" inputMode="numeric" min={0} value={t.price || ""} onChange={(e) => set(i, "price", e.target.value)} aria-label={`Harga grosir ${i + 1}`} className={num} />
+            <button type="button" onClick={() => onChange(value.filter((_, j) => j !== i))} className="shrink-0 rounded p-2 text-pos-muted hover:text-pos-bad" aria-label={`Hapus harga grosir ${i + 1}`}><Trash2 className="h-4 w-4" /></button>
+          </li>
+        ))}
+      </ul>
+      {value.length < 10 && (
+        <button type="button" onClick={() => onChange([...value, { min_qty: (value.at(-1)?.min_qty ?? 1) * 2 || 2, price: 0 }])} className="mt-2 text-sm font-semibold text-pos-accent">+ Tambah harga grosir</button>
+      )}
+    </fieldset>
+  );
+}
+
+function ImageInput({ label, help, value, onChange }: { label: string; help?: string; value: string | null; onChange: (v: string | null) => void }) {
+  const [err, setErr] = useState("");
+  return (
+    <div>
+      <p className="block text-sm font-medium">{label}</p>
+      <div className="mt-1 flex items-center gap-3">
+        {value ? (
+          // eslint-disable-next-line @next/next/no-img-element -- data URL kecil
+          <img src={value} alt="Foto produk" className="h-16 w-16 rounded-lg border border-pos-line object-cover" />
+        ) : (
+          <span className="grid h-16 w-16 place-items-center rounded-lg border border-dashed border-pos-line text-xs text-pos-muted">Belum ada</span>
+        )}
+        <label className="inline-flex min-h-11 cursor-pointer items-center rounded-lg border border-pos-line px-3 text-sm font-medium hover:border-pos-accent has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-pos-accent">
+          {value ? "Ganti foto" : "Pilih / ambil foto"}
+          <input type="file" accept="image/*" className="sr-only" onChange={async (e) => {
+            const file = e.target.files?.[0];
+            if (!file) return;
+            setErr("");
+            await shrinkImage(file, 240, 60_000).then(onChange, (x) => setErr((x as Error).message));
+          }} />
+        </label>
+        {value && <button type="button" onClick={() => onChange(null)} className="text-sm text-pos-bad">Hapus</button>}
+      </div>
+      {help && <p className="mt-1 text-xs text-pos-muted">{help}</p>}
+      {err && <p role="alert" className="mt-1 text-xs text-pos-bad">{err}</p>}
     </div>
   );
 }
