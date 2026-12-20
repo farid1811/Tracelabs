@@ -103,7 +103,13 @@ export function Navbar() {
             </nav>
 
             {/* Desktop Primary CTA */}
-            <div className="hidden md:flex items-center">
+            <div className="hidden md:flex items-center gap-3">
+              <Link
+                href="/login"
+                className="text-sm font-medium text-[#334155] hover:text-[#101828] transition-colors"
+              >
+                Masuk POS
+              </Link>
               <Link
                 href="/contact"
                 className="inline-flex items-center gap-2 px-4 py-2.5 rounded-lg text-sm font-semibold text-[#101828] bg-[#16B8D4] hover:bg-[#0E9EB8] transition-colors shadow-xs"

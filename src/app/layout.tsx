@@ -1,9 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import { Geist, Geist_Mono, Inter } from "next/font/google";
 import "./globals.css";
-import { Navbar } from "@/components/layout/Navbar";
-import { Footer } from "@/components/layout/Footer";
-import { SmoothScrollProvider } from "@/components/providers/SmoothScrollProvider";
 import { SERVICE_CATEGORIES, SITE_CONFIG } from "@/lib/constants";
 
 const geistSans = Geist({
@@ -157,19 +154,7 @@ export default function RootLayout({
         />
       </head>
       <body className="min-h-full flex flex-col bg-[#F4F7FB] text-[#101828]">
-        {/* Skip to Content for Accessibility */}
-        <a
-          href="#main-content"
-          className="sr-only focus:not-sr-only focus:fixed focus:top-4 focus:left-4 z-50 px-4 py-2 bg-[#16B8D4] text-[#101828] font-semibold rounded-lg shadow-lg border border-[#101828]/20"
-        >
-          Skip to main content
-        </a>
-
-        <SmoothScrollProvider>
-          <Navbar />
-          <div className="flex-1 flex flex-col">{children}</div>
-          <Footer />
-        </SmoothScrollProvider>
+        {children}
       </body>
     </html>
   );

@@ -3,7 +3,7 @@
 Status: `[ ]` belum · `[x]` selesai (hanya setelah `typecheck && lint && test && build` hijau).
 Ambil task teratas yang belum selesai pada fase aktif. Satu sesi = beberapa task kecil, satu commit per task.
 
-**Fase aktif:** Fase 1
+**Fase aktif:** Fase 2
 
 ## Definition of Done (berlaku untuk setiap sprint/fase)
 - `npm run typecheck && npm run lint && npm run test && npm run build` hijau.
@@ -21,21 +21,21 @@ Ambil task teratas yang belum selesai pada fase aktif. Satu sesi = beberapa task
 - [x] `.claude/settings.json` (izin npm scripts)
 
 ## Fase 1 — Pondasi
-- [ ] Tambah script `typecheck` (`tsc --noEmit`) & `test` (`vitest run`), pasang Vitest; semua cek hijau
-- [ ] Putuskan nasib halaman website studio lama (pindah ke route group / hapus) — catat keputusan
-- [ ] Token warna Midnight-Blue di `@theme` + helper `formatRupiah` (+ test)
-- [ ] `src/lib/entitlements/plans.ts`: `PLAN_CONFIG`, `hasFeature`, `minPlanFor`, `withinQuota`, `isTrialExpired` (+ test 100%)
-- [ ] `src/lib/entitlements/server.ts`: `getEntitlement`, `assertFeature`, `assertQuota`, `PlanError` → 403 (+ test)
-- [ ] Pasang `@supabase/ssr` + `@supabase/supabase-js`; client browser/server; deteksi env kosong → mode lokal
-- [ ] Migrasi SQL: semua tabel PRD §5 (BIGINT uang, `business_id`, index, UNIQUE `client_tx_id`)
-- [ ] RLS policy semua tabel + helper `is_business_member(business_id)`; uji isolasi bisnis A vs B
-- [ ] `supabase/seed.sql`: 1 bisnis F&B (meja, modifier, resep) + 1 bisnis Retail (varian, grosir, barcode)
-- [ ] Data demo lokal (fallback tanpa Supabase) setara seed
-- [ ] Auth: login email owner, login kasir, layout `(auth)`; proteksi route backoffice
-- [ ] Onboarding: nama bisnis + pilih mode `fnb`/`retail` → buat bisnis, outlet, subscription `trial`
-- [ ] Switcher paket dev/demo + `usePlan`, `<PlanGate>`, `UpgradeModal`
-- [ ] API contoh ber-gate (mis. `POST /api/products` cek kuota) mengembalikan 403 sesuai kontrak (+ test)
-- [ ] Verifikasi AC Fase 1 (PRD §6) & update catatan
+- [x] Tambah script `typecheck` (`tsc --noEmit`) & `test` (`vitest run`), pasang Vitest; semua cek hijau
+- [x] Website studio dipertahankan di route group `(site)` (URL tetap), POS di `/login` `/onboarding` `/pos` `/kds` `/dashboard`
+- [x] Token warna Midnight-Blue di `@theme` + helper `formatRupiah` (+ test)
+- [x] `src/lib/entitlements/plans.ts`: `PLAN_CONFIG`, `hasFeature`, `minPlanFor`, `withinQuota`, `isTrialExpired` (+ test 100%)
+- [x] `src/lib/entitlements/server.ts`: `getEntitlement`, `assertFeature`, `assertQuota`, `PlanError` → 403 (+ test)
+- [x] Pasang `@supabase/ssr` + `@supabase/supabase-js`; client browser/server; deteksi env kosong → mode lokal
+- [x] Migrasi SQL: semua tabel PRD §5 (BIGINT uang, `business_id`, index, UNIQUE `client_tx_id`)
+- [x] RLS policy semua tabel + helper `is_business_member(business_id)`; uji isolasi bisnis A vs B
+- [x] `supabase/seed.sql`: 1 bisnis F&B (meja, modifier, resep) + 1 bisnis Retail (varian, grosir, barcode)
+- [x] Data demo lokal (fallback tanpa Supabase) setara seed
+- [x] Auth: login email owner, login kasir, layout `(auth)`; proteksi route backoffice
+- [x] Onboarding: nama bisnis + pilih mode `fnb`/`retail` → buat bisnis, outlet, subscription `trial`
+- [x] Switcher paket dev/demo + `usePlan`, `<PlanGate>`, `UpgradeModal`
+- [x] API contoh ber-gate (mis. `POST /api/products` cek kuota) mengembalikan 403 sesuai kontrak (+ test)
+- [x] Verifikasi AC Fase 1 (PRD §6) & update catatan
 
 ## Fase 2 — Backoffice Katalog & Outlet
 - [ ] Layout backoffice: sidebar navy, menu lengkap dengan badge paket
@@ -103,6 +103,11 @@ Ambil task teratas yang belum selesai pada fase aktif. Satu sesi = beberapa task
 
 ## Catatan & Pelajaran Sprint
 <!-- Format: YYYY-MM-DD · Fase X · catatan singkat (bug, keputusan, alasan). Terbaru di atas. -->
+- 2026-12-20 · Fase 1 · Next 16 `cacheComponents` aktif: halaman berbasis sesi memakai `export const instant = false` (render per request). `redirect()` di layout dikirim sebagai redirect client (stream), bukan 307.
+- 2026-12-20 · Fase 1 · Setiap produk punya ≥1 varian (produk sederhana = varian "Reguler"); harga/HPP/barcode/stok ada di varian. Stok = Σ `stock_movements` (view `stock_levels`), tidak ada kolom stok yang bisa melenceng.
+- 2026-12-20 · Fase 1 · Semua tabel (termasuk `order_items`, `recipes`) punya `business_id` agar RLS cukup satu fungsi `is_business_member`. Uji RLS: `supabase/tests/rls_isolation.sql` lulus di Postgres 16 lokal (stub skema `auth`), uji negatif terbukti menangkap kebocoran.
+- 2026-12-20 · Fase 1 · Data layer: interface `Store` (MemoryStore demo / SupabaseStore). API generik `/api/data/[table]` dengan konfigurasi `RESOURCES` (Zod + feature + quota + izin) — mutasi baru cukup menambah entri konfigurasi.
+- 2026-12-20 · Fase 1 · Tambah tabel `cash_movements` (kas masuk/keluar shift → beban operasional) dan `api_keys` (Enterprise), di luar daftar PRD §5.
 - 2026-12-20 · Langkah 0 · Repo ini berisi website studio TRACE Labs (Next.js 16.4, Tailwind v4, Zod 4). POS dibangun di repo yang sama; nasib halaman website diputuskan di task Fase 1.
 - 2026-12-20 · Langkah 0 · `package.json` belum punya `typecheck` & `test`; ditambahkan di task pertama Fase 1.
 - 2026-12-20 · Langkah 0 · Persen disimpan sebagai basis poin (1000 = 10%) agar semua hitungan tetap integer.
