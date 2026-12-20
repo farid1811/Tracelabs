@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import React, { Suspense } from "react";
 import { PageHeader } from "@/components/ui/PageHeader";
 import { ContactFormSection } from "@/components/sections/ContactFormSection";
+import { Reveal } from "@/components/ui/Reveal";
 
 export const metadata: Metadata = {
   title: "Contact",
@@ -28,7 +29,7 @@ export default function ContactPage() {
           </div>
         }
       >
-        <ContactFormSection />
+        <Reveal><ContactFormSection /></Reveal>
       </Suspense>
     </main>
   );

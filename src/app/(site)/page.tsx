@@ -6,6 +6,7 @@ import { HowWeWork } from "@/components/sections/HowWeWork";
 import { WhyTraceLabs } from "@/components/sections/WhyTraceLabs";
 import { FinalCtaBand } from "@/components/ui/FinalCtaBand";
 import { SITE_CONFIG } from "@/lib/constants";
+import { Reveal } from "@/components/ui/Reveal";
 
 export const metadata: Metadata = {
   title: `${SITE_CONFIG.name} — ${SITE_CONFIG.tagline}`,
@@ -18,12 +19,12 @@ export const metadata: Metadata = {
 export default function HomePage() {
   return (
     <main id="main-content" className="flex-1 flex flex-col">
-      <Hero />
-      <ProblemSection />
-      <ServicesOverview />
-      <HowWeWork />
-      <WhyTraceLabs />
-      <FinalCtaBand />
+      <Reveal><Hero /></Reveal>
+      <Reveal><ProblemSection /></Reveal>
+      <Reveal><ServicesOverview /></Reveal>
+      <Reveal><HowWeWork /></Reveal>
+      <Reveal><WhyTraceLabs /></Reveal>
+      <Reveal><FinalCtaBand /></Reveal>
     </main>
   );
 }
