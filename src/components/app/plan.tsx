@@ -16,7 +16,7 @@ import {
 } from "@/lib/entitlements/plans";
 import { formatRupiah } from "@/lib/money";
 
-type PlanCtx = { plan: Plan; mode: "fnb" | "retail"; demo: boolean; businessName: string };
+type PlanCtx = { plan: Plan; mode: "fnb" | "retail"; demo: boolean; businessName: string; businessId?: string };
 const Ctx = createContext<PlanCtx>({ plan: "trial", mode: "fnb", demo: false, businessName: "" });
 
 export const usePlan = () => useContext(Ctx);

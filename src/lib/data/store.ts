@@ -10,7 +10,20 @@ export interface Store {
   insert<K extends TableName>(table: K, row: Partial<Row<K>>): Promise<Row<K>>;
   update<K extends TableName>(table: K, id: string, patch: Partial<Row<K>>): Promise<Row<K>>;
   remove(table: TableName, id: string): Promise<void>;
+  /** Simpan order + item + pembayaran + stok + poin + kuota promo secara atomik (semua atau tidak sama sekali). */
+  commitOrder(c: OrderCommit): Promise<{ order_id: string; duplicate: boolean }>;
 }
+
+type Draft<K extends TableName, Omit_ extends keyof Row<K>> = Omit<Row<K>, "id" | "business_id" | "created_at" | Omit_>;
+export type OrderCommit = {
+  order: Omit<Draft<"orders", "kitchen_status">, never> & { created_at: string };
+  items: Draft<"order_items", "order_id">[];
+  payments: Draft<"order_payments", "order_id">[];
+  /** hanya ditulis bila order lunas; ref_id = id order */
+  stock: Pick<Row<"stock_movements">, "outlet_id" | "variant_id" | "ingredient_id" | "type" | "qty">[];
+  customer: { id: string; points_delta: number; spent_delta: number } | null;
+  promo_id: string | null;
+};
 
 /** Nilai default kolom (harus sama dengan DEFAULT di supabase/migrations). */
 export const DEFAULTS: { [K in TableName]?: Partial<Row<K>> } = {

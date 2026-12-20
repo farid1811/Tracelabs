@@ -1,5 +1,6 @@
+import { after } from "next/server";
+import { deliverWebhook } from "@/lib/webhook";
 import { hasFeature } from "@/lib/entitlements/plans";
-import { pointsEarned } from "@/lib/pos/cart";
 import { extraDiscount } from "@/lib/pos/promo";
 import { Reject, type OrderHooks } from "./orders";
 
@@ -24,25 +25,16 @@ export const orderHooks: OrderHooks = {
     return { amount: r.amount, promoId: r.promoId };
   },
 
-  async afterPaid(s, order, p) {
-    if (order.promo_id) {
-      const promo = await s.store.get("promos", order.promo_id);
-      if (promo) await s.store.update("promos", promo.id, { used_count: promo.used_count + 1 });
+  async afterPaid(s, order) {
+    const targets = (await s.store.list("api_keys")).filter((k) => k.webhook_url?.startsWith("https://"));
+    if (!targets.length) return;
+    const data = { id: order.id, client_tx_id: order.client_tx_id, outlet_id: order.outlet_id, total: order.total, created_at: order.created_at };
+    const send = () => Promise.all(targets.map((k) => deliverWebhook(k.webhook_url!, k.webhook_secret, "order.paid", data)));
+    // kirim setelah respons sync selesai agar kasir tidak menunggu retry
+    try {
+      after(send);
+    } catch {
+      void send(); // di luar request (mis. test/skrip)
     }
-    if (order.customer_id) {
-      const c = await s.store.get("customers", order.customer_id);
-      const earned = pointsEarned(order.total);
-      if (c) await s.store.update("customers", c.id, { points: c.points - p.points_redeemed + earned, total_spent: c.total_spent + order.total });
-      await s.store.update("orders", order.id, { points_earned: earned });
-    }
-    const hooks = (await s.store.list("api_keys")).filter((k) => k.webhook_url?.startsWith("https://"));
-    // shortcut: kirim sekali tanpa retry/tanda tangan, upgrade ke antrean + HMAC bila ada integrasi nyata
-    for (const k of hooks)
-      void fetch(k.webhook_url!, {
-        method: "POST",
-        headers: { "content-type": "application/json" },
-        body: JSON.stringify({ event: "order.paid", order: { id: order.id, client_tx_id: order.client_tx_id, total: order.total, created_at: order.created_at } }),
-        signal: AbortSignal.timeout(5000),
-      }).catch(() => {});
   },
 };

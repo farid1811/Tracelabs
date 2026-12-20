@@ -170,7 +170,7 @@ export type AuditLog = Base & {
   before: unknown;
   after: unknown;
 };
-export type ApiKey = Base & { name: string; key_prefix: string; key_hash: string; webhook_url: string | null };
+export type ApiKey = Base & { name: string; key_prefix: string; key_hash: string; webhook_url: string | null; webhook_secret: string };
 
 export type Tables = {
   subscriptions: Subscription;

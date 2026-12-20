@@ -11,7 +11,7 @@ export default async function DashboardLayout({ children }: { children: React.Re
   const s = await getSession();
   if (!s) redirect("/login");
   return (
-    <PlanProvider value={{ plan: s.plan, mode: s.business.mode, demo: s.mode === "demo", businessName: s.business.name }}>
+    <PlanProvider value={{ plan: s.plan, mode: s.business.mode, demo: s.mode === "demo", businessName: s.business.name, businessId: s.business.id }}>
       <AppShell userName={s.user.name}>{children}</AppShell>
     </PlanProvider>
   );
