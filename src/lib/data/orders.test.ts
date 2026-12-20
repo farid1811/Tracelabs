@@ -176,3 +176,39 @@ describe("orderHooks: voucher & poin divalidasi server", () => {
     expect((await applyOrder(umkm, await payload(umkm, "Beras Premium 5kg", 1, { created_at: AT, promo_code: "HEMAT10" }), orderHooks)).code).toBe("PLAN_UPGRADE_REQUIRED");
   });
 });
+
+describe("commitOrder (demo) atomik", () => {
+  beforeEach(() => resetDemoDb());
+  const snapshot = async (s: Session) => JSON.stringify(await Promise.all((["orders", "order_items", "order_payments", "stock_movements", "customers", "promos"] as const).map((t) => s.store.list(t))));
+
+  it("gagal di tengah (setelah order & item ditulis) → semua dibatalkan", async () => {
+    const s = await session(DEMO_RETAIL_ID, "enterprise");
+    const before = await snapshot(s);
+    const boom = { get outlet_id(): string { throw new Error("disk penuh"); } } as never;
+    const [o] = await s.store.list("outlets");
+    await expect(s.store.commitOrder({
+      order: { client_tx_id: crypto.randomUUID(), outlet_id: o.id, status: "paid", total: 1000, created_at: new Date().toISOString() } as never,
+      items: [{ variant_id: "v", name: "X", qty: 1, unit_price: 1000, modifiers: [], discount: 0, line_total: 1000, cost: 0, note: null }],
+      payments: [{ method: "cash", amount: 1000, tendered: 1000, change: 0 }],
+      stock: [boom], customer: null, promo_id: null,
+    })).rejects.toThrow("disk penuh");
+    expect(await snapshot(s)).toBe(before);
+  });
+
+  it("open bill lalu dibayar: item diganti, stok & poin hanya sekali; kiriman ulang = duplicate", async () => {
+    const s = await session(DEMO_RETAIL_ID, "enterprise");
+    const rina = (await s.store.list("customers")).find((c) => c.name.startsWith("Rina"))!;
+    const open = await payload(s, "Beras Premium 5kg", 1, { status: "open", customer_id: rina.id });
+    // open bill butuh fnb_full; paket enterprise punya
+    expect((await applyOrder(s, open)).status).toBe("created");
+    const vid = open.items[0].variant_id;
+    const stockBefore = await stockOf(s, "variant_id", vid);
+    const paid = await payload(s, "Beras Premium 5kg", 2, { client_tx_id: open.client_tx_id, created_at: open.created_at, customer_id: rina.id });
+    expect((await applyOrder(s, paid)).status).toBe("updated");
+    expect((await applyOrder(s, paid)).status).toBe("duplicate");
+    const [order] = await s.store.list("orders", { client_tx_id: open.client_tx_id });
+    expect((await s.store.list("order_items", { order_id: order.id })).map((i) => i.qty)).toEqual([2]);
+    expect(await stockOf(s, "variant_id", vid)).toBe(stockBefore - 2);
+    expect((await s.store.get("customers", rina.id))!.points).toBe(42 + Math.floor(order.total / 10000));
+  });
+});

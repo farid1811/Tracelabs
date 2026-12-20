@@ -3,7 +3,7 @@
 Status: `[ ]` belum · `[x]` selesai (hanya setelah `typecheck && lint && test && build` hijau).
 Ambil task teratas yang belum selesai pada fase aktif. Satu sesi = beberapa task kecil, satu commit per task.
 
-**Fase aktif:** Selesai (Fase 1–6) — siap review PR
+**Fase aktif:** Selesai (Fase 1–7) — siap review PR
 
 ## Definition of Done (berlaku untuk setiap sprint/fase)
 - `npm run typecheck && npm run lint && npm run test && npm run build` hijau.
@@ -101,8 +101,23 @@ Ambil task teratas yang belum selesai pada fase aktif. Satu sesi = beberapa task
 
 ---
 
+## Fase 7 — Production Hardening
+- [x] Simpan order atomik: RPC Postgres `apply_order` (orders, order_items, order_payments, potong stok/resep, poin member, kuota promo) + dedup `client_tx_id` (`for update` + `on conflict`)
+- [x] API order (`/api/sync` → `applyOrder`) memakai `store.commitOrder`: Supabase → RPC, demo → MemoryStore dengan rollback (+ test atomik)
+- [x] Uji SQL `supabase/tests/apply_order.sql` (dedup, gagal = nol perubahan, open bill → lunas, isolasi tenant) lulus di Postgres 16; uji negatif menangkap dedup rusak
+- [x] Webhook `order.paid` ditandatangani HMAC-SHA256 (`X-TraceLabs-Signature: t=…,v1=…`) + retry backoff 0,5 s → 2 s (jaringan/429/5xx), dikirim via `after()` (+ test)
+- [x] Signing secret per API key (`webhook_secret`, tampil sekali saat dibuat, tersembunyi dari API)
+- [x] Tombol "Ganti bisnis" demo di menu samping mobile
+- [x] Verifikasi: typecheck, lint, test, build + E2E (smoke, kasir, KDS, Sprint 5, 4 paket, mobile)
+
+---
+
 ## Catatan & Pelajaran Sprint
 <!-- Format: YYYY-MM-DD · Fase X · catatan singkat (bug, keputusan, alasan). Terbaru di atas. -->
+- 2026-12-21 · Fase 7 · Risiko Fase 3 & 5 ditutup: penulisan order kini satu transaksi Postgres (`apply_order`, SECURITY INVOKER → RLS tetap berlaku). Perhitungan & validasi tetap di `applyOrder` (TS) agar mode demo dan Supabase memakai logika yang sama; RPC hanya menulis. Poin member kini dihitung di inti `applyOrder`, bukan hook; hook `afterPaid` tinggal untuk efek di luar DB (webhook).
+- 2026-12-21 · Fase 7 · Open bill: `kitchen_status` & `created_at` dipertahankan saat bill dibayar; stok, poin, dan kuota promo hanya ditulis saat status `paid`. Dua perangkat membayar bill yang sama bersamaan → yang kedua `duplicate` (baris dikunci `for update`).
+- 2026-12-21 · Fase 7 · Webhook: id delivery sama di setiap retry (penerima bisa dedup), redirect tidak diikuti, 4xx selain 429 tidak diulang. shortcut: retry hanya dalam satu `after()` (maks ~3 percobaan); upgrade ke antrean persisten bila butuh jaminan kirim berjam-jam.
+- 2026-12-21 · Fase 7 · Pelajaran: test SQL tanpa kolom opsional memunculkan `not null` di RPC → RPC kini `coalesce` angka ke 0, tahan payload parsial.
 - 2026-12-20 · Fase 6 · Agregasi laporan murni `src/lib/reports/aggregate.ts` (+ test): hanya order lunas, tanggal per WIB, penjualan bersih = total − pajak − pembulatan, laba kotor = bersih − HPP, laba bersih = laba kotor − kas keluar shift. Gating di server (`/api/reports`): Trial = 1 hari tanpa laba; UMKM + laba kotor & CSV; Growing + laba bersih, perbandingan outlet, Excel/PDF; Enterprise + konsolidasi semua outlet (tanpa konsolidasi ringkasan selalu per outlet). Angka terkunci tidak dikirim sama sekali.
 - 2026-12-20 · Fase 6 · Excel = SpreadsheetML (.xls XML) tanpa dependency; CSV/Excel menetralkan sel formula (`=`, `+`, `@`). PDF = cetak browser area laporan. shortcut: tombol PDF hanya di-gate di UI (cetak terjadi di browser) — buat PDF server-side bila butuh arsip resmi.
 - 2026-12-20 · Fase 6 · Demo: riwayat 30 hari dibuat sekali saat login demo (`seedDemoHistory`, PRNG deterministik, stok di-restok). Kuota transaksi dihitung sejak langganan dimulai; ganti ke Trial di demo = mulai trial baru.
@@ -111,7 +126,7 @@ Ambil task teratas yang belum selesai pada fase aktif. Satu sesi = beberapa task
 - 2026-12-20 · Fase 5 · Engine promo `src/lib/pos/promo.ts` murni & dipakai kasir + server (`order-hooks`): satu promo terbaik per transaksi (tidak ditumpuk), lalu poin dari sisa tagihan. Jam/hari happy hour dihitung di WIB dari `created_at` order agar hasil offline = server. Voucher salah/poin lebih → `PROMO_INVALID`/`POINTS_INVALID`.
 - 2026-12-20 · Fase 5 · Ganti kasir via PIN kini menyetel cookie operator yang ditandatangani HMAC dengan `pin_hash` (tak bisa dipalsukan, batal saat PIN diganti) → role/custom role berlaku di server, bukan cuma di UI. Manajer tidak bisa membuat/mengubah/menghapus akun pemilik. Izin custom role divalidasi enum.
 - 2026-12-20 · Fase 5 · Bug ditemukan E2E: `onCreated?.(await api(...))` tidak menjalankan `api` bila callback kosong (optional call tidak mengevaluasi argumen) → form tambah tidak menyimpan. Dipisah jadi dua baris.
-- 2026-12-20 · Fase 5 · Komisi = penjualan bersih (total − pajak − service − pembulatan) order lunas × tarif bps. Webhook `order.paid` hanya ke URL HTTPS. shortcut: webhook tanpa retry/HMAC; endpoint publik `/api/v1` berbasis API key belum dibuat (butuh service-role di Supabase) — tambah saat ada integrasi nyata.
+- 2026-12-20 · Fase 5 · Komisi = penjualan bersih (total − pajak − service − pembulatan) order lunas × tarif bps. Webhook `order.paid` hanya ke URL HTTPS. ~~webhook tanpa retry/HMAC~~ (selesai di Fase 7); endpoint publik `/api/v1` berbasis API key belum dibuat (butuh service-role di Supabase) — tambah saat ada integrasi nyata.
 - 2026-12-20 · Fase 4 · KDS memakai polling 1,5 detik (E2E: order muncul di dapur ~1,3 detik). shortcut: ganti ke Supabase Realtime bila beban jadi masalah.
 - 2026-12-20 · Fase 4 · Void/refund (termasuk retur retail) dikerjakan di Fase 4: stok/bahan dikembalikan (movement `return`), poin pelanggan dikoreksi, audit log `void`/`refund` selalu dicatat.
 - 2026-12-20 · Fase 4 · Terima PO memperbarui HPP varian ke harga beli terakhir. Transfer stok menolak jika stok asal kurang (409 `INSUFFICIENT_STOCK`).
@@ -119,7 +134,7 @@ Ambil task teratas yang belum selesai pada fase aktif. Satu sesi = beberapa task
 - 2026-12-20 · Fase 3 · `withSession` memanggil `connection()` di luar try agar sinyal prerender Next tidak tertangkap jadi 500 saat build.
 - 2026-12-20 · Fase 3 · Sync: order/shift yang diubah saat sedang dikirim tidak ditandai synced (dibandingkan payload), langsung dikirim ulang di loop yang sama. Order ditolak server (validasi/total) masuk daftar "Gagal sinkron" dengan tombol kirim ulang — tidak pernah dihapus otomatis.
 - 2026-12-20 · Fase 3 · Harga item di luar katalog saat ini (mis. katalog berubah saat offline) tetap diterima tapi dicatat `audit_logs.price_mismatch`. Total tetap dihitung ulang server; beda → `TOTAL_MISMATCH`.
-- 2026-12-20 · Fase 3 · shortcut: ganti kasir via PIN butuh online (hash scrypt di server); open bill tersimpan per perangkat (tetap tersinkron ke server/KDS). Langkah `applyOrder` belum satu transaksi DB → pindah ke RPC Postgres untuk produksi Supabase.
+- 2026-12-20 · Fase 3 · shortcut: ganti kasir via PIN butuh online (hash scrypt di server); open bill tersimpan per perangkat (tetap tersinkron ke server/KDS). ~~Langkah `applyOrder` belum satu transaksi DB~~ → selesai di Fase 7 (RPC `apply_order`).
 - 2026-12-20 · Fase 3 · Service worker hanya didaftarkan di production build; fallback offline untuk navigasi `/pos` & `/kds`, API tidak pernah di-cache.
 - 2026-12-20 · Fase 2 · `getSession()` memanggil `connection()`: tanpa itu `new Date()` di halaman sesi memicu error prerender Cache Components saat runtime (build tetap hijau!). Pelajaran: smoke test `next start` + Playwright wajib, build hijau saja tidak cukup.
 - 2026-12-20 · Fase 2 · Backoffice CRUD memakai satu komponen `CrudPage` (config field) di atas API generik; field terkunci paket disembunyikan, tab/menu terkunci diberi badge paket.

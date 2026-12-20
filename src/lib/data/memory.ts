@@ -1,4 +1,4 @@
-import { DEFAULTS, matches, type Row, type Store } from "./store";
+import { DEFAULTS, matches, type OrderCommit, type Row, type Store } from "./store";
 import type { Business, TableName } from "./types";
 import { seedDemo } from "./demo-seed";
 
@@ -69,6 +69,53 @@ export class MemoryStore implements Store {
     Object.assign(r, patch, { id: r.id, business_id: r.business_id });
     return structuredClone(r);
   }
+  // Mode demo: logika sama dengan RPC apply_order; perubahan dicatat agar bisa dibatalkan bila ada langkah gagal.
+  async commitOrder(c: OrderCommit) {
+    const undo: (() => void)[] = [];
+    const add = <K extends TableName>(t: K, row: Partial<Row<K>>) => {
+      const r = insertRow(this.db, this.businessId, t, row);
+      undo.push(() => { const rows = tableRows(this.db, t); rows.splice(rows.findIndex((x) => x.id === r.id), 1); });
+      return r;
+    };
+    const patch = <K extends TableName>(t: K, row: Row<K>, p: Partial<Row<K>>) => {
+      const before = structuredClone(row);
+      Object.assign(row, p);
+      undo.push(() => Object.assign(row, before));
+    };
+    const drop = (t: "order_items" | "order_payments", orderId: string) => {
+      const rows = tableRows(this.db, t);
+      const gone = rows.filter((x) => x.business_id === this.businessId && x.order_id === orderId);
+      for (const g of gone) rows.splice(rows.indexOf(g), 1);
+      undo.push(() => rows.push(...gone));
+    };
+    try {
+      const existing = this.own("orders").find((o) => o.client_tx_id === c.order.client_tx_id);
+      if (existing && existing.status !== "open") return { order_id: existing.id, duplicate: true };
+      let orderId: string;
+      if (existing) {
+        patch("orders", existing, { ...c.order, created_at: existing.created_at }); // seperti RPC: waktu buka bill dipertahankan
+        drop("order_items", existing.id);
+        drop("order_payments", existing.id);
+        orderId = existing.id;
+      } else {
+        orderId = add("orders", c.order).id;
+      }
+      for (const i of c.items) add("order_items", { ...i, order_id: orderId });
+      for (const p of c.payments) add("order_payments", { ...p, order_id: orderId });
+      if (c.order.status === "paid") {
+        for (const m of c.stock) add("stock_movements", { ...m, ref_id: orderId });
+        const cust = c.customer && this.own("customers").find((x) => x.id === c.customer!.id);
+        if (cust) patch("customers", cust, { points: Math.max(0, cust.points + c.customer!.points_delta), total_spent: cust.total_spent + c.customer!.spent_delta });
+        const promo = c.promo_id && this.own("promos").find((x) => x.id === c.promo_id);
+        if (promo) patch("promos", promo, { used_count: promo.used_count + 1 });
+      }
+      return { order_id: orderId, duplicate: false };
+    } catch (e) {
+      for (const u of undo.reverse()) u();
+      throw e;
+    }
+  }
+
   async remove(table: TableName, id: string) {
     const rows = tableRows(this.db, table);
     const i = rows.findIndex((x) => x.id === id && x.business_id === this.businessId);

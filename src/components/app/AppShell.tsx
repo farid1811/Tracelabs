@@ -33,7 +33,7 @@ const NAV: Item[] = [
 ];
 
 export function AppShell({ children, userName }: { children: ReactNode; userName: string }) {
-  const { plan, mode, demo, businessName } = usePlan();
+  const { plan, mode, demo, businessName, businessId } = usePlan();
   const path = usePathname();
   const router = useRouter();
   const [open, setOpen] = useState(false);
@@ -72,6 +72,7 @@ export function AppShell({ children, userName }: { children: ReactNode; userName
           <button type="button" className="p-2 text-white lg:hidden" onClick={() => setOpen(false)} aria-label="Tutup menu"><X className="h-5 w-5" /></button>
         </div>
         <p className="truncate px-4 pb-2 text-xs text-slate-400">{businessName}</p>
+        {demo && <MobileDemoSwitch current={businessId} />}
         {nav}
       </aside>
       {open && <div className="fixed inset-0 z-30 bg-black/40 lg:hidden" onClick={() => setOpen(false)} aria-hidden />}
@@ -100,7 +101,12 @@ export function AppShell({ children, userName }: { children: ReactNode; userName
   );
 }
 
-function DemoSwitcher({ plan }: { plan: Plan }) {
+const DEMO_BIZ = [
+  { id: DEMO_FNB_ID, label: "Kopi Senja (F&B)" },
+  { id: DEMO_RETAIL_ID, label: "Toko Maju Jaya (Retail)" },
+];
+
+function useDemoChange() {
   const [busy, setBusy] = useState(false);
   async function change(body: object) {
     setBusy(true);
@@ -111,14 +117,36 @@ function DemoSwitcher({ plan }: { plan: Plan }) {
       setBusy(false);
     }
   }
+  return { busy, change };
+}
+
+/** Di HP select bisnis di header disembunyikan (sempit) → tombol besar di menu samping. */
+function MobileDemoSwitch({ current }: { current?: string }) {
+  const { busy, change } = useDemoChange();
+  return (
+    <div className="mx-3 mb-2 rounded-lg border border-dashed border-amber-400/50 p-2 sm:hidden" role="group" aria-label="Ganti bisnis demo">
+      <p className="px-1 pb-1 text-[11px] font-semibold uppercase tracking-wide text-amber-300">Ganti bisnis demo</p>
+      {DEMO_BIZ.map((b) => (
+        <button key={b.id} type="button" disabled={busy || b.id === current} aria-current={b.id === current ? "true" : undefined}
+          onClick={() => change({ businessId: b.id })}
+          className="flex min-h-11 w-full items-center justify-between rounded-md px-2 text-left text-sm text-slate-200 hover:bg-pos-ink2 disabled:cursor-default aria-[current=true]:bg-pos-ink2 aria-[current=true]:font-semibold aria-[current=true]:text-white">
+          {b.label}
+          {b.id === current && <span className="text-[11px] text-slate-400">aktif</span>}
+        </button>
+      ))}
+    </div>
+  );
+}
+
+function DemoSwitcher({ plan }: { plan: Plan }) {
+  const { busy, change } = useDemoChange();
   return (
     <div className="flex min-w-0 items-center gap-2 rounded-lg border border-dashed border-pos-warn/60 bg-amber-50 px-2 py-1 text-xs">
       <span className="hidden font-semibold text-amber-800 md:inline">Demo</span>
       <label className="sr-only" htmlFor="demo-biz">Bisnis demo</label>
       <select id="demo-biz" disabled={busy} className="hidden rounded border sm:block border-pos-line bg-white px-1 py-1" defaultValue="" onChange={(e) => e.target.value && change({ businessId: e.target.value })}>
         <option value="">Ganti bisnis…</option>
-        <option value={DEMO_FNB_ID}>Kopi Senja (F&B)</option>
-        <option value={DEMO_RETAIL_ID}>Toko Maju Jaya (Retail)</option>
+        {DEMO_BIZ.map((b) => <option key={b.id} value={b.id}>{b.label}</option>)}
       </select>
       <label className="sr-only" htmlFor="demo-plan">Simulasi paket</label>
       <select id="demo-plan" disabled={busy} className="rounded border border-pos-line bg-white px-1 py-1" value={plan} onChange={(e) => change({ plan: e.target.value })}>

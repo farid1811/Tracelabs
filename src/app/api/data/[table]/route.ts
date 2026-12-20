@@ -20,8 +20,10 @@ export const POST = withSession(async (s, req, { params }: Ctx) => {
   if (res.quota) assertQuota(s, res.quota, await countQuota(s, res.quota));
   const input = res.schema.parse(await req.json()) as Record<string, unknown> & { id: string };
   const prepared = res.prepare ? await res.prepare(s, { ...input }) : input;
-  const { __secret: secret, ...data } = prepared;
+  // field berawalan __ = nilai sekali-tampil (mis. API key), tidak disimpan
+  const once = Object.fromEntries(Object.entries(prepared).filter(([k]) => k.startsWith("__")).map(([k, v]) => [k.slice(2), v]));
+  const data = Object.fromEntries(Object.entries(prepared).filter(([k]) => !k.startsWith("__")));
   const row = (await s.store.insert(table as TableName, data as never)) as unknown as Record<string, unknown> & { id: string };
   await res.afterInsert?.(s, row, input);
-  return json({ ...strip([row], res.hidden)[0], ...(secret ? { secret } : {}) }, 201);
+  return json({ ...strip([row], res.hidden)[0], ...once }, 201);
 });

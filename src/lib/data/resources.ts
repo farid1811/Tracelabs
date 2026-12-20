@@ -6,6 +6,7 @@ import { HttpError } from "@/lib/api";
 import { hashPin } from "@/lib/pin";
 import { ALL_PERMISSIONS } from "@/lib/permissions";
 import { createHash, randomBytes } from "node:crypto";
+import { newWebhookSecret } from "@/lib/webhook";
 import { audit } from "./audit";
 import type { Session } from "./session";
 import type { TableName } from "./types";
@@ -224,13 +225,14 @@ export const RESOURCES: Partial<Record<TableName, Resource>> = {
   },
   api_keys: {
     feature: "api_webhook",
-    hidden: ["key_hash"],
+    hidden: ["key_hash", "webhook_secret"],
     schema: z.object({ name: text(60), webhook_url: z.string().url().max(300).startsWith("https://", "Webhook wajib HTTPS").nullable().default(null) }),
     prepare: (_s, input, before) => {
       if (before) return input;
       const secret = `tl_${randomBytes(24).toString("hex")}`;
       // secret hanya dikembalikan sekali saat dibuat; yang disimpan hanya hash
-      return { ...input, key_prefix: secret.slice(0, 10), key_hash: hashApiKey(secret), __secret: secret };
+      const webhookSecret = newWebhookSecret();
+      return { ...input, key_prefix: secret.slice(0, 10), key_hash: hashApiKey(secret), webhook_secret: webhookSecret, __secret: secret, __webhook_secret: webhookSecret };
     },
   },
 };

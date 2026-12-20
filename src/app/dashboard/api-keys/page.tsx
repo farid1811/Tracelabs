@@ -5,7 +5,7 @@ import { CrudPage } from "@/components/app/CrudPage";
 import { Modal } from "@/components/pos/PosApp";
 
 export default function ApiKeysPage() {
-  const [secret, setSecret] = useState<string | null>(null);
+  const [secret, setSecret] = useState<{ key: string; webhook: string } | null>(null);
   return (
     <>
       <CrudPage title="API & Webhook" table="api_keys" feature="api_webhook"
@@ -17,13 +17,19 @@ export default function ApiKeysPage() {
           { key: "created_at", label: "Dibuat", type: "date", form: false },
         ]}
         transform={(d) => ({ name: d.name, webhook_url: d.webhook_url || null })}
-        onCreated={(r) => setSecret(String(r.secret ?? ""))}
+        onCreated={(r) => setSecret({ key: String(r.secret ?? ""), webhook: String(r.webhook_secret ?? "") })}
       />
       {secret && (
         <Modal title="Simpan API key ini" onClose={() => setSecret(null)}>
           <p className="text-sm text-pos-muted">Key hanya ditampilkan sekali. Simpan di tempat aman; bila hilang, buat key baru.</p>
-          <code className="mt-3 block break-all rounded-lg bg-pos-bg p-3 text-sm">{secret}</code>
-          <button type="button" onClick={() => navigator.clipboard?.writeText(secret)} className="mt-3 min-h-11 w-full rounded-lg bg-pos-accent font-semibold text-white hover:bg-pos-accent-hover">Salin</button>
+          {([["API key", secret.key], ["Webhook signing secret", secret.webhook]] as const).map(([label, value]) => (
+            <div key={label} className="mt-3">
+              <p className="text-xs font-semibold text-pos-muted">{label}</p>
+              <code className="mt-1 block break-all rounded-lg bg-pos-bg p-3 text-sm">{value}</code>
+              <button type="button" onClick={() => navigator.clipboard?.writeText(value)} className="mt-2 min-h-11 w-full rounded-lg border border-pos-line font-semibold hover:bg-pos-bg">Salin {label}</button>
+            </div>
+          ))}
+          <p className="mt-3 text-xs text-pos-muted">Verifikasi webhook: header <code>X-TraceLabs-Signature: t=…,v1=…</code> = HMAC-SHA256(secret, <code>&lt;t&gt;.&lt;body&gt;</code>).</p>
         </Modal>
       )}
     </>

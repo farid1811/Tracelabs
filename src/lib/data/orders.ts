@@ -1,9 +1,10 @@
 import { hasFeature, type Feature } from "@/lib/entitlements/plans";
 import { PlanError, assertFeature, assertQuota, countQuota } from "@/lib/entitlements/server";
-import { computeCart, shiftDifference, shiftExpectedCash, summarizePayments, unitCost } from "@/lib/pos/cart";
+import { computeCart, pointsEarned, shiftDifference, shiftExpectedCash, summarizePayments, unitCost } from "@/lib/pos/cart";
 import { orderPayloadSchema, shiftPayloadSchema, type OrderPayload, type ShiftPayload, type SyncResult } from "@/lib/pos/payload";
 import { audit } from "./audit";
 import type { Session } from "./session";
+import type { OrderCommit } from "./store";
 import type { Order, Variant } from "./types";
 
 export class Reject extends Error {
@@ -28,7 +29,8 @@ export function totalsFor(p: Pick<OrderPayload, "items" | "order_discount">, out
 
 /**
  * Simpan satu order dari kasir (idempotent per client_tx_id).
- * shortcut: langkah-langkah tidak dalam satu transaksi DB; untuk Supabase produksi pindahkan ke RPC Postgres.
+ * Semua validasi & hitungan di sini; penulisan lewat `store.commitOrder` dalam satu transaksi
+ * (Supabase: RPC `apply_order`, demo: MemoryStore dengan rollback).
  */
 export async function applyOrder(s: Session, raw: unknown, hooks: OrderHooks = {}): Promise<SyncResult> {
   const parsed = orderPayloadSchema.safeParse(raw);
@@ -60,13 +62,6 @@ export async function applyOrder(s: Session, raw: unknown, hooks: OrderHooks = {
     const pay = summarizePayments(t.total, p.payments);
     if (p.status === "paid" && !pay.complete) throw new Reject("PAYMENT_INCOMPLETE", pay.errors[0] ?? "Pembayaran belum lunas.");
 
-    // harga di luar daftar harga saat ini (mis. katalog berubah saat offline) tetap diterima tapi ditandai untuk ditinjau
-    for (const i of p.items) {
-      const v = variants.get(i.variant_id)!;
-      if (![v.price, ...v.wholesale_tiers.map((x) => x.price)].includes(i.unit_price))
-        await audit(s, "price_mismatch", "order_items", null, { variant_id: v.id, price: v.price }, { client_tx_id: p.client_tx_id, unit_price: i.unit_price });
-    }
-
     const recipes = await s.store.list("recipes");
     const ingredients = new Map((await s.store.list("ingredients")).map((g) => [g.id, g]));
     const costOf = (v: Variant) =>
@@ -96,26 +91,30 @@ export async function applyOrder(s: Session, raw: unknown, hooks: OrderHooks = {
       paid_at: p.status === "paid" ? new Date().toISOString() : null,
     };
 
-    let order: Order;
-    if (existing) {
-      order = await s.store.update("orders", existing.id, fields);
-      for (const r of await s.store.list("order_items", { order_id: order.id })) await s.store.remove("order_items", r.id);
-      for (const r of await s.store.list("order_payments", { order_id: order.id })) await s.store.remove("order_payments", r.id);
-    } else {
-      order = await s.store.insert("orders", fields);
-    }
-    for (const l of lines)
-      await s.store.insert("order_items", {
-        order_id: order.id, variant_id: l.variant_id, name: l.name, qty: l.qty, unit_price: l.unit_price,
-        modifiers: l.modifiers, discount: l.discount, line_total: l.line_total, cost: l.cost, note: l.note ?? null,
-      });
-    for (const r of pay.rows) await s.store.insert("order_payments", { order_id: order.id, method: r.method, amount: r.amount, tendered: r.tendered, change: r.change });
+    const paid = p.status === "paid";
+    const earned = paid && p.customer_id ? pointsEarned(t.total) : 0;
+    fields.points_earned = earned;
+    const commit = await s.store.commitOrder({
+      order: fields as OrderCommit["order"],
+      items: lines.map((l) => ({ variant_id: l.variant_id, name: l.name, qty: l.qty, unit_price: l.unit_price, modifiers: l.modifiers, discount: l.discount, line_total: l.line_total, cost: l.cost, note: l.note ?? null })),
+      payments: pay.rows.map((r) => ({ method: r.method, amount: r.amount, tendered: r.tendered, change: r.change })),
+      stock: paid ? await stockMoves(s, p.outlet_id, p.items, variants) : [],
+      customer: paid && p.customer_id ? { id: p.customer_id, points_delta: earned - p.points_redeemed, spent_delta: t.total } : null,
+      promo_id: extra.promoId ?? null,
+    });
+    // dikirim bersamaan dari perangkat lain → sudah tersimpan, jangan dobel
+    if (commit.duplicate) return { client_tx_id: p.client_tx_id, status: "duplicate", order_id: commit.order_id };
+    const order = { ...(fields as Order), id: commit.order_id, business_id: s.business.id };
 
-    if (p.status === "paid") {
-      await deductStock(s, order, p.items, variants);
-      await hooks.afterPaid?.(s, order, p);
+    // harga di luar daftar harga saat ini (mis. katalog berubah saat offline) tetap diterima tapi ditandai untuk ditinjau
+    for (const i of p.items) {
+      const v = variants.get(i.variant_id)!;
+      if (![v.price, ...v.wholesale_tiers.map((x) => x.price)].includes(i.unit_price))
+        await audit(s, "price_mismatch", "order_items", null, { variant_id: v.id, price: v.price }, { client_tx_id: p.client_tx_id, unit_price: i.unit_price });
     }
-    return { client_tx_id: p.client_tx_id, status: existing ? "updated" : "created", order_id: order.id };
+
+    if (paid) await hooks.afterPaid?.(s, order, p);
+    return { client_tx_id: p.client_tx_id, status: existing ? "updated" : "created", order_id: commit.order_id };
   } catch (e) {
     if (e instanceof Reject) return { client_tx_id: p.client_tx_id, status: "rejected", code: e.code, error: e.message };
     if (e instanceof PlanError) return { client_tx_id: p.client_tx_id, status: "rejected", code: e.body.code, error: e.body.message };
@@ -124,25 +123,31 @@ export async function applyOrder(s: Session, raw: unknown, hooks: OrderHooks = {
 }
 
 export type OrderHooks = {
-  /** diskon tambahan dari server (promo/voucher/poin) */
+  /** diskon tambahan dari server (promo/voucher/poin); promoId ikut disimpan atomik */
   discount?: (s: Session, p: OrderPayload, base: ReturnType<typeof totalsFor>) => Promise<{ amount: number; promoId?: string | null }>;
+  /** efek samping di luar DB (webhook), dijalankan setelah order tersimpan */
   afterPaid?: (s: Session, order: Order, p: OrderPayload) => Promise<void>;
 };
 
-/** Potong stok: F&B dengan resep → bahan baku; selain itu → stok varian (jika produk melacak stok). */
-export async function deductStock(s: Session, order: Order, items: { variant_id: string; qty: number }[], variants: Map<string, Variant>, sign = -1, type: "sale" | "return" = "sale") {
+/** Mutasi stok order: F&B dengan resep → bahan baku; selain itu → stok varian (jika produk melacak stok). */
+export async function stockMoves(s: Session, outletId: string, items: { variant_id: string; qty: number }[], variants: Map<string, Variant>, sign = -1, type: "sale" | "return" = "sale") {
   const recipes = await s.store.list("recipes");
   const products = new Map((await s.store.list("products")).map((p) => [p.id, p]));
   const useRecipes = hasFeature(s.plan, "fnb_full");
+  const moves: OrderCommit["stock"] = [];
   for (const i of items) {
     const recipe = useRecipes ? recipes.filter((r) => r.variant_id === i.variant_id) : [];
     if (recipe.length) {
-      for (const r of recipe)
-        await s.store.insert("stock_movements", { outlet_id: order.outlet_id, ingredient_id: r.ingredient_id, type, qty: sign * r.qty * i.qty, ref_id: order.id });
+      for (const r of recipe) moves.push({ outlet_id: outletId, variant_id: null, ingredient_id: r.ingredient_id, type, qty: sign * r.qty * i.qty });
     } else if (products.get(variants.get(i.variant_id)?.product_id ?? "")?.track_stock) {
-      await s.store.insert("stock_movements", { outlet_id: order.outlet_id, variant_id: i.variant_id, type, qty: sign * i.qty, ref_id: order.id });
+      moves.push({ outlet_id: outletId, variant_id: i.variant_id, ingredient_id: null, type, qty: sign * i.qty });
     }
   }
+  return moves;
+}
+
+export async function deductStock(s: Session, order: Order, items: { variant_id: string; qty: number }[], variants: Map<string, Variant>, sign = -1, type: "sale" | "return" = "sale") {
+  for (const m of await stockMoves(s, order.outlet_id, items, variants, sign, type)) await s.store.insert("stock_movements", { ...m, ref_id: order.id });
 }
 
 /** Shift dari perangkat: buka (upsert) + kas masuk/keluar; tutup dihitung setelah order batch tersimpan. */

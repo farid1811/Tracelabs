@@ -30,7 +30,6 @@ export async function seedDemoHistory(businessId: string, days = 30) {
   const outlets = (await store.list("outlets")).filter((o) => !o.is_warehouse);
   const products = await store.list("products");
   const variants = (await store.list("product_variants")).filter((v) => products.some((p) => p.id === v.product_id));
-  const customers = await store.list("customers");
   const cashier = (await store.list("users_roles")).find((u) => u.role === "cashier");
   const movementsBefore = new Set((await store.list("stock_movements")).map((m) => m.id));
   const methods: PayMethod[] = ["cash", "cash", "qris", "qris", "ewallet", "card"];
@@ -51,7 +50,7 @@ export async function seedDemoHistory(businessId: string, days = 30) {
         const total = totalsFor(draft, outlet).total;
         const method = pick(methods);
         if (method === "cash") cash += total;
-        await applyOrder(s, { ...draft, cashier_id: cashier?.id ?? null, customer_id: rand() < 0.2 ? pick(customers).id : null, total, payments: [{ method, amount: total, tendered: total }] });
+        await applyOrder(s, { ...draft, cashier_id: cashier?.id ?? null, customer_id: null, total, payments: [{ method, amount: total, tendered: total }] });
       }
       const expense = oi === 0 && d % 3 === 0 ? 25000 + Math.floor(rand() * 4) * 25000 : 0;
       if (expense) await store.insert("cash_movements", { shift_id: shift.id, outlet_id: outlet.id, type: "out", amount: expense, note: pick(["Beli es batu", "Bayar parkir & kebersihan", "Beli galon", "Ongkos kirim"]), created_at: new Date(dayStart + 6 * 3_600_000).toISOString() });
