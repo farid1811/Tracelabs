@@ -65,6 +65,20 @@ describe("applyOrder", () => {
     expect(o.cogs).toBe(2 * (18 * 250 + 150 * 20 + 20 * 30));
   });
 
+  it("split payment: bank tujuan & no. referensi tersimpan per baris pembayaran", async () => {
+    const s = await session(DEMO_RETAIL_ID, "umkm");
+    const p = await payload(s, "Beras Premium 5kg");
+    const r = await applyOrder(s, { ...p, payments: [
+      { method: "transfer", amount: 50000, provider: "BCA", reference: "TRX-77" },
+      { method: "cash", amount: p.total - 50000, tendered: 50000 },
+    ] });
+    const pays = await s.store.list("order_payments", { order_id: r.order_id });
+    expect(pays.map((x) => [x.method, x.amount, x.provider, x.reference])).toEqual([
+      ["transfer", 50000, "BCA", "TRX-77"],
+      ["cash", p.total - 50000, null, null],
+    ]);
+  });
+
   it("total tidak cocok ditolak TOTAL_MISMATCH", async () => {
     const s = await session(DEMO_RETAIL_ID, "umkm");
     const p = await payload(s, "Air Mineral 600ml");
@@ -189,7 +203,7 @@ describe("commitOrder (demo) atomik", () => {
     await expect(s.store.commitOrder({
       order: { client_tx_id: crypto.randomUUID(), outlet_id: o.id, status: "paid", total: 1000, created_at: new Date().toISOString() } as never,
       items: [{ variant_id: "v", name: "X", qty: 1, unit_price: 1000, modifiers: [], discount: 0, line_total: 1000, cost: 0, note: null }],
-      payments: [{ method: "cash", amount: 1000, tendered: 1000, change: 0 }],
+      payments: [{ method: "cash", amount: 1000, tendered: 1000, change: 0, provider: null, reference: null }],
       stock: [boom], customer: null, promo_id: null,
     })).rejects.toThrow("disk penuh");
     expect(await snapshot(s)).toBe(before);

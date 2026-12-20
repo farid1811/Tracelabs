@@ -14,6 +14,7 @@ import {
 import { PageHeader } from "@/components/ui/PageHeader";
 import { FinalCtaBand } from "@/components/ui/FinalCtaBand";
 import { SERVICE_CATEGORIES } from "@/lib/constants";
+import { Reveal } from "@/components/ui/Reveal";
 
 export const metadata: Metadata = {
   title: "Services",
@@ -70,7 +71,7 @@ export default function ServicesPage() {
         {SERVICE_CATEGORIES.map((category, index) => {
           const isAlt = index % 2 === 1;
           return (
-            <section
+            <Reveal as="section"
               key={category.id}
               id={category.id}
               aria-labelledby={`${category.id}-heading`}
@@ -210,7 +211,7 @@ export default function ServicesPage() {
                   </div>
                 </div>
               </div>
-            </section>
+            </Reveal>
           );
         })}
       </div>

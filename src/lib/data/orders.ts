@@ -97,7 +97,7 @@ export async function applyOrder(s: Session, raw: unknown, hooks: OrderHooks = {
     const commit = await s.store.commitOrder({
       order: fields as OrderCommit["order"],
       items: lines.map((l) => ({ variant_id: l.variant_id, name: l.name, qty: l.qty, unit_price: l.unit_price, modifiers: l.modifiers, discount: l.discount, line_total: l.line_total, cost: l.cost, note: l.note ?? null })),
-      payments: pay.rows.map((r) => ({ method: r.method, amount: r.amount, tendered: r.tendered, change: r.change })),
+      payments: pay.rows.map((r) => ({ method: r.method, amount: r.amount, tendered: r.tendered, change: r.change, provider: r.provider || null, reference: r.reference || null })),
       stock: paid ? await stockMoves(s, p.outlet_id, p.items, variants) : [],
       customer: paid && p.customer_id ? { id: p.customer_id, points_delta: earned - p.points_redeemed, spent_delta: t.total } : null,
       promo_id: extra.promoId ?? null,

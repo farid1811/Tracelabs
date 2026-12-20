@@ -2,6 +2,7 @@ import React from "react";
 import { Check } from "lucide-react";
 import { HOW_WE_WORK_STAGES } from "@/lib/constants";
 import { SectionHeading } from "@/components/ui/SectionHeading";
+import { Reveal } from "@/components/ui/Reveal";
 
 export function HowWeWork() {
   return (
@@ -30,8 +31,8 @@ export function HowWeWork() {
           />
 
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 relative z-10">
-            {HOW_WE_WORK_STAGES.map((stage) => (
-              <div
+            {HOW_WE_WORK_STAGES.map((stage, i) => (
+              <Reveal delay={i * 60}
                 key={stage.step}
                 className="surface-card-dark rounded-xl p-6 sm:p-7 flex flex-col justify-between gap-6"
               >
@@ -67,7 +68,7 @@ export function HowWeWork() {
                     ))}
                   </ul>
                 </div>
-              </div>
+              </Reveal>
             ))}
           </div>
         </div>

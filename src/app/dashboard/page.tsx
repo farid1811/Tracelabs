@@ -1,20 +1,75 @@
 import Link from "next/link";
+import { AlertTriangle, BarChart3, CheckCircle2, Circle, Clock, PackagePlus, ShoppingCart, TrendingDown, TrendingUp } from "lucide-react";
 import { ReportsView } from "@/components/app/ReportsView";
 import { can } from "@/lib/permissions";
+import { dashboardSummary } from "@/lib/data/dashboard";
 import { getSession } from "@/lib/data/session";
 import { PLAN_CONFIG, QUOTAS, QUOTA_LABELS } from "@/lib/entitlements/plans";
 import { countQuota } from "@/lib/entitlements/server";
+import { formatRupiah } from "@/lib/money";
 
 export default async function DashboardPage() {
   const s = (await getSession())!;
-  const usage = await Promise.all(QUOTAS.map(async (q) => [q, await countQuota(s, q)] as const));
+  const [usage, d] = await Promise.all([Promise.all(QUOTAS.map(async (q) => [q, await countQuota(s, q)] as const)), dashboardSummary(s)]);
+  const reports = can(s.user, "reports");
+  const todo = d.checklist.filter((c) => !c.done).length;
+  const actions = [
+    { href: "/pos", label: "Buka Kasir", icon: ShoppingCart, primary: true },
+    { href: "/dashboard/products", label: "Tambah Produk", icon: PackagePlus },
+    { href: "/pos?panel=shift", label: d.shiftOpen ? "Tutup Shift" : "Buka Shift", icon: Clock },
+    { href: "/dashboard/reports", label: "Lihat Laporan", icon: BarChart3 },
+  ];
   return (
     <div className="space-y-6">
       <div>
         <h1 className="text-2xl font-bold">Halo, {s.business.name}</h1>
         <p className="text-sm text-pos-muted">Paket {PLAN_CONFIG[s.plan].label}</p>
       </div>
-      {can(s.user, "reports") && <ReportsView compact />}
+
+      <nav aria-label="Aksi cepat" className="grid grid-cols-2 gap-2 sm:grid-cols-4">
+        {actions.map((a) => (
+          <Link key={a.label} href={a.href}
+            className={`flex min-h-12 items-center justify-center gap-2 rounded-lg px-3 text-sm font-semibold transition-colors duration-150 ${a.primary ? "bg-pos-accent text-white hover:bg-pos-accent-hover" : "border border-pos-line bg-white hover:border-pos-accent"}`}>
+            <a.icon className="h-4 w-4 shrink-0" aria-hidden /> {a.label}
+          </Link>
+        ))}
+      </nav>
+
+      {todo > 0 && (
+        <section aria-labelledby="mulai" className="rounded-xl border border-pos-line bg-white p-4">
+          <h2 id="mulai" className="font-semibold">Mulai cepat <span className="font-normal text-pos-muted">· {3 - todo}/3 selesai</span></h2>
+          <ol className="mt-3 space-y-1">
+            {d.checklist.map((c) => (
+              <li key={c.label}>
+                <Link href={c.href} className="flex min-h-11 items-center gap-2 rounded-lg px-2 text-sm hover:bg-pos-bg">
+                  {c.done ? <CheckCircle2 className="h-5 w-5 shrink-0 text-pos-ok" aria-hidden /> : <Circle className="h-5 w-5 shrink-0 text-slate-300" aria-hidden />}
+                  <span className={c.done ? "text-pos-muted line-through" : "font-medium"}>{c.label}</span>
+                  <span className="sr-only">{c.done ? "(selesai)" : "(belum)"}</span>
+                </Link>
+              </li>
+            ))}
+          </ol>
+        </section>
+      )}
+
+      {reports && (
+        <section className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4" aria-label="Ringkasan hari ini">
+          <Kpi label="Penjualan hari ini" value={formatRupiah(d.today.revenue)} change={d.trend.revenue} />
+          <Kpi label="Jumlah transaksi" value={String(d.today.count)} change={d.trend.count} />
+          <Kpi label="Rata-rata belanja" value={formatRupiah(d.today.avg)} change={d.trend.avg} />
+          {d.lowStock === null ? (
+            <Kpi label="Stok menipis" value="—" change={null} />
+          ) : (
+            <Link href="/dashboard/inventory" className={`rounded-xl border p-4 transition-colors duration-150 ${d.lowStock ? "border-amber-300 bg-amber-50 hover:border-amber-400" : "border-pos-line bg-white hover:border-pos-accent"}`}>
+              <p className="flex items-center gap-1 text-xs text-pos-muted">{d.lowStock > 0 && <AlertTriangle className="h-3.5 w-3.5 text-amber-600" aria-hidden />} Stok menipis</p>
+              <p className="mt-1 text-xl font-bold tabular-nums">{d.lowStock} <span className="text-sm font-normal text-pos-muted">produk</span></p>
+              <p className="mt-1 text-xs font-semibold text-pos-accent">{d.lowStock ? "Cek & restok →" : "Lihat stok →"}</p>
+            </Link>
+          )}
+        </section>
+      )}
+
+      {reports && <ReportsView compact />}
       <h2 className="text-sm font-semibold uppercase tracking-wide text-pos-muted">Pemakaian paket</h2>
       <section className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4" aria-label="Pemakaian kuota">
         {usage.map(([q, used]) => {
@@ -35,7 +90,20 @@ export default async function DashboardPage() {
           );
         })}
       </section>
-      <Link href="/pos" className="inline-flex min-h-12 items-center rounded-lg bg-pos-accent px-5 font-semibold text-white">Buka Kasir</Link>
+    </div>
+  );
+}
+
+function Kpi({ label, value, change }: { label: string; value: string; change: number | null }) {
+  const up = (change ?? 0) >= 0;
+  const Icon = up ? TrendingUp : TrendingDown;
+  return (
+    <div className="rounded-xl border border-pos-line bg-white p-4">
+      <p className="text-xs text-pos-muted">{label}</p>
+      <p className="mt-1 text-xl font-bold tabular-nums">{value}</p>
+      <p className={`mt-1 flex items-center gap-1 text-xs ${change === null ? "text-pos-muted" : up ? "text-pos-ok" : "text-pos-bad"}`}>
+        {change === null ? "Belum ada data kemarin" : <><Icon className="h-3.5 w-3.5" aria-hidden /> {up ? "+" : ""}{change}% dari kemarin</>}
+      </p>
     </div>
   );
 }

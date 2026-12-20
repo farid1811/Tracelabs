@@ -12,6 +12,7 @@ import {
 } from "lucide-react";
 import { SERVICE_CATEGORIES } from "@/lib/constants";
 import { SectionHeading } from "@/components/ui/SectionHeading";
+import { Reveal } from "@/components/ui/Reveal";
 
 const SERVICE_ICONS = {
   Code2: <Code2 className="w-5 h-5" />,
@@ -48,8 +49,8 @@ export function ServicesOverview() {
 
         {/* Six Service Category Cards */}
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-          {SERVICE_CATEGORIES.map((category) => (
-            <article
+          {SERVICE_CATEGORIES.map((category, i) => (
+            <Reveal as="article" delay={i * 60}
               key={category.id}
               className="surface-card-light rounded-xl p-6 sm:p-7 flex flex-col justify-between gap-6"
             >
@@ -110,7 +111,7 @@ export function ServicesOverview() {
                   <ArrowUpRight className="w-4 h-4" />
                 </Link>
               </div>
-            </article>
+            </Reveal>
           ))}
         </div>
       </div>

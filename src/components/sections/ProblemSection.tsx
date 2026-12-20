@@ -3,6 +3,7 @@ import Link from "next/link";
 import { Layers, Database, Workflow, ArrowRight } from "lucide-react";
 import { BUSINESS_PROBLEMS } from "@/lib/constants";
 import { SectionHeading } from "@/components/ui/SectionHeading";
+import { Reveal } from "@/components/ui/Reveal";
 
 const PROBLEM_ICONS = {
   Layers: <Layers className="w-5 h-5" />,
@@ -36,8 +37,8 @@ export function ProblemSection() {
 
         {/* Three Business Challenges */}
         <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-          {BUSINESS_PROBLEMS.map((problem) => (
-            <article
+          {BUSINESS_PROBLEMS.map((problem, i) => (
+            <Reveal as="article" delay={i * 60}
               key={problem.number}
               className="surface-card-light rounded-xl p-7 flex flex-col justify-between gap-6"
             >
@@ -66,7 +67,7 @@ export function ProblemSection() {
                   {problem.impact}
                 </p>
               </div>
-            </article>
+            </Reveal>
           ))}
         </div>
 

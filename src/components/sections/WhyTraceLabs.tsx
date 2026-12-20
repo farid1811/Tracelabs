@@ -1,6 +1,7 @@
 import React from "react";
 import { WHY_TRACE_LABS } from "@/lib/constants";
 import { SectionHeading } from "@/components/ui/SectionHeading";
+import { Reveal } from "@/components/ui/Reveal";
 
 export function WhyTraceLabs() {
   return (
@@ -19,8 +20,8 @@ export function WhyTraceLabs() {
         />
 
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-px bg-[#DCE4EE] rounded-2xl overflow-hidden border border-[#DCE4EE]">
-          {WHY_TRACE_LABS.map((item) => (
-            <div
+          {WHY_TRACE_LABS.map((item, i) => (
+            <Reveal delay={i * 60}
               key={item.number}
               className="bg-white p-7 sm:p-8 flex flex-col justify-between gap-5 hover:bg-[#FAFCFF] transition-colors"
             >
@@ -44,7 +45,7 @@ export function WhyTraceLabs() {
               <div className="pt-4 border-t border-[#DCE4EE] text-[11px] font-mono text-slate-500 uppercase tracking-wider">
                 TRACE Labs Standard
               </div>
-            </div>
+            </Reveal>
           ))}
         </div>
       </div>

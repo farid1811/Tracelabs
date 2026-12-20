@@ -91,12 +91,12 @@ export function ReportsView({ compact = false }: { compact?: boolean }) {
 
       <div className="print-area space-y-4">
         <p className="hidden text-sm print:block">Laporan {r.from} s/d {r.to} · {r.outletId ? outletName(r.outletId) : "Semua outlet"}</p>
-        <section className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4" aria-label="Ringkasan">
+        {!compact && <section className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4" aria-label="Ringkasan">
           <Kpi label="Omzet" value={r.revenue} money />
           <Kpi label="Transaksi" value={r.transactions} />
           <Kpi label="Rata-rata transaksi" value={r.avgTicket} money />
           <Kpi label="Laba kotor" value={r.grossProfit} money feature="report_gross_profit" />
-        </section>
+        </section>}
 
         <section className="rounded-xl border border-pos-line bg-white p-4">
           <h2 className="font-semibold">Omzet harian</h2>

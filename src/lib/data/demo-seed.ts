@@ -11,6 +11,9 @@ export const DEMO_PINS = { owner: "1234", manager: "2222", cashier: "1111", staf
 
 const DAY = 86_400_000;
 
+/** Contoh QR (berisi teks "CONTOH QRIS … BUKAN PEMBAYARAN ASLI") untuk data demo/dummy. */
+const SAMPLE_QRIS = "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAMYAAADGAQAAAACh4MLwAAABdklEQVR42u2YMW7lMAxEn0IDKekb5Cj0zYI90t5A/yi5AV0aoDEp9P9Wu81WLCIIKqRmMOQMxx7i7+t+41/r5wVQAliiDGlaBgBRLVCHJFz3DucnYJKyC6NjHMB7Pu6da4dzbK2qfR7XHhuP92zYiQ/Tr1ezNcG2AYIN7g0+fh8fubk4W+k0/uxGOnVJKrh28HnvSJJmD95CiyufQL0uqwk2aVncWqaJqwc2ymVJAS5lmNSm36Z9jQJL6jzGzjVGj7mANE3TJECvU1I18d7zuPZHwXYe+NzOMfYu/raoK5cSZVhiTXSqJYSAME18SrPogg2XZViCT8swqY2/gasIW+aWUS6TmvAmzRV9YQ2INrxJRSxFlM+C8tmFtwSfuAqWVCE61VTPpKRpGeriIW+cY4yxEcq49mfcvLp4b6zssc4i1rhvkpEgLKN8rggHlHfCpql86QLohU2WrOS2bqpVvz2nPLja1PT5nYVr2Ugbfxs//7j+6+UbZJVKvQ5JqoIAAAAASUVORK5CYII=";
+
 type ProductSeed = {
   cat: string;
   name: string;
@@ -79,6 +82,9 @@ function seedBusiness(db: Db, id: string, name: string, mode: Mode, plan: Plan, 
   ins("customers", { name: "Andi Saputra", phone: "6281398765432", points: 8, total_spent: 145000 });
   ins("promos", { name: "Happy Hour 14-16", type: "happy_hour", rules: { bps: 1500, start_hour: 14, end_hour: 16 } });
   ins("promos", { name: "Voucher HEMAT10", type: "percent", code: "HEMAT10", rules: { bps: 1000, min_subtotal: 50000, quota: 100 } });
+  ins("payment_settings", { methods: ["cash", "qris", "transfer", "ewallet", "card"], qris_merchant: name.toUpperCase(), qris_image: SAMPLE_QRIS });
+  ins("bank_accounts", { bank: "BCA", account_no: "1234567890", account_name: name });
+  ins("bank_accounts", { bank: "Mandiri", account_no: "1370012345678", account_name: name });
   return biz;
 }
 
@@ -118,15 +124,15 @@ export function seedDemo(db: Db) {
     ],
     categories: ["Sembako", "Minuman", "Pakaian"],
     products: [
-      { cat: "Sembako", name: "Beras Premium 5kg", variants: [{ name: "5kg", price: 78000, cost: 68000, sku: "BRS-5KG", barcode: "8991001000011", stock: 40, min: 10, tiers: [{ min_qty: 5, price: 75000 }, { min_qty: 20, price: 72000 }] }] },
-      { cat: "Sembako", name: "Minyak Goreng 2L", variants: [{ name: "2L", price: 36000, cost: 31000, sku: "MYK-2L", barcode: "8991001000028", stock: 60, min: 12, tiers: [{ min_qty: 12, price: 34000 }] }] },
-      { cat: "Sembako", name: "Gula Pasir 1kg", variants: [{ name: "1kg", price: 17500, cost: 15000, sku: "GLA-1KG", barcode: "8991001000035", stock: 8, min: 10 }] },
-      { cat: "Minuman", name: "Air Mineral 600ml", variants: [{ name: "600ml", price: 4000, cost: 2500, sku: "AIR-600", barcode: "8991001000042", stock: 200, min: 48, tiers: [{ min_qty: 24, price: 3500 }] }] },
-      { cat: "Minuman", name: "Teh Botol 350ml", variants: [{ name: "350ml", price: 5500, cost: 4000, sku: "TEH-350", barcode: "8991001000059", stock: 120, min: 24 }] },
+      { cat: "Sembako", name: "Beras Premium 5kg", variants: [{ name: "5kg", price: 78000, cost: 68000, sku: "BRS-5KG", barcode: "8991001000019", stock: 40, min: 10, tiers: [{ min_qty: 5, price: 75000 }, { min_qty: 20, price: 72000 }] }] },
+      { cat: "Sembako", name: "Minyak Goreng 2L", variants: [{ name: "2L", price: 36000, cost: 31000, sku: "MYK-2L", barcode: "8991001000026", stock: 60, min: 12, tiers: [{ min_qty: 12, price: 34000 }] }] },
+      { cat: "Sembako", name: "Gula Pasir 1kg", variants: [{ name: "1kg", price: 17500, cost: 15000, sku: "GLA-1KG", barcode: "8991001000033", stock: 8, min: 10 }] },
+      { cat: "Minuman", name: "Air Mineral 600ml", variants: [{ name: "600ml", price: 4000, cost: 2500, sku: "AIR-600", barcode: "8991001000040", stock: 200, min: 48, tiers: [{ min_qty: 24, price: 3500 }] }] },
+      { cat: "Minuman", name: "Teh Botol 350ml", variants: [{ name: "350ml", price: 5500, cost: 4000, sku: "TEH-350", barcode: "8991001000057", stock: 120, min: 24 }] },
       { cat: "Pakaian", name: "Kaos Polos", variants: [
-        { name: "Hitam / M", price: 45000, cost: 28000, sku: "KAOS-HTM-M", barcode: "8991001000066", stock: 15, min: 3 },
-        { name: "Hitam / L", price: 45000, cost: 28000, sku: "KAOS-HTM-L", barcode: "8991001000073", stock: 12, min: 3 },
-        { name: "Putih / M", price: 45000, cost: 28000, sku: "KAOS-PTH-M", barcode: "8991001000080", stock: 2, min: 3 },
+        { name: "Hitam / M", price: 45000, cost: 28000, sku: "KAOS-HTM-M", barcode: "8991001000064", stock: 15, min: 3 },
+        { name: "Hitam / L", price: 45000, cost: 28000, sku: "KAOS-HTM-L", barcode: "8991001000071", stock: 12, min: 3 },
+        { name: "Putih / M", price: 45000, cost: 28000, sku: "KAOS-PTH-M", barcode: "8991001000088", stock: 2, min: 3 },
       ] },
     ],
   });

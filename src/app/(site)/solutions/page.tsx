@@ -14,6 +14,7 @@ import {
 import { PageHeader } from "@/components/ui/PageHeader";
 import { FinalCtaBand } from "@/components/ui/FinalCtaBand";
 import { SOLUTION_DOMAINS } from "@/lib/constants";
+import { Reveal } from "@/components/ui/Reveal";
 
 export const metadata: Metadata = {
   title: "Solutions",
@@ -70,7 +71,7 @@ export default function SolutionsPage() {
         {SOLUTION_DOMAINS.map((solution, idx) => {
           const isAlt = idx % 2 === 1;
           return (
-            <section
+            <Reveal as="section"
               key={solution.id}
               id={solution.id}
               aria-labelledby={`${solution.id}-heading`}
@@ -223,7 +224,7 @@ export default function SolutionsPage() {
                   </div>
                 </div>
               </div>
-            </section>
+            </Reveal>
           );
         })}
       </div>

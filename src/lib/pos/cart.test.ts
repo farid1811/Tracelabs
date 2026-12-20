@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
-  allocate, cashPayment, computeCart, discountAmount, pointsEarned, quickCash, recipeCost, roundTo,
+  allocate, cashPayment, computeCart, discountAmount, payLabel, pointsEarned, recipeCost, roundTo,
   shiftDifference, shiftExpectedCash, splitEven, summarizePayments, tierPrice, unitCost,
 } from "./cart";
 
@@ -103,10 +103,11 @@ describe("pembayaran", () => {
     expect(summarizePayments(20000, [{ method: "cash", amount: 20000, tendered: 10000 }]).errors.length).toBeGreaterThan(0);
     expect(summarizePayments(20000, [{ method: "card", amount: 25000 }]).complete).toBe(false);
   });
-  it("tombol uang cepat", () => {
-    expect(quickCash(54000)).toEqual([54000, 55000, 60000, 100000]);
-    expect(quickCash(20000)).toEqual([20000, 50000, 100000]);
-    expect(quickCash(0)).toEqual([]);
+  it("label pembayaran: bank/penyedia + referensi", () => {
+    expect(payLabel({ method: "cash" })).toBe("Tunai");
+    expect(payLabel({ method: "transfer", provider: "BCA", reference: "TRX-1" })).toBe("Transfer BCA (Ref TRX-1)");
+    expect(payLabel({ method: "ewallet", provider: "GoPay" })).toBe("GoPay");
+    expect(payLabel({ method: "card", provider: "EDC BRI", reference: "123456" })).toBe("EDC BRI (Ref 123456)");
   });
   it("bagi rata dengan sisa ke bagian pertama", () => {
     expect(splitEven(100000, 3)).toEqual([33334, 33333, 33333]);

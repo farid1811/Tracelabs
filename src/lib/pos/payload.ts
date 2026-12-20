@@ -33,7 +33,15 @@ export const orderPayloadSchema = z.object({
   promo_code: z.string().max(30).nullable().optional(),
   points_redeemed: z.number().int().min(0).default(0),
   payments: z
-    .array(z.object({ method: z.enum(["cash", "qris", "card", "ewallet", "transfer"]), amount: money, tendered: money.nullable().optional() }))
+    .array(
+      z.object({
+        method: z.enum(["cash", "qris", "card", "ewallet", "transfer"]),
+        amount: money,
+        tendered: money.nullable().optional(),
+        provider: z.string().trim().max(40).nullable().optional(),
+        reference: z.string().trim().max(60).nullable().optional(),
+      }),
+    )
     .max(10)
     .default([]),
   total: money, // klaim klien, dibandingkan dengan hitung ulang server

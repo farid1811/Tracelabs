@@ -119,10 +119,25 @@ Ambil task teratas yang belum selesai pada fase aktif. Satu sesi = beberapa task
 - [x] Vercel: `regions: ["sin1"]` di `vercel.json`; Preview = mode demo (env Supabase hanya di Production)
 - [x] Verifikasi: typecheck, lint, test, build + E2E demo (smoke, kasir, KDS, Sprint 5, 4 paket, mobile, overflow 19 halaman)
 
+## Fase 9 — Pembayaran, Barcode, Dashboard, Super Admin, Landing
+- [x] `/login` 2 tab (Masuk / Daftar Akun Baru: Nama Lengkap, Email, Kata Sandi + show/hide + hint 8 karakter, CTA "Buat Akun Gratis"); nama lengkap → `user_metadata.full_name` → nama owner saat onboarding
+- [x] Guard `/onboarding` (mode Supabase): belum login → 307 ke `/login?tab=daftar` (proxy + cek ulang di halaman)
+- [x] Barcode `/pos`: scanner USB/Bluetooth (keyboard wedge) tanpa fokus input + flash; modal "Scan Barcode" (BarcodeDetector, viewfinder, lanjut scan bila kode tak dikenal, fallback ketik manual, pesan izin/kamera berbahasa Indonesia); barcode demo EAN-13 valid
+- [x] Pengaturan pembayaran `/dashboard/settings/payments`: metode aktif, rekening bank Indonesia, QRIS (upload/merchant); tabel `payment_settings`, `bank_accounts` (+ RLS)
+- [x] Modal bayar: tunai (Uang Pas + pecahan, kembalian besar), QRIS, transfer (pilih rekening, salin, ref), e-wallet/EDC (penyedia + kode approval), split; `order_payments.provider/reference` tersimpan & tercetak di struk (+ test)
+- [x] Dashboard: aksi cepat, checklist mulai cepat (auto-hilang), 4 KPI hari ini + tren vs kemarin + kartu stok menipis; sidebar dikelompokkan (+ test)
+- [x] `/admin` super admin (env `SUPER_ADMIN_EMAILS` + tabel `platform_admins`, RPC SECURITY DEFINER): statistik, distribusi paket, ubah paket 1 klik, perpanjang masa aktif, isi/bersihkan data dummy (+ test SQL & unit)
+- [x] Landing: `<Reveal>` (IntersectionObserver 0.12, sekali, 450 ms, 16px, stagger 60 ms) + navbar blur saat scroll; reduced-motion & tanpa-JS langsung tampil
+- [x] Migrasi `sprint9_payments_admin` di produksi; data dummy F&B + Retail (14 hari) diisi via `/admin` — **jangan dihapus sampai user approve**
+- [x] Verifikasi: typecheck, lint, test, build; E2E demo (Sprint 9 + regresi kasir/KDS/Sprint 5/4 paket) + overflow 375px 25 halaman; E2E login/admin/dummy terhadap Supabase produksi
+
 ---
 
 ## Catatan & Pelajaran Sprint
 <!-- Format: YYYY-MM-DD · Fase X · catatan singkat (bug, keputusan, alasan). Terbaru di atas. -->
+- 2026-12-22 · Fase 9 · Super admin tanpa service-role key (tidak tersedia lewat konektor & berisiko bocor): RPC SECURITY DEFINER yang mengecek `platform_admins` sendiri + app mengecek `SUPER_ADMIN_EMAILS`. Dummy dibuat dari seed demo in-memory → `admin_import_dummy` (insert generik, tabel whitelist); bersihkan hanya `is_dummy` + akun `demo-%@tracelabs.test`.
+- 2026-12-22 · Fase 9 · Pelajaran: `notFound()`/`redirect()` di halaman dinamis (Cache Components) terkirim setelah shell di-stream → status 200 + judul halaman bocor. Guard yang butuh status asli (404 `/admin`, 307 `/onboarding`) dipindah ke `src/proxy.ts`.
+- 2026-12-22 · Fase 9 · Struk: tunai tercetak sebesar uang diterima (nominal + kembalian); no. referensi di baris sendiri agar tidak terpotong 32 kolom. Label pembayaran ASCII saja (printer thermal).
 - 2026-12-21 · Fase 8 · SMTP bawaan Supabase hanya mengirim email ke anggota tim proyek dan menolak alamat lain ("Email address … is invalid") — pendaftaran pelanggan sungguhan butuh custom SMTP (mis. Resend) di Supabase Auth. Akun uji E2E dibuat langsung (terkonfirmasi) via SQL lalu dihapus.
 - 2026-12-21 · Fase 8 · Pelajaran: elemen `sr-only` (position absolute) di dalam tabel ber-`overflow-x-auto` tanpa ancestor `relative` ikut memperlebar halaman → scroll horizontal di HP. Cek overflow wajib di 375px untuk semua halaman.
 - 2026-12-21 · Fase 8 · Uji lokal ke Supabase dari container: fetch Node butuh `NODE_USE_ENV_PROXY=1` agar lewat proxy.

@@ -5,6 +5,7 @@ import { PageHeader } from "@/components/ui/PageHeader";
 import { FinalCtaBand } from "@/components/ui/FinalCtaBand";
 import { SectionHeading } from "@/components/ui/SectionHeading";
 import { ABOUT_BELIEFS, SITE_CONFIG, BUSINESS_PROBLEMS } from "@/lib/constants";
+import { Reveal } from "@/components/ui/Reveal";
 
 export const metadata: Metadata = {
   title: "About",
@@ -25,7 +26,7 @@ export default function AboutPage() {
       />
 
       {/* Who TRACE Labs Is & Philosophy */}
-      <section className="py-16 sm:py-22 bg-white border-b border-[#DCE4EE]">
+      <Reveal as="section" className="py-16 sm:py-22 bg-white border-b border-[#DCE4EE]">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 items-start">
             <div className="lg:col-span-7 space-y-5">
@@ -90,10 +91,10 @@ export default function AboutPage() {
             </div>
           </div>
         </div>
-      </section>
+      </Reveal>
 
       {/* What TRACE Labs Believes */}
-      <section className="py-16 sm:py-22 bg-[#F4F7FB] border-b border-[#DCE4EE]">
+      <Reveal as="section" className="py-16 sm:py-22 bg-[#F4F7FB] border-b border-[#DCE4EE]">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <SectionHeading
             eyebrow="Core Principles"
@@ -122,10 +123,10 @@ export default function AboutPage() {
             ))}
           </div>
         </div>
-      </section>
+      </Reveal>
 
       {/* Approach to Technology & Long-Term Direction */}
-      <section className="py-16 sm:py-22 bg-white border-b border-[#DCE4EE]">
+      <Reveal as="section" className="py-16 sm:py-22 bg-white border-b border-[#DCE4EE]">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-10">
             {/* Problems We Aim to Solve */}
@@ -216,7 +217,7 @@ export default function AboutPage() {
             </div>
           </div>
         </div>
-      </section>
+      </Reveal>
 
       <FinalCtaBand />
     </main>

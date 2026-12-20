@@ -8,6 +8,7 @@ import { ALL_PERMISSIONS } from "@/lib/permissions";
 import { createHash, randomBytes } from "node:crypto";
 import { newWebhookSecret } from "@/lib/webhook";
 import { audit } from "./audit";
+import { BANKS } from "./payments";
 import type { Session } from "./session";
 import type { TableName } from "./types";
 
@@ -234,6 +235,16 @@ export const RESOURCES: Partial<Record<TableName, Resource>> = {
       const webhookSecret = newWebhookSecret();
       return { ...input, key_prefix: secret.slice(0, 10), key_hash: hashApiKey(secret), webhook_secret: webhookSecret, __secret: secret, __webhook_secret: webhookSecret };
     },
+  },
+
+  // rekening tujuan transfer yang ditampilkan kasir; semua paket
+  bank_accounts: {
+    schema: z.object({
+      bank: z.enum(BANKS),
+      account_no: z.string().trim().regex(/^[0-9]{5,30}$/, "No. rekening hanya angka (5–30 digit)"),
+      account_name: text(120),
+      is_active: z.boolean().default(true),
+    }),
   },
 };
 

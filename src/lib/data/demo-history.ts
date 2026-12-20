@@ -17,10 +17,10 @@ function rng(seed: number) {
 }
 
 /** Isi 30 hari transaksi lampau (sekali per bisnis) supaya laporan demo tidak kosong. Stok yang terpakai di-restok. */
-export async function seedDemoHistory(businessId: string, days = 30) {
-  const store = new MemoryStore(businessId);
+export async function seedDemoHistory(businessId: string, days = 30, db = demoDb()) {
+  const store = new MemoryStore(businessId, db);
   if ((await store.list("orders", { note: HISTORY_NOTE })).length) return;
-  const business = demoDb().businesses.find((b) => b.id === businessId);
+  const business = db.businesses.find((b) => b.id === businessId);
   if (!business) return;
   const [sub] = await store.list("subscriptions");
   const s: Session = { mode: "demo", business, store, subscription: { ...sub, plan: "enterprise" }, plan: "enterprise", user: { id: "seed", name: "Sistem", role: "owner", permissions: [] } };
