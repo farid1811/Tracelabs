@@ -65,8 +65,11 @@ export function restockPlan(items: StockItem[], moves: Pick<StockMovement, "vari
     .sort((a, b) => (a.daysLeft ?? 999) - (b.daysLeft ?? 999) || a.name.localeCompare(b.name));
 }
 
+/** "sudah habis" / "habis ±N hari" / "" (tidak ada penjualan). */
+export const runOut = (it: Pick<RestockItem, "stock" | "daysLeft">) => (it.stock <= 0 ? "sudah habis" : it.daysLeft !== null ? `habis ±${it.daysLeft} hari` : "");
+
 export function shoppingListText(business: string, items: RestockItem[]) {
-  return [`Daftar belanja ${business}`, ...items.map((it) => `- ${it.name}: ${it.buy} ${it.unit} (sisa ${it.stock}${it.daysLeft !== null ? `, habis ±${it.daysLeft} hari` : ""})`)].join("\n");
+  return [`Daftar belanja ${business}`, ...items.map((it) => `- ${it.name}: ${it.buy} ${it.unit} (sisa ${Math.max(0, it.stock)}${runOut(it) ? `, ${runOut(it)}` : ""})`)].join("\n");
 }
 
 /* ───────── Laporan Malam ───────── */

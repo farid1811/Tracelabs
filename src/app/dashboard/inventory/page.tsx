@@ -4,7 +4,7 @@ import { useCallback, useEffect, useState } from "react";
 import { CrudPage, Tabs } from "@/components/app/CrudPage";
 import { FeatureGate, PlanBadge, useFeature, usePlan } from "@/components/app/plan";
 import { api } from "@/lib/client-api";
-import { shoppingListText, type RestockItem } from "@/lib/data/insights";
+import { runOut, shoppingListText, type RestockItem } from "@/lib/data/insights";
 import { formatRupiah } from "@/lib/money";
 import { waLink } from "@/lib/pos/receipt";
 
@@ -68,7 +68,7 @@ export default function InventoryPage() {
             <ul className="mt-2 divide-y divide-amber-200 text-sm">
               {inv.restock.map((r) => (
                 <li key={r.id} className="flex flex-wrap justify-between gap-x-3 py-1.5">
-                  <span><b>{r.name}</b> <span className="text-pos-muted">sisa {r.stock} {r.unit}{r.daysLeft !== null ? `, habis ±${r.daysLeft} hari` : ""}</span></span>
+                  <span><b>{r.name}</b> <span className="text-pos-muted">sisa {Math.max(0, r.stock)} {r.unit}{runOut(r) ? `, ${runOut(r)}` : ""}</span></span>
                   <span className="tabular-nums font-semibold">Beli {r.buy} {r.unit}</span>
                 </li>
               ))}

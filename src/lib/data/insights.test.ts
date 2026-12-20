@@ -34,7 +34,9 @@ describe("restockPlan", () => {
     expect(shoppingListText("Warung", r)).toBe("Daftar belanja Warung\n- kopi: 22 pcs (sisa 6, habis ±3 hari)\n- gula: 3 pcs (sisa 2)");
   });
   it("stok negatif dianggap 0", () => {
-    expect(restockPlan([item("x", -3, 2)], [], NOW)[0].buy).toBe(2);
+    const r = restockPlan([item("x", -3, 2)], [], NOW);
+    expect(r[0].buy).toBe(2);
+    expect(shoppingListText("W", r)).toBe("Daftar belanja W\n- x: 2 pcs (sisa 0, sudah habis)");
   });
 });
 

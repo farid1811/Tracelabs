@@ -131,6 +131,18 @@ Ambil task teratas yang belum selesai pada fase aktif. Satu sesi = beberapa task
 - [x] Migrasi `sprint9_payments_admin` di produksi; data dummy F&B + Retail (14 hari) diisi via `/admin` — **jangan dihapus sampai user approve**
 - [x] Verifikasi: typecheck, lint, test, build; E2E demo (Sprint 9 + regresi kasir/KDS/Sprint 5/4 paket) + overflow 375px 25 halaman; E2E login/admin/dummy terhadap Supabase produksi
 
+## Fase 10 — Audit UX/USP: Kasir Cepat, Istilah Awam, Fitur Pembeda
+- [x] Foto produk (kolom `products.image` data URL ≤ 60 KB + CHECK, dikecilkan di browser), tampil di kartu kasir
+- [x] Onboarding: pilih contoh menu (Kedai Kopi, Warung Makan, Toko Kelontong, Fashion) atau mulai kosong (+ test)
+- [x] Impor produk dari Excel/CSV (template, pratinjau, error per baris, lewati nama ganda, buat kategori, berhenti di kuota) (+ test)
+- [x] Kasir mode cepat: Uang Pas = 1 tap lunas; struk tidak menghalangi (banner kembalian + tombol Struk); auto-print bila printer Bluetooth sudah tersambung; panel shift muncul saat kasir dibuka; hint F2 dihapus
+- [x] Istilah awam (Untung kotor/bersih, Modal barang terjual, Hitung ulang stok, Pindah stok, Belum dibayar, Simpan Pesanan); grosir jadi baris form; nama paket Coba Gratis/UMKM/Berkembang/Bisnis Besar; menu Gudang/Riwayat Aktivitas/Integrasi disembunyikan bila paket tidak punya
+- [x] Upgrade lewat WhatsApp (pesan terisi nama bisnis + paket; env `NEXT_PUBLIC_WA_NUMBER`, fallback email)
+- [x] Penjaga Kasir (lonjakan batal/refund & diskon manual vs rata-rata 14 hari, selisih kas ≥ Rp 10.000), Restok Pintar (perkiraan habis + saran beli 14 hari + daftar belanja ke WA), Laporan hari ini ke WA (+ test)
+- [x] Landing aplikasi kasir Bahasa Indonesia di `/` (masalah, manfaat, harga dari `PLAN_CONFIG`, FAQ, CTA daftar & WA); website studio pindah ke `/studio`
+- [ ] Pendaftaran: SMTP bawaan Supabase dibatasi → matikan "Confirm email" atau pasang SMTP sendiri (dashboard Supabase, langkah di `.env.example`) — **butuh user**
+- [x] Verifikasi: typecheck, lint, test, build; E2E demo (Sprint 10 + regresi kasir/KDS/Sprint 5/Sprint 9/4 paket) + overflow 375px 27 halaman; migrasi diuji di Postgres lokal
+
 ---
 
 ## Catatan & Pelajaran Sprint
@@ -175,3 +187,6 @@ Ambil task teratas yang belum selesai pada fase aktif. Satu sesi = beberapa task
 - 2026-12-20 · Langkah 0 · Repo ini berisi website studio TRACE Labs (Next.js 16.4, Tailwind v4, Zod 4). POS dibangun di repo yang sama; nasib halaman website diputuskan di task Fase 1.
 - 2026-12-20 · Langkah 0 · `package.json` belum punya `typecheck` & `test`; ditambahkan di task pertama Fase 1.
 - 2026-12-20 · Langkah 0 · Persen disimpan sebagai basis poin (1000 = 10%) agar semua hitungan tetap integer.
+- 2026-12-20 · Fase 10 · Foto produk disimpan sebagai data URL kecil di kolom `products.image` (bukan Supabase Storage): ikut katalog offline Dexie tanpa request tambahan, dibatasi 60 KB oleh Zod + CHECK. Pindah ke Storage bila katalog > ~500 produk berfoto.
+- 2026-12-20 · Fase 10 · Shift kasir tetap per perangkat (Dexie). Panel shift dibuka otomatis sekali saat kasir dimuat bila paket punya fitur shift dan perangkat belum membuka shift.
+- 2026-12-20 · Fase 10 · Penjaga Kasir/Laporan hari ini memuat semua order & item lalu filter di memori (shortcut, sama seperti laporan); ganti ke query per tanggal bila data besar.

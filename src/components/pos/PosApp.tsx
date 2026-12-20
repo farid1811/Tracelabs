@@ -522,13 +522,13 @@ export function PosApp() {
         </Modal>
       )}
       {receipt && !receipt.open && (
-        <div role="status" aria-label="Transaksi terakhir" className="anim-fade-up fixed inset-x-3 bottom-20 z-40 mx-auto flex max-w-lg items-center gap-3 rounded-xl bg-pos-ok p-3 text-white shadow-lg lg:bottom-4">
+        <div role="status" aria-label="Transaksi terakhir" className="anim-fade-up fixed inset-x-3 bottom-20 z-40 mx-auto flex max-w-lg items-center gap-3 rounded-xl bg-emerald-700 p-3 text-white shadow-lg lg:bottom-4">
           <CheckCircle2 className="h-6 w-6 shrink-0" aria-hidden />
           <div className="min-w-0 flex-1">
             <p className="text-sm font-semibold">Lunas {formatRupiah(receipt.data.total)}{receipt.printed ? " · struk tercetak" : ""}</p>
             {receipt.data.change > 0 && <p className="text-xl font-bold tabular-nums">Kembalian {formatRupiah(receipt.data.change)}</p>}
           </div>
-          <button type="button" onClick={() => setReceipt({ ...receipt, open: true })} className="min-h-11 rounded-lg bg-white px-3 text-sm font-semibold text-pos-ok">Struk</button>
+          <button type="button" onClick={() => setReceipt({ ...receipt, open: true })} className="min-h-11 rounded-lg bg-white px-3 text-sm font-semibold text-emerald-700">Struk</button>
           <button type="button" onClick={() => setReceipt(null)} className="rounded-lg p-2 hover:bg-white/15" aria-label="Tutup pemberitahuan"><X className="h-5 w-5" /></button>
         </div>
       )}
