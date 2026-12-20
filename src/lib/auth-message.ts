@@ -12,5 +12,7 @@ export function authMessage(e: { code?: string; message?: string; status?: numbe
   if (/weak_password|password/i.test(k)) return "Kata sandi terlalu lemah. Gunakan minimal 8 karakter campuran huruf dan angka.";
   if (/email_address_invalid|email_address_not_authorized|invalid|not authorized/i.test(k)) return "Email tidak bisa dipakai untuk mendaftar. Periksa penulisan atau gunakan email lain.";
   if (/signup_disabled/i.test(k)) return "Pendaftaran sedang ditutup sementara. Hubungi kami lewat WhatsApp.";
+  // SMTP gagal (kredensial/kuota) → Supabase membalas 500 unexpected_failure
+  if ((e.status ?? 0) >= 500 || /unexpected_failure|sending.*email|smtp/i.test(k)) return "Email belum bisa dikirim saat ini. Coba lagi beberapa menit lagi atau hubungi kami lewat WhatsApp.";
   return "Gagal memproses. Periksa koneksi lalu coba lagi.";
 }
