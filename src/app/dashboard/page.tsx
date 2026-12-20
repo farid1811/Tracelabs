@@ -4,7 +4,7 @@ import { ReportsView } from "@/components/app/ReportsView";
 import { can } from "@/lib/permissions";
 import { dashboardSummary } from "@/lib/data/dashboard";
 import { getSession } from "@/lib/data/session";
-import { PLAN_CONFIG, QUOTAS, QUOTA_LABELS } from "@/lib/entitlements/plans";
+import { PLAN_CONFIG, QUOTAS, QUOTA_LABELS, hasFeature } from "@/lib/entitlements/plans";
 import { countQuota } from "@/lib/entitlements/server";
 import { digestText } from "@/lib/data/insights";
 import { formatRupiah } from "@/lib/money";
@@ -18,7 +18,7 @@ export default async function DashboardPage() {
   const actions = [
     { href: "/pos", label: "Buka Kasir", icon: ShoppingCart, primary: true },
     { href: "/dashboard/products", label: "Tambah Produk", icon: PackagePlus },
-    { href: "/pos?panel=shift", label: d.shiftOpen ? "Tutup Shift" : "Buka Shift", icon: Clock },
+    ...(hasFeature(s.plan, "shift") ? [{ href: "/pos?panel=shift", label: d.shiftOpen ? "Tutup Shift" : "Buka Shift", icon: Clock }] : []),
     { href: "/dashboard/reports", label: "Lihat Laporan", icon: BarChart3 },
   ];
   return (
@@ -60,7 +60,11 @@ export default async function DashboardPage() {
           <Kpi label="Jumlah transaksi" value={String(d.today.count)} change={d.trend.count} />
           <Kpi label="Rata-rata belanja" value={formatRupiah(d.today.avg)} change={d.trend.avg} />
           {d.lowStock === null ? (
-            <Kpi label="Stok menipis" value="—" change={null} />
+            <Link href="/dashboard/plan" className="rounded-xl border border-pos-line bg-white p-4 transition-colors duration-150 hover:border-pos-accent">
+              <p className="text-xs text-pos-muted">Stok menipis</p>
+              <p className="mt-1 text-sm font-semibold">Pantau stok tersedia mulai paket UMKM</p>
+              <p className="mt-1 text-xs font-semibold text-pos-accent">Lihat paket →</p>
+            </Link>
           ) : (
             <Link href="/dashboard/inventory" className={`rounded-xl border p-4 transition-colors duration-150 ${d.lowStock ? "border-amber-300 bg-amber-50 hover:border-amber-400" : "border-pos-line bg-white hover:border-pos-accent"}`}>
               <p className="flex items-center gap-1 text-xs text-pos-muted">{d.lowStock > 0 && <AlertTriangle className="h-3.5 w-3.5 text-amber-600" aria-hidden />} Stok menipis</p>
@@ -109,7 +113,7 @@ export default async function DashboardPage() {
               </p>
               {limit && (
                 <div className="mt-2 h-1.5 rounded bg-pos-bg">
-                  <div className={`h-1.5 rounded ${pct >= 100 ? "bg-pos-bad" : pct >= 80 ? "bg-pos-warn" : "bg-pos-ok"}`} style={{ width: `${pct}%` }} />
+                  <div className={`h-1.5 rounded ${used > limit ? "bg-pos-bad" : pct >= 80 ? "bg-pos-warn" : "bg-pos-ok"}`} style={{ width: `${pct}%` }} />
                 </div>
               )}
             </div>

@@ -1,8 +1,11 @@
 import { can } from "./permissions";
 import { NextResponse, connection } from "next/server";
-import { ZodError } from "zod";
+import { ZodError, z } from "zod";
 import { PlanError } from "@/lib/entitlements/server";
 import { getSession, type Session } from "@/lib/data/session";
+
+// Pesan validasi bawaan Zod dalam Bahasa Indonesia (berlaku global untuk semua API Route).
+z.config(z.locales.id());
 
 export class HttpError extends Error {
   constructor(public status: number, message: string, public code = "ERROR") {

@@ -21,7 +21,9 @@ export type ImportRow = z.infer<typeof importRowSchema>;
 export function rowsFromCsv(table: string[][]) {
   const [head = [], ...body] = table;
   const col = Object.fromEntries(head.map((h, i) => [h.trim().toLowerCase().replace(/\s+/g, "_"), i]));
-  if (col.nama === undefined || col.harga === undefined) return { rows: [], errors: ["Kolom wajib \"nama\" dan \"harga\" tidak ditemukan di baris pertama."] };
+  if (col.nama === undefined || col.harga === undefined)
+    return { rows: [], errors: [], fileError: "Kolom wajib \"nama\" dan \"harga\" tidak ditemukan di baris pertama. Pakai contoh file sebagai acuan." };
+  if (!body.length) return { rows: [], errors: [], fileError: "File belum berisi produk. Isi minimal satu produk di bawah baris judul kolom." };
   const get = (r: string[], k: string) => (col[k] === undefined ? "" : (r[col[k]] ?? "").trim());
   const rows: ImportRow[] = [];
   const errors: string[] = [];
@@ -38,5 +40,12 @@ export function rowsFromCsv(table: string[][]) {
     if (parsed.success) rows.push(parsed.data);
     else errors.push(`Baris ${i + 2}: ${parsed.error.issues.map((x) => x.message).join(", ")}`);
   });
-  return { rows, errors };
+  return { rows, errors, fileError: undefined };
+}
+
+/** File Excel asli (.xlsx/.xls) belum bisa dibaca langsung: minta disimpan sebagai CSV. */
+export function excelFileError(name: string, head: string) {
+  return /\.xlsx?$/i.test(name) || head.startsWith("PK") || head.startsWith("\u00D0\u00CF")
+    ? "Ini file Excel. Simpan dulu sebagai CSV: di Excel pilih File → Simpan Sebagai → CSV (UTF-8), lalu pilih file itu di sini."
+    : undefined;
 }
