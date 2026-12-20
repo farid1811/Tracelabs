@@ -20,11 +20,12 @@ export function KdsBoard({ outlets }: { outlets: { id: string; name: string }[] 
   const [tickets, setTickets] = useState<Ticket[]>([]);
   const [now, setNow] = useState(() => Date.now());
   const [err, setErr] = useState("");
+  const [loaded, setLoaded] = useState(false);
 
   useEffect(() => {
     if (!ok) return;
     // shortcut: polling 1,5 detik (memenuhi target < 2 detik); ganti ke Supabase Realtime bila beban server jadi masalah.
-    const load = () => api<Ticket[]>(`/api/kds?outlet=${outlet}`).then((t) => { setTickets(t); setErr(""); setNow(Date.now()); }, (e) => setErr(e.message));
+    const load = () => api<Ticket[]>(`/api/kds?outlet=${outlet}`).then((t) => { setTickets(t); setErr(""); setNow(Date.now()); setLoaded(true); }, (e) => setErr(e.message));
     load();
     const t = setInterval(load, 1500);
     return () => clearInterval(t);
@@ -48,13 +49,17 @@ export function KdsBoard({ outlets }: { outlets: { id: string; name: string }[] 
       {err && <p role="alert" className="bg-red-600 px-4 py-2 text-sm">{err}</p>}
       <main className="p-4">
         <FeatureGate feature="kds">
-          {tickets.length === 0 ? <p className="mt-20 text-center text-slate-400">Belum ada pesanan.</p> : (
+          {!loaded && !err ? (
+            <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4" aria-busy="true" aria-label="Memuat pesanan">
+              {[0, 1, 2].map((i) => <div key={i} className="h-48 animate-pulse rounded-xl bg-pos-ink/60" />)}
+            </div>
+          ) : tickets.length === 0 ? <p className="mt-20 text-center text-slate-400">Belum ada pesanan.</p> : (
             <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
               {tickets.map((t) => {
                 const mins = Math.floor((now - new Date(t.created_at).getTime()) / 60000);
                 const tone = mins >= 20 ? "bg-pos-bad" : mins >= 10 ? "bg-pos-warn" : "bg-pos-ok";
                 return (
-                  <article key={t.id} className="flex flex-col overflow-hidden rounded-xl bg-white text-pos-ink">
+                  <article key={t.id} className="anim-fade-up flex flex-col overflow-hidden rounded-xl bg-white text-pos-ink">
                     <div className={`flex items-center justify-between px-3 py-2 text-white ${tone}`}>
                       <b>{t.table ?? LABEL[t.order_type]} · #{t.number.slice(0, 4)}</b>
                       <span className="tabular-nums">{mins} mnt</span>
@@ -68,7 +73,7 @@ export function KdsBoard({ outlets }: { outlets: { id: string; name: string }[] 
                         </li>
                       ))}
                     </ul>
-                    <button type="button" onClick={() => advance(t)} className={`min-h-14 text-lg font-bold text-white ${t.kitchen_status === "new" ? "bg-pos-accent" : t.kitchen_status === "cooking" ? "bg-pos-warn" : "bg-pos-ok"}`}>
+                    <button type="button" onClick={() => advance(t)} className={`min-h-14 text-lg font-bold text-white transition-[filter,transform] duration-150 ease-out hover:brightness-110 active:scale-[0.99] ${t.kitchen_status === "new" ? "bg-pos-accent" : t.kitchen_status === "cooking" ? "bg-pos-warn" : "bg-pos-ok"}`}>
                       {t.kitchen_status === "cooking" ? "Sedang dimasak · " : t.kitchen_status === "ready" ? "Siap · " : ""}{ACTION[t.kitchen_status]}
                     </button>
                   </article>

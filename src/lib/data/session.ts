@@ -57,3 +57,9 @@ async function build(mode: Session["mode"], business: Business, store: Store, us
   if (op && verifyOperatorToken(token!, op.pin_hash)) user = { id: op.id, name: op.name, role: op.role, permissions: op.permissions ?? [] };
   return { mode, business, store, user, subscription, plan: subscription?.plan ?? "trial" };
 }
+
+/** Tujuan setelah login/konfirmasi email: akun tanpa bisnis harus onboarding dulu (dashboard akan memantulkan ke /login). */
+export async function landingPath(sb: Awaited<ReturnType<typeof supabaseServer>>): Promise<"/onboarding" | "/dashboard"> {
+  const { count } = await sb.from("users_roles").select("id", { count: "exact", head: true });
+  return count ? "/dashboard" : "/onboarding";
+}

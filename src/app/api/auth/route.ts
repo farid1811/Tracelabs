@@ -1,5 +1,5 @@
 import { cookies } from "next/headers";
-import { OPERATOR_COOKIE } from "@/lib/data/session";
+import { OPERATOR_COOKIE, landingPath } from "@/lib/data/session";
 import { z } from "zod";
 import { HttpError, errorResponse, json } from "@/lib/api";
 import { isSupabaseConfigured, supabaseServer } from "@/lib/supabase/server";
@@ -19,13 +19,23 @@ export async function POST(req: Request) {
       await sb.auth.signOut();
       return json({ ok: true });
     }
-    const { error } =
-      body.action === "login"
-        ? await sb.auth.signInWithPassword({ email: body.email, password: body.password })
-        : await sb.auth.signUp({ email: body.email, password: body.password });
+    if (body.action === "signup") {
+      const emailRedirectTo = `${new URL(req.url).origin}/auth/callback`;
+      const { data, error } = await sb.auth.signUp({ email: body.email, password: body.password, options: { emailRedirectTo } });
+      if (error) throw new HttpError(400, signupError(error.message), "AUTH_ERROR");
+      // konfirmasi email aktif → belum ada sesi sampai link di email diklik
+      return json(data.session ? { ok: true, next: "/onboarding" } : { ok: true, confirm: true });
+    }
+    const { error } = await sb.auth.signInWithPassword({ email: body.email, password: body.password });
     if (error) throw new HttpError(400, error.message === "Invalid login credentials" ? "Email atau kata sandi salah." : error.message, "AUTH_ERROR");
-    return json({ ok: true });
+    return json({ ok: true, next: await landingPath(sb) });
   } catch (e) {
     return errorResponse(e);
   }
+}
+
+function signupError(msg: string) {
+  if (/already registered/i.test(msg)) return "Email sudah terdaftar. Silakan masuk.";
+  if (/invalid|not authorized/i.test(msg)) return "Email tidak bisa dipakai untuk mendaftar. Periksa penulisan atau gunakan email lain.";
+  return msg;
 }

@@ -56,7 +56,7 @@ export default function InventoryPage() {
         </div>
         {msg && <p role="status" className="mt-3 rounded-lg bg-pos-bg p-3 text-sm">{msg}</p>}
         {inv && tab === "levels" && (
-          <div className="mt-4 overflow-x-auto rounded-xl border border-pos-line bg-white">
+          <div className="relative mt-4 overflow-x-auto rounded-xl border border-pos-line bg-white">
             <table className="w-full text-sm">
               <thead className="bg-pos-bg text-left text-xs uppercase text-pos-muted">
                 <tr><th className="px-3 py-2">Item</th><th className="px-3 py-2">Jenis</th><th className="px-3 py-2 text-right">Stok</th><th className="px-3 py-2 text-right">Min.</th><th className="px-3 py-2 text-right">Nilai (HPP)</th><th className="px-3 py-2">Sesuaikan</th></tr>

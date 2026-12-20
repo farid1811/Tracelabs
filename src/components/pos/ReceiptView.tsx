@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { Bluetooth, MessageCircle, Printer } from "lucide-react";
+import { Bluetooth, CheckCircle2, MessageCircle, Printer } from "lucide-react";
 import { openUpgrade } from "@/components/app/plan";
 import { formatRupiah } from "@/lib/money";
 import type { ReceiptData } from "@/lib/offline/db";
@@ -42,9 +42,9 @@ export function ReceiptView({ receipt, width, watermark, canWhatsapp, phone, onN
   const text = receiptText(receipt, width, watermark);
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-pos-ink/60 p-4" role="dialog" aria-modal="true" aria-label="Struk">
-      <div className="flex max-h-[95vh] w-full max-w-md flex-col rounded-2xl bg-white p-5">
-        <p className="text-center text-sm text-pos-muted">Transaksi berhasil</p>
+    <div className="anim-fade fixed inset-0 z-50 flex items-center justify-center bg-pos-ink/60 p-4" role="dialog" aria-modal="true" aria-label="Struk">
+      <div className="anim-pop flex max-h-[95vh] w-full max-w-md flex-col rounded-2xl bg-white p-5">
+        <p className="flex items-center justify-center gap-1.5 text-sm font-semibold text-pos-ok"><CheckCircle2 className="h-5 w-5" aria-hidden /> Transaksi berhasil</p>
         <p className="text-center text-3xl font-bold tabular-nums text-pos-ok">{formatRupiah(receipt.total)}</p>
         {receipt.change > 0 && <p className="text-center text-lg font-semibold tabular-nums">Kembalian {formatRupiah(receipt.change)}</p>}
         <div className="mt-3 flex-1 overflow-auto rounded-lg bg-pos-bg p-3">

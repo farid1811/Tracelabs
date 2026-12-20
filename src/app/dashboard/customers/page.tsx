@@ -35,7 +35,7 @@ function PurchaseHistory({ customer, onClose }: { customer: Row; onClose: () => 
   const mine = rows.filter((o) => o.customer_id === customer.id);
   return (
     <Modal title={`Riwayat belanja — ${customer.name}`} onClose={onClose}>
-      {loading ? <p className="text-pos-muted">Memuat…</p> : mine.length === 0 ? <p className="text-pos-muted">Belum ada transaksi.</p> : (
+      {loading ? <div className="space-y-2" aria-busy="true">{[0, 1, 2].map((i) => <div key={i} className="skeleton h-10" />)}</div> : mine.length === 0 ? <p className="text-pos-muted">Belum ada transaksi.</p> : (
         <ul className="divide-y divide-pos-line text-sm">
           {mine.map((o) => (
             <li key={o.id} className="flex items-center justify-between gap-3 py-2">

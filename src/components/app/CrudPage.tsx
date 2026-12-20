@@ -175,7 +175,7 @@ function CrudInner({
           </div>
           {toolbar}
           {canCreate && (
-            <button type="button" onClick={() => setEditing(null)} className="inline-flex min-h-11 items-center gap-2 rounded-lg bg-pos-accent px-4 text-sm font-semibold text-white hover:bg-pos-accent-hover">
+            <button type="button" onClick={() => setEditing(null)} className="inline-flex min-h-11 items-center gap-2 rounded-lg bg-pos-accent px-4 text-sm font-semibold text-white transition-[transform,background-color] duration-150 ease-out hover:bg-pos-accent-hover active:scale-[0.98]">
               <Plus className="h-4 w-4" aria-hidden /> Tambah
             </button>
           )}
@@ -186,8 +186,8 @@ function CrudInner({
         <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Cari…" aria-label={`Cari ${title}`} className="min-h-10 w-full rounded-lg border border-pos-line bg-white pl-9 pr-3 text-sm" />
       </div>
       {error && <p role="alert" className="rounded-lg bg-red-50 p-3 text-sm text-pos-bad">{error}</p>}
-      <div className="overflow-x-auto rounded-xl border border-pos-line bg-white">
-        <table className="w-full text-sm">
+      <div className="relative overflow-x-auto rounded-xl border border-pos-line bg-white">
+        <table className="w-full text-sm" aria-busy={loading}>
           <thead className="bg-pos-bg text-left text-xs uppercase text-pos-muted">
             <tr>
               {cols.map((f) => (
@@ -198,12 +198,17 @@ function CrudInner({
           </thead>
           <tbody>
             {loading ? (
-              <tr><td colSpan={cols.length + 1} className="px-3 py-6 text-center text-pos-muted">Memuat…</td></tr>
+              [0, 1, 2].map((i) => (
+                <tr key={i} className="border-t border-pos-line" aria-hidden>
+                  {cols.map((f) => <td key={f.key} className="px-3 py-3"><div className="skeleton h-4" /></td>)}
+                  <td className="px-3 py-3"><div className="skeleton ml-auto h-4 w-12" /></td>
+                </tr>
+              ))
             ) : filtered.length === 0 ? (
               <tr><td colSpan={cols.length + 1} className="px-3 py-6 text-center text-pos-muted">Belum ada data.</td></tr>
             ) : (
               filtered.map((r) => (
-                <tr key={r.id} className="border-t border-pos-line hover:bg-pos-bg/60">
+                <tr key={r.id} className="border-t border-pos-line transition-colors duration-150 hover:bg-pos-bg/70">
                   {cols.map((f) => (
                     <td key={f.key} className={`px-3 py-2 ${f.type === "money" || f.type === "number" ? "text-right tabular-nums" : ""}`}>{display(f, r, refs)}</td>
                   ))}
@@ -264,9 +269,9 @@ export function FormDrawer({
   const visible = fields.filter((f) => f.form !== false && !(f.createOnly && editing) && !f.hidden?.(draft));
 
   return (
-    <div className="fixed inset-0 z-40 flex justify-end bg-pos-ink/40" role="dialog" aria-modal="true" aria-label={title}>
+    <div className="anim-fade fixed inset-0 z-40 flex justify-end bg-pos-ink/40" role="dialog" aria-modal="true" aria-label={title}>
       <form
-        className="flex h-full w-full max-w-md flex-col bg-white shadow-xl"
+        className="anim-slide-in flex h-full w-full max-w-md flex-col bg-white shadow-xl"
         onSubmit={async (e) => {
           e.preventDefault();
           setBusy(true);
@@ -369,7 +374,7 @@ export function Tabs<T extends string>({ tabs, value, onChange }: { tabs: { id: 
     <div className="flex gap-1 overflow-x-auto border-b border-pos-line" role="tablist">
       {tabs.map((t) => (
         <button key={t.id} type="button" role="tab" aria-selected={value === t.id} onClick={() => onChange(t.id)}
-          className={`inline-flex min-h-11 items-center gap-2 whitespace-nowrap border-b-2 px-4 text-sm font-medium ${value === t.id ? "border-pos-accent text-pos-accent" : "border-transparent text-pos-muted hover:text-pos-ink"}`}>
+          className={`inline-flex min-h-11 items-center gap-2 whitespace-nowrap border-b-2 px-4 text-sm font-medium transition-colors duration-150 ${value === t.id ? "border-pos-accent text-pos-accent" : "border-transparent text-pos-muted hover:text-pos-ink"}`}>
           {t.label} {t.badge}
         </button>
       ))}

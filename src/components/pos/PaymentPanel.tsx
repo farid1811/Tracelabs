@@ -38,8 +38,8 @@ export function PaymentPanel({ total, onClose, onPaid }: { total: number; onClos
   }
 
   return (
-    <div className="fixed inset-0 z-50 flex items-end justify-center bg-pos-ink/60 sm:items-center" role="dialog" aria-modal="true" aria-label="Pembayaran">
-      <div className="max-h-[95vh] w-full max-w-lg overflow-y-auto rounded-t-2xl bg-white p-5 sm:rounded-2xl">
+    <div className="anim-fade fixed inset-0 z-50 flex items-end justify-center bg-pos-ink/60 sm:items-center" role="dialog" aria-modal="true" aria-label="Pembayaran">
+      <div className="anim-pop max-h-[95vh] w-full max-w-lg overflow-y-auto rounded-t-2xl bg-white p-5 sm:rounded-2xl">
         <div className="flex items-center justify-between">
           <h2 className="text-lg font-bold">Pembayaran</h2>
           <button type="button" onClick={onClose} className="rounded-lg p-2 hover:bg-pos-bg" aria-label="Tutup"><X className="h-5 w-5" /></button>
@@ -65,7 +65,7 @@ export function PaymentPanel({ total, onClose, onPaid }: { total: number; onClos
             </div>
             <div className="mt-3 flex flex-wrap gap-2">
               {(method === "cash" ? quickCash(sum.remaining) : [sum.remaining]).map((v, i) => (
-                <button key={v} type="button" onClick={() => add(v)} className="min-h-12 flex-1 rounded-lg border border-pos-line px-3 text-sm font-semibold tabular-nums hover:border-pos-accent">
+                <button key={v} type="button" onClick={() => add(v)} className="min-h-12 flex-1 rounded-lg border border-pos-line px-3 text-sm font-semibold tabular-nums transition-[transform,border-color] duration-150 ease-out hover:border-pos-accent active:scale-[0.98]">
                   {i === 0 ? "Uang Pas" : formatRupiah(v)}
                 </button>
               ))}
