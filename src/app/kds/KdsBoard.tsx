@@ -5,6 +5,7 @@ import { useEffect, useState } from "react";
 import { ArrowLeft } from "lucide-react";
 import { FeatureGate, useFeature } from "@/components/app/plan";
 import { api } from "@/lib/client-api";
+import { staleGuard } from "@/lib/stale-guard";
 
 type Ticket = {
   id: string; number: string; order_type: string; table: string | null; kitchen_status: "new" | "cooking" | "ready"; created_at: string;
@@ -21,19 +22,26 @@ export function KdsBoard({ outlets }: { outlets: { id: string; name: string }[] 
   const [now, setNow] = useState(() => Date.now());
   const [err, setErr] = useState("");
   const [loaded, setLoaded] = useState(false);
+  const [guard] = useState(staleGuard);
 
   useEffect(() => {
     if (!ok) return;
     // shortcut: polling 1,5 detik (memenuhi target < 2 detik); ganti ke Supabase Realtime bila beban server jadi masalah.
-    const load = () => api<Ticket[]>(`/api/kds?outlet=${outlet}`).then((t) => { setTickets(t); setErr(""); setNow(Date.now()); setLoaded(true); }, (e) => setErr(e.message));
+    const load = () => {
+      const s = guard.begin();
+      api<Ticket[]>(`/api/kds?outlet=${outlet}`).then((t) => {
+        if (!guard.fresh(s)) return; // data lama: jangan timpa status yang baru diketuk
+        setTickets(t); setErr(""); setNow(Date.now()); setLoaded(true);
+      }, (e) => setErr(e.message));
+    };
     load();
     const t = setInterval(load, 1500);
     return () => clearInterval(t);
-  }, [ok, outlet]);
+  }, [ok, outlet, guard]);
 
   async function advance(t: Ticket) {
     setTickets((xs) => xs.map((x) => (x.id === t.id ? { ...x, kitchen_status: NEXT[t.kitchen_status] as Ticket["kitchen_status"] } : x)).filter((x) => (x.kitchen_status as string) !== "served"));
-    await api("/api/kds", { body: { id: t.id, kitchen_status: NEXT[t.kitchen_status] } }).catch((e) => setErr(e.message));
+    await guard.write(() => api("/api/kds", { body: { id: t.id, kitchen_status: NEXT[t.kitchen_status] } })).catch((e) => setErr(e.message));
   }
 
   return (
