@@ -2,7 +2,7 @@ import { DEFAULTS, matches, type OrderCommit, type Row, type Store } from "./sto
 import type { Business, TableName } from "./types";
 import { seedDemo } from "./demo-seed";
 
-type Db = { businesses: Business[]; rows: { [K in TableName]?: Row<K>[] } };
+export type Db = { businesses: Business[]; rows: { [K in TableName]?: Row<K>[] } };
 
 // shortcut: data demo hidup di memori proses (hilang saat restart / beda instance serverless); pakai Supabase untuk produksi.
 const g = globalThis as unknown as { __traceDemoDb?: Db };
