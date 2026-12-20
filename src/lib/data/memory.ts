@@ -38,6 +38,14 @@ export function insertRow<K extends TableName>(db: Db, businessId: string, table
   return structuredClone(full);
 }
 
+const CASCADE: Partial<Record<TableName, [TableName, string][]>> = {
+  products: [["product_variants", "product_id"], ["modifiers", "product_id"]],
+  product_variants: [["recipes", "variant_id"]],
+  ingredients: [["recipes", "ingredient_id"]],
+  orders: [["order_items", "order_id"], ["order_payments", "order_id"]],
+  outlets: [["tables", "outlet_id"]],
+};
+
 export class MemoryStore implements Store {
   constructor(readonly businessId: string, private db: Db = demoDb()) {}
 
@@ -64,6 +72,11 @@ export class MemoryStore implements Store {
   async remove(table: TableName, id: string) {
     const rows = tableRows(this.db, table);
     const i = rows.findIndex((x) => x.id === id && x.business_id === this.businessId);
-    if (i >= 0) rows.splice(i, 1);
+    if (i < 0) return;
+    rows.splice(i, 1);
+    // tiru ON DELETE CASCADE di SQL
+    for (const [child, col] of CASCADE[table] ?? []) {
+      for (const r of this.own(child).filter((x) => (x as Record<string, unknown>)[col] === id)) await this.remove(child, r.id);
+    }
   }
 }

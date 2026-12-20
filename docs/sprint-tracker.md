@@ -3,7 +3,7 @@
 Status: `[ ]` belum · `[x]` selesai (hanya setelah `typecheck && lint && test && build` hijau).
 Ambil task teratas yang belum selesai pada fase aktif. Satu sesi = beberapa task kecil, satu commit per task.
 
-**Fase aktif:** Fase 2
+**Fase aktif:** Fase 3
 
 ## Definition of Done (berlaku untuk setiap sprint/fase)
 - `npm run typecheck && npm run lint && npm run test && npm run build` hijau.
@@ -38,16 +38,16 @@ Ambil task teratas yang belum selesai pada fase aktif. Satu sesi = beberapa task
 - [x] Verifikasi AC Fase 1 (PRD §6) & update catatan
 
 ## Fase 2 — Backoffice Katalog & Outlet
-- [ ] Layout backoffice: sidebar navy, menu lengkap dengan badge paket
-- [ ] CRUD kategori
-- [ ] CRUD produk sederhana (harga, HPP, barcode, track stock) + kuota 50 produk trial
-- [ ] Varian SKU + harga grosir bertingkat (gate `retail_full`)
-- [ ] Modifier group & opsi (gate `fnb_full`)
-- [ ] Bahan baku + resep per produk/varian (gate `fnb_full`)
-- [ ] Manajemen outlet (pajak PB1/PPN, inklusif, service charge, pembulatan, lebar struk) + kuota outlet
-- [ ] Manajemen meja (F&B)
-- [ ] Halaman Paket Langganan: perbandingan, paket aktif, pemakaian kuota
-- [ ] Verifikasi AC Fase 2
+- [x] Layout backoffice: sidebar navy, menu lengkap dengan badge paket
+- [x] CRUD kategori
+- [x] CRUD produk sederhana (harga, HPP, barcode, track stock) + kuota 50 produk trial
+- [x] Varian SKU + harga grosir bertingkat (gate `retail_full`)
+- [x] Modifier group & opsi (gate `fnb_full`)
+- [x] Bahan baku + resep per produk/varian (gate `fnb_full`)
+- [x] Manajemen outlet (pajak PB1/PPN, inklusif, service charge, pembulatan, lebar struk) + kuota outlet
+- [x] Manajemen meja (F&B)
+- [x] Halaman Paket Langganan: perbandingan, paket aktif, pemakaian kuota
+- [x] Verifikasi AC Fase 2
 
 ## Fase 3 — Kasir POS Offline-First
 - [ ] `src/lib/pos`: keranjang, diskon, service, pajak, pembulatan, kembalian, split (+ test 100%)
@@ -103,6 +103,9 @@ Ambil task teratas yang belum selesai pada fase aktif. Satu sesi = beberapa task
 
 ## Catatan & Pelajaran Sprint
 <!-- Format: YYYY-MM-DD · Fase X · catatan singkat (bug, keputusan, alasan). Terbaru di atas. -->
+- 2026-12-20 · Fase 2 · `getSession()` memanggil `connection()`: tanpa itu `new Date()` di halaman sesi memicu error prerender Cache Components saat runtime (build tetap hijau!). Pelajaran: smoke test `next start` + Playwright wajib, build hijau saja tidak cukup.
+- 2026-12-20 · Fase 2 · Backoffice CRUD memakai satu komponen `CrudPage` (config field) di atas API generik; field terkunci paket disembunyikan, tab/menu terkunci diberi badge paket.
+- 2026-12-20 · Fase 2 · MemoryStore meniru `ON DELETE CASCADE` (produk → varian → resep) agar demo konsisten dengan SQL.
 - 2026-12-20 · Fase 1 · Next 16 `cacheComponents` aktif: halaman berbasis sesi memakai `export const instant = false` (render per request). `redirect()` di layout dikirim sebagai redirect client (stream), bukan 307.
 - 2026-12-20 · Fase 1 · Setiap produk punya ≥1 varian (produk sederhana = varian "Reguler"); harga/HPP/barcode/stok ada di varian. Stok = Σ `stock_movements` (view `stock_levels`), tidak ada kolom stok yang bisa melenceng.
 - 2026-12-20 · Fase 1 · Semua tabel (termasuk `order_items`, `recipes`) punya `business_id` agar RLS cukup satu fungsi `is_business_member`. Uji RLS: `supabase/tests/rls_isolation.sql` lulus di Postgres 16 lokal (stub skema `auth`), uji negatif terbukti menangkap kebocoran.

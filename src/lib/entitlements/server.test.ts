@@ -57,3 +57,16 @@ describe("countQuota & isolasi bisnis", () => {
     expect(await countQuota({ store: s }, "transactionsPerMonth")).toBe(1);
   });
 });
+
+describe("MemoryStore cascade", () => {
+  beforeEach(() => resetDemoDb());
+  it("hapus produk ikut menghapus varian & resepnya (meniru FK cascade)", async () => {
+    const s = new MemoryStore(DEMO_FNB_ID);
+    const [p] = await s.list("products");
+    const vs = await s.list("product_variants", { product_id: p.id });
+    expect((await s.list("recipes", { variant_id: vs[0].id })).length).toBeGreaterThan(0);
+    await s.remove("products", p.id);
+    expect(await s.list("product_variants", { product_id: p.id })).toEqual([]);
+    expect(await s.list("recipes", { variant_id: vs[0].id })).toEqual([]);
+  });
+});

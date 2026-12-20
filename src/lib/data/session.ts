@@ -1,4 +1,5 @@
 import { cookies } from "next/headers";
+import { connection } from "next/server";
 import type { Plan } from "@/lib/entitlements/plans";
 import { isSupabaseConfigured, supabaseServer } from "@/lib/supabase/server";
 import { MemoryStore, demoDb } from "./memory";
@@ -18,6 +19,7 @@ export type Session = {
 };
 
 export async function getSession(): Promise<Session | null> {
+  await connection(); // sesi selalu per request: jangan pernah di-prerender
   if (!isSupabaseConfigured()) {
     const id = (await cookies()).get(DEMO_COOKIE)?.value;
     const business = demoDb().businesses.find((b) => b.id === id);

@@ -1,0 +1,367 @@
+"use client";
+
+import { useCallback, useEffect, useMemo, useState, type ReactNode } from "react";
+import { Pencil, Plus, Search, Trash2, X } from "lucide-react";
+import { api } from "@/lib/client-api";
+import type { Feature } from "@/lib/entitlements/plans";
+import { formatBps, formatRupiah } from "@/lib/money";
+import { hasFeature } from "@/lib/entitlements/plans";
+import { FeatureGate, usePlan } from "./plan";
+
+export type Row = Record<string, unknown> & { id: string };
+type Opt = { value: string; label: string };
+
+export type Field = {
+  key: string;
+  label: string;
+  type?: "text" | "number" | "money" | "bps" | "bool" | "select" | "tiers" | "date";
+  options?: Opt[];
+  /** opsi diambil dari tabel lain: value = id, label = kolom */
+  ref?: { table: string; label: string };
+  required?: boolean;
+  placeholder?: string;
+  table?: boolean; // tampil di tabel (default true)
+  form?: boolean; // tampil di form (default true)
+  createOnly?: boolean;
+  help?: string;
+  feature?: Feature; // field hanya tampil bila paket punya fitur
+  hidden?: (draft: Record<string, unknown>) => boolean;
+  render?: (row: Row, refs: Record<string, Row[]>) => ReactNode;
+};
+
+export function Money({ value }: { value: number }) {
+  return <span className={`tabular-nums ${value < 0 ? "text-pos-bad" : ""}`}>{formatRupiah(value)}</span>;
+}
+
+export const parseTiers = (s: string) =>
+  s.split(",").map((p) => p.trim()).filter(Boolean).map((p) => {
+    const [q, price] = p.split(":").map((x) => Number(x.replace(/\D/g, "")));
+    return { min_qty: q, price };
+  });
+const tiersText = (v: unknown) => ((v as { min_qty: number; price: number }[]) ?? []).map((t) => `${t.min_qty}:${t.price}`).join(", ");
+
+export function useRows(table: string | null) {
+  const [rows, setRows] = useState<Row[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
+  const reload = useCallback(async () => {
+    if (!table) return;
+    try {
+      setRows(await api<Row[]>(`/api/data/${table}`));
+      setError("");
+    } catch (e) {
+      setError((e as Error).message);
+    } finally {
+      setLoading(false);
+    }
+  }, [table]);
+  useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- sinkron data dari server saat mount
+    reload();
+  }, [reload]);
+  return { rows, loading, error, reload };
+}
+
+function display(f: Field, row: Row, refs: Record<string, Row[]>): ReactNode {
+  if (f.render) return f.render(row, refs);
+  const v = row[f.key];
+  if (v === null || v === undefined || v === "") return <span className="text-pos-muted">—</span>;
+  switch (f.type) {
+    case "money":
+      return <Money value={v as number} />;
+    case "bps":
+      return formatBps(v as number);
+    case "bool":
+      return v ? "Ya" : "Tidak";
+    case "tiers":
+      return tiersText(v) || "—";
+    case "date":
+      return new Date(v as string).toLocaleString("id-ID", { dateStyle: "medium", timeStyle: "short" });
+    case "select": {
+      const opts = f.ref ? (refs[f.ref.table] ?? []).map((r) => ({ value: r.id, label: String(r[f.ref!.label]) })) : f.options ?? [];
+      return opts.find((o) => o.value === String(v))?.label ?? String(v);
+    }
+    default:
+      return String(v);
+  }
+}
+
+export function CrudPage({
+  title,
+  table,
+  fields,
+  feature,
+  description,
+  defaults = {},
+  canCreate = true,
+  canEdit = true,
+  actions,
+  toolbar,
+  transform,
+}: {
+  title: string;
+  table: string;
+  fields: Field[];
+  feature?: Feature;
+  description?: string;
+  defaults?: Record<string, unknown>;
+  canCreate?: boolean;
+  canEdit?: boolean;
+  actions?: (row: Row, reload: () => void) => ReactNode;
+  toolbar?: ReactNode;
+  /** ubah payload sebelum dikirim */
+  transform?: (data: Record<string, unknown>, editing: Row | null) => Record<string, unknown>;
+}) {
+  const body = (
+    <CrudInner {...{ title, table, fields, description, defaults, canCreate, canEdit, actions, toolbar, transform }} />
+  );
+  return feature ? (
+    <div className="space-y-4">
+      <h1 className="text-2xl font-bold">{title}</h1>
+      <FeatureGate feature={feature}>{body}</FeatureGate>
+    </div>
+  ) : (
+    body
+  );
+}
+
+function CrudInner({
+  title, table, fields: allFields, description, defaults, canCreate, canEdit, actions, toolbar, transform,
+}: Omit<Parameters<typeof CrudPage>[0], "feature"> & { defaults: Record<string, unknown> }) {
+  const { plan } = usePlan();
+  const fields = useMemo(() => allFields.filter((f) => !f.feature || hasFeature(plan, f.feature)), [allFields, plan]);
+  const { rows, loading, error, reload } = useRows(table);
+  const [refs, setRefs] = useState<Record<string, Row[]>>({});
+  const [editing, setEditing] = useState<Row | null | undefined>(undefined); // undefined = form tertutup, null = baru
+  const [q, setQ] = useState("");
+  const refTables = useMemo(() => [...new Set(fields.filter((f) => f.ref).map((f) => f.ref!.table))], [fields]);
+
+  useEffect(() => {
+    Promise.all(refTables.map(async (t) => [t, await api<Row[]>(`/api/data/${t}`).catch(() => [])] as const)).then((e) =>
+      setRefs(Object.fromEntries(e)),
+    );
+  }, [refTables]);
+
+  const cols = fields.filter((f) => f.table !== false);
+  const filtered = q
+    ? rows.filter((r) => cols.some((f) => String(display(f, r, refs) ?? "").toLowerCase().includes(q.toLowerCase()) || String(r[f.key] ?? "").toLowerCase().includes(q.toLowerCase())))
+    : rows;
+
+  async function remove(row: Row) {
+    if (!confirm(`Hapus data ini?`)) return;
+    try {
+      await api(`/api/data/${table}/${row.id}`, { method: "DELETE" });
+      reload();
+    } catch (e) {
+      alert((e as Error).message);
+    }
+  }
+
+  return (
+    <section className="space-y-4">
+      {title && (
+        <div className="flex flex-wrap items-end gap-3">
+          <div className="flex-1">
+            <h2 className="text-xl font-bold">{title}</h2>
+            {description && <p className="text-sm text-pos-muted">{description}</p>}
+          </div>
+          {toolbar}
+          {canCreate && (
+            <button type="button" onClick={() => setEditing(null)} className="inline-flex min-h-11 items-center gap-2 rounded-lg bg-pos-accent px-4 text-sm font-semibold text-white hover:bg-pos-accent-hover">
+              <Plus className="h-4 w-4" aria-hidden /> Tambah
+            </button>
+          )}
+        </div>
+      )}
+      <div className="relative max-w-sm">
+        <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-pos-muted" aria-hidden />
+        <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Cari…" aria-label={`Cari ${title}`} className="min-h-10 w-full rounded-lg border border-pos-line bg-white pl-9 pr-3 text-sm" />
+      </div>
+      {error && <p role="alert" className="rounded-lg bg-red-50 p-3 text-sm text-pos-bad">{error}</p>}
+      <div className="overflow-x-auto rounded-xl border border-pos-line bg-white">
+        <table className="w-full text-sm">
+          <thead className="bg-pos-bg text-left text-xs uppercase text-pos-muted">
+            <tr>
+              {cols.map((f) => (
+                <th key={f.key} className={`px-3 py-2 font-semibold ${f.type === "money" || f.type === "number" ? "text-right" : ""}`}>{f.label}</th>
+              ))}
+              <th className="px-3 py-2"><span className="sr-only">Aksi</span></th>
+            </tr>
+          </thead>
+          <tbody>
+            {loading ? (
+              <tr><td colSpan={cols.length + 1} className="px-3 py-6 text-center text-pos-muted">Memuat…</td></tr>
+            ) : filtered.length === 0 ? (
+              <tr><td colSpan={cols.length + 1} className="px-3 py-6 text-center text-pos-muted">Belum ada data.</td></tr>
+            ) : (
+              filtered.map((r) => (
+                <tr key={r.id} className="border-t border-pos-line hover:bg-pos-bg/60">
+                  {cols.map((f) => (
+                    <td key={f.key} className={`px-3 py-2 ${f.type === "money" || f.type === "number" ? "text-right tabular-nums" : ""}`}>{display(f, r, refs)}</td>
+                  ))}
+                  <td className="whitespace-nowrap px-3 py-2 text-right">
+                    {actions?.(r, reload)}
+                    {canEdit && (
+                      <>
+                        <button type="button" onClick={() => setEditing(r)} className="rounded p-2 text-pos-muted hover:bg-white hover:text-pos-accent" aria-label="Ubah"><Pencil className="h-4 w-4" /></button>
+                        <button type="button" onClick={() => remove(r)} className="rounded p-2 text-pos-muted hover:bg-white hover:text-pos-bad" aria-label="Hapus"><Trash2 className="h-4 w-4" /></button>
+                      </>
+                    )}
+                  </td>
+                </tr>
+              ))
+            )}
+          </tbody>
+        </table>
+      </div>
+      {editing !== undefined && (
+        <FormDrawer
+          title={editing ? `Ubah ${title}` : `Tambah ${title}`}
+          fields={fields}
+          refs={refs}
+          initial={editing ?? defaults}
+          editing={!!editing}
+          onClose={() => setEditing(undefined)}
+          onSubmit={async (data) => {
+            const payload = transform ? transform(data, editing ?? null) : data;
+            if (editing) await api(`/api/data/${table}/${editing.id}`, { method: "PATCH", body: payload });
+            else await api(`/api/data/${table}`, { body: payload });
+            setEditing(undefined);
+            reload();
+          }}
+        />
+      )}
+    </section>
+  );
+}
+
+export function FormDrawer({
+  title, fields, refs, initial, editing, onClose, onSubmit,
+}: {
+  title: string;
+  fields: Field[];
+  refs: Record<string, Row[]>;
+  initial: Record<string, unknown>;
+  editing: boolean;
+  onClose: () => void;
+  onSubmit: (data: Record<string, unknown>) => Promise<void>;
+}) {
+  const [draft, setDraft] = useState<Record<string, unknown>>(initial);
+  const [err, setErr] = useState("");
+  const [busy, setBusy] = useState(false);
+  const set = (k: string, v: unknown) => setDraft((d) => ({ ...d, [k]: v }));
+  const visible = fields.filter((f) => f.form !== false && !(f.createOnly && editing) && !f.hidden?.(draft));
+
+  return (
+    <div className="fixed inset-0 z-40 flex justify-end bg-pos-ink/40" role="dialog" aria-modal="true" aria-label={title}>
+      <form
+        className="flex h-full w-full max-w-md flex-col bg-white shadow-xl"
+        onSubmit={async (e) => {
+          e.preventDefault();
+          setBusy(true);
+          setErr("");
+          try {
+            const data: Record<string, unknown> = {};
+            for (const f of visible) {
+              const v = draft[f.key];
+              if (f.type === "tiers") data[f.key] = typeof v === "string" ? parseTiers(v) : v ?? [];
+              else if (f.type === "select") data[f.key] = v === "" || v === undefined ? null : v;
+              else if (v !== undefined) data[f.key] = v;
+            }
+            await onSubmit(data);
+          } catch (e) {
+            setErr((e as Error).message);
+          } finally {
+            setBusy(false);
+          }
+        }}
+      >
+        <div className="flex items-center justify-between border-b border-pos-line p-4">
+          <h2 className="font-bold">{title}</h2>
+          <button type="button" onClick={onClose} className="rounded p-2 hover:bg-pos-bg" aria-label="Tutup"><X className="h-5 w-5" /></button>
+        </div>
+        <div className="flex-1 space-y-3 overflow-y-auto p-4">
+          {visible.map((f) => (
+            <FieldInput key={f.key} f={f} value={draft[f.key]} refs={refs} onChange={(v) => set(f.key, v)} />
+          ))}
+          {err && <p role="alert" className="rounded-lg bg-red-50 p-3 text-sm text-pos-bad">{err}</p>}
+        </div>
+        <div className="flex gap-2 border-t border-pos-line p-4">
+          <button type="button" onClick={onClose} className="min-h-12 flex-1 rounded-lg border border-pos-line font-semibold">Batal</button>
+          <button disabled={busy} className="min-h-12 flex-1 rounded-lg bg-pos-accent font-semibold text-white disabled:opacity-50">{busy ? "Menyimpan…" : "Simpan"}</button>
+        </div>
+      </form>
+    </div>
+  );
+}
+
+function FieldInput({ f, value, refs, onChange }: { f: Field; value: unknown; refs: Record<string, Row[]>; onChange: (v: unknown) => void }) {
+  const cls = "mt-1 w-full rounded-lg border border-pos-line px-3 py-2.5 text-sm";
+  const id = `f-${f.key}`;
+  let input: ReactNode;
+  switch (f.type) {
+    case "bool":
+      return (
+        <label className="flex min-h-11 items-center gap-3 text-sm font-medium">
+          <input type="checkbox" checked={!!value} onChange={(e) => onChange(e.target.checked)} className="h-5 w-5" />
+          {f.label}
+        </label>
+      );
+    case "money":
+    case "number":
+      input = (
+        <input id={id} type="number" inputMode="numeric" step={1} min={0} required={f.required} value={value === undefined || value === null ? "" : String(value)}
+          onChange={(e) => onChange(e.target.value === "" ? undefined : Math.round(Number(e.target.value)))} className={`${cls} tabular-nums`} placeholder={f.placeholder} />
+      );
+      break;
+    case "bps":
+      input = (
+        <input id={id} type="number" step={0.01} min={0} max={100} value={value === undefined || value === null ? "" : String((value as number) / 100)}
+          onChange={(e) => onChange(Math.round(Number(e.target.value || 0) * 100))} className={`${cls} tabular-nums`} />
+      );
+      break;
+    case "select": {
+      const opts = f.ref ? (refs[f.ref.table] ?? []).map((r) => ({ value: r.id, label: String(r[f.ref!.label]) })) : f.options ?? [];
+      input = (
+        <select id={id} required={f.required} value={value === null || value === undefined ? "" : String(value)} onChange={(e) => {
+          const raw = e.target.value;
+          const num = f.options?.length && f.options.every((o) => /^\d+$/.test(o.value));
+          onChange(num && raw !== "" ? Number(raw) : raw);
+        }} className={cls}>
+          {!f.required && <option value="">—</option>}
+          {f.required && (value === undefined || value === null || value === "") && <option value="">Pilih…</option>}
+          {opts.map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}
+        </select>
+      );
+      break;
+    }
+    case "tiers":
+      input = <input id={id} value={typeof value === "string" ? value : tiersText(value)} onChange={(e) => onChange(e.target.value)} placeholder="min_qty:harga, mis. 5:75000, 20:72000" className={cls} />;
+      break;
+    case "date":
+      input = <input id={id} type="datetime-local" value={value ? String(value).slice(0, 16) : ""} onChange={(e) => onChange(e.target.value ? new Date(e.target.value).toISOString() : null)} className={cls} />;
+      break;
+    default:
+      input = <input id={id} required={f.required} value={(value as string) ?? ""} onChange={(e) => onChange(e.target.value)} placeholder={f.placeholder} className={cls} />;
+  }
+  return (
+    <div>
+      <label htmlFor={id} className="block text-sm font-medium">{f.label}{f.required && <span className="text-pos-bad"> *</span>}</label>
+      {input}
+      {f.help && <p className="mt-1 text-xs text-pos-muted">{f.help}</p>}
+    </div>
+  );
+}
+
+export function Tabs<T extends string>({ tabs, value, onChange }: { tabs: { id: T; label: string; badge?: ReactNode }[]; value: T; onChange: (t: T) => void }) {
+  return (
+    <div className="flex gap-1 overflow-x-auto border-b border-pos-line" role="tablist">
+      {tabs.map((t) => (
+        <button key={t.id} type="button" role="tab" aria-selected={value === t.id} onClick={() => onChange(t.id)}
+          className={`inline-flex min-h-11 items-center gap-2 whitespace-nowrap border-b-2 px-4 text-sm font-medium ${value === t.id ? "border-pos-accent text-pos-accent" : "border-transparent text-pos-muted hover:text-pos-ink"}`}>
+          {t.label} {t.badge}
+        </button>
+      ))}
+    </div>
+  );
+}
