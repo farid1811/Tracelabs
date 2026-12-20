@@ -1,3 +1,4 @@
+import { can } from "./permissions";
 import { NextResponse, connection } from "next/server";
 import { ZodError } from "zod";
 import { PlanError } from "@/lib/entitlements/server";
@@ -38,19 +39,7 @@ export function errorResponse(e: unknown) {
 
 const MANAGE_ROLES = new Set(["owner", "manager"]);
 
-/** Izin aksi. Owner = semua; role bawaan punya set tetap; custom role memakai daftar permissions. */
-export const ROLE_PERMISSIONS: Record<string, string[]> = {
-  manager: ["manage", "void", "refund", "price_change", "inventory", "reports", "pos", "kds"],
-  cashier: ["pos"],
-  staff: ["inventory", "kds"],
-};
-export const ALL_PERMISSIONS = ["manage", "void", "refund", "price_change", "inventory", "reports", "pos", "kds"] as const;
-
-export function can(user: { role: string; permissions: string[] }, perm: string) {
-  if (user.role === "owner") return true;
-  if (user.role === "custom") return user.permissions.includes(perm);
-  return (ROLE_PERMISSIONS[user.role] ?? []).includes(perm);
-}
+export { ALL_PERMISSIONS, ROLE_PERMISSIONS, can } from "./permissions";
 
 export function assertCan(s: Session, perm: string) {
   if (!can(s.user, perm)) throw new HttpError(403, "Anda tidak punya izin untuk aksi ini.", "FORBIDDEN");

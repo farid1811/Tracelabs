@@ -84,3 +84,26 @@ describe("API /api/data feature gating", () => {
     expect((await res.json()).reason).toBe("trial_expired");
   });
 });
+
+describe("API /api/data role & custom role", () => {
+  beforeEach(() => resetDemoDb());
+
+  it("manajer tidak bisa membuat akun pemilik; kasir tidak bisa kelola karyawan", async () => {
+    await login("enterprise", "manager");
+    expect((await call(POST, "users_roles", { name: "X", role: "owner" })).status).toBe(403);
+    expect((await call(POST, "users_roles", { name: "Kasir Baru", role: "cashier", pin: "4321" })).status).toBe(201);
+    await login("enterprise", "cashier");
+    expect((await call(POST, "users_roles", { name: "Y", role: "cashier" })).status).toBe(403);
+  });
+
+  it("custom role: izin divalidasi & butuh paket enterprise; izin dipakai di server", async () => {
+    await login("growing");
+    expect((await call(POST, "users_roles", { name: "Z", role: "custom", permissions: ["pos"] })).status).toBe(403);
+    await login("enterprise");
+    expect((await call(POST, "users_roles", { name: "Z", role: "custom", permissions: ["hack"] })).status).toBe(400);
+    expect((await call(POST, "users_roles", { name: "Z", role: "custom", permissions: ["inventory"] })).status).toBe(201);
+    session.user = { id: "z", name: "Z", role: "custom", permissions: ["inventory"] };
+    expect((await call(POST, "purchase_orders", { outlet_id: (await session.store.list("outlets"))[0].id, supplier: "S", items: [] })).status).not.toBe(403);
+    expect((await call(POST, "promos", { name: "X", type: "percent", rules: { bps: 1000 } })).status).toBe(403);
+  });
+});

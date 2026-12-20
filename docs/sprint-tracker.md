@@ -3,7 +3,7 @@
 Status: `[ ]` belum · `[x]` selesai (hanya setelah `typecheck && lint && test && build` hijau).
 Ambil task teratas yang belum selesai pada fase aktif. Satu sesi = beberapa task kecil, satu commit per task.
 
-**Fase aktif:** Fase 5
+**Fase aktif:** Fase 6
 
 ## Definition of Done (berlaku untuk setiap sprint/fase)
 - `npm run typecheck && npm run lint && npm run test && npm run build` hijau.
@@ -77,16 +77,16 @@ Ambil task teratas yang belum selesai pada fase aktif. Satu sesi = beberapa task
 - [x] Verifikasi AC Fase 4
 
 ## Fase 5 — CRM, Promo, Karyawan, Audit
-- [ ] Database pelanggan + riwayat belanja + pilih pelanggan di `/pos`
-- [ ] Poin loyalitas (aturan earn/redeem) (gate `crm`)
-- [ ] Engine promo: persen/nominal, voucher kode, bundling, happy hour (validasi server) (+ test)
-- [ ] Karyawan & role bawaan; PIN cepat ganti kasir (hash)
-- [ ] Absensi masuk/keluar (gate `attendance`)
-- [ ] Komisi karyawan (gate `commission`) (+ test)
-- [ ] Custom role & permission granular, ditegakkan server (gate `custom_role`)
-- [ ] Void/refund dengan alasan + audit log void/refund/ubah harga (gate `audit_log`)
-- [ ] Halaman API Key / Webhook (gate `api_webhook`)
-- [ ] Verifikasi AC Fase 5
+- [x] Database pelanggan + riwayat belanja + pilih pelanggan di `/pos`
+- [x] Poin loyalitas (aturan earn/redeem) (gate `crm`)
+- [x] Engine promo: persen/nominal, voucher kode, bundling, happy hour (validasi server) (+ test)
+- [x] Karyawan & role bawaan; PIN cepat ganti kasir (hash)
+- [x] Absensi masuk/keluar (gate `attendance`)
+- [x] Komisi karyawan (gate `commission`) (+ test)
+- [x] Custom role & permission granular, ditegakkan server (gate `custom_role`)
+- [x] Void/refund dengan alasan + audit log void/refund/ubah harga (gate `audit_log`)
+- [x] Halaman API Key / Webhook (gate `api_webhook`)
+- [x] Verifikasi AC Fase 5
 
 ## Fase 6 — Analitik & Polishing
 - [ ] Dashboard ringkasan (omzet, transaksi, rata-rata, terlaris) dengan Recharts
@@ -103,6 +103,10 @@ Ambil task teratas yang belum selesai pada fase aktif. Satu sesi = beberapa task
 
 ## Catatan & Pelajaran Sprint
 <!-- Format: YYYY-MM-DD · Fase X · catatan singkat (bug, keputusan, alasan). Terbaru di atas. -->
+- 2026-12-20 · Fase 5 · Engine promo `src/lib/pos/promo.ts` murni & dipakai kasir + server (`order-hooks`): satu promo terbaik per transaksi (tidak ditumpuk), lalu poin dari sisa tagihan. Jam/hari happy hour dihitung di WIB dari `created_at` order agar hasil offline = server. Voucher salah/poin lebih → `PROMO_INVALID`/`POINTS_INVALID`.
+- 2026-12-20 · Fase 5 · Ganti kasir via PIN kini menyetel cookie operator yang ditandatangani HMAC dengan `pin_hash` (tak bisa dipalsukan, batal saat PIN diganti) → role/custom role berlaku di server, bukan cuma di UI. Manajer tidak bisa membuat/mengubah/menghapus akun pemilik. Izin custom role divalidasi enum.
+- 2026-12-20 · Fase 5 · Bug ditemukan E2E: `onCreated?.(await api(...))` tidak menjalankan `api` bila callback kosong (optional call tidak mengevaluasi argumen) → form tambah tidak menyimpan. Dipisah jadi dua baris.
+- 2026-12-20 · Fase 5 · Komisi = penjualan bersih (total − pajak − service − pembulatan) order lunas × tarif bps. Webhook `order.paid` hanya ke URL HTTPS. shortcut: webhook tanpa retry/HMAC; endpoint publik `/api/v1` berbasis API key belum dibuat (butuh service-role di Supabase) — tambah saat ada integrasi nyata.
 - 2026-12-20 · Fase 4 · KDS memakai polling 1,5 detik (E2E: order muncul di dapur ~1,3 detik). shortcut: ganti ke Supabase Realtime bila beban jadi masalah.
 - 2026-12-20 · Fase 4 · Void/refund (termasuk retur retail) dikerjakan di Fase 4: stok/bahan dikembalikan (movement `return`), poin pelanggan dikoreksi, audit log `void`/`refund` selalu dicatat.
 - 2026-12-20 · Fase 4 · Terima PO memperbarui HPP varian ke harga beli terakhir. Transfer stok menolak jika stok asal kurang (409 `INSUFFICIENT_STOCK`).

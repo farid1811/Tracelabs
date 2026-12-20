@@ -145,3 +145,34 @@ describe("applyShift", () => {
     expect(r.code).toBe("PLAN_UPGRADE_REQUIRED");
   });
 });
+
+describe("orderHooks: voucher & poin divalidasi server", () => {
+  beforeEach(() => resetDemoDb());
+  const AT = "2026-12-21T03:00:00.000Z"; // 10:00 WIB, di luar happy hour
+
+  it("voucher + tukar poin: total cocok, kuota & poin pelanggan ter-update", async () => {
+    const { orderHooks } = await import("./order-hooks");
+    const s = await session(DEMO_RETAIL_ID, "enterprise");
+    const rina = (await s.store.list("customers")).find((c) => c.name.startsWith("Rina"))!;
+    const [outlet] = (await s.store.list("outlets")).filter((o) => !o.is_warehouse);
+    const raw = await payload(s, "Beras Premium 5kg", 1, { created_at: AT, customer_id: rina.id, promo_code: "HEMAT10", points_redeemed: 42 });
+    const total = totalsFor(raw, outlet, 7800 + 4200).total;
+    const p = { ...raw, total, payments: [{ method: "cash" as const, amount: total, tendered: total }] };
+    expect(total).toBe(66000);
+    expect((await applyOrder(s, p, orderHooks)).status).toBe("created");
+    const [o] = await s.store.list("orders", { client_tx_id: p.client_tx_id });
+    expect(o).toMatchObject({ points_redeemed: 42, points_earned: 6, promo_id: expect.any(String) });
+    expect((await s.store.get("customers", rina.id))!.points).toBe(6);
+    expect((await s.store.get("promos", o.promo_id!))!.used_count).toBe(1);
+  });
+
+  it("voucher salah / poin melebihi saldo / tanpa fitur promo → ditolak", async () => {
+    const { orderHooks } = await import("./order-hooks");
+    const s = await session(DEMO_RETAIL_ID, "enterprise");
+    const andi = (await s.store.list("customers")).find((c) => c.name.startsWith("Andi"))!;
+    expect((await applyOrder(s, await payload(s, "Beras Premium 5kg", 1, { created_at: AT, promo_code: "NGAWUR" }), orderHooks)).code).toBe("PROMO_INVALID");
+    expect((await applyOrder(s, await payload(s, "Beras Premium 5kg", 1, { created_at: AT, customer_id: andi.id, points_redeemed: 50 }), orderHooks)).code).toBe("POINTS_INVALID");
+    const umkm = await session(DEMO_RETAIL_ID, "umkm");
+    expect((await applyOrder(umkm, await payload(umkm, "Beras Premium 5kg", 1, { created_at: AT, promo_code: "HEMAT10" }), orderHooks)).code).toBe("PLAN_UPGRADE_REQUIRED");
+  });
+});

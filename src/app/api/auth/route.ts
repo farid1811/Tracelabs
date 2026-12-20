@@ -1,3 +1,5 @@
+import { cookies } from "next/headers";
+import { OPERATOR_COOKIE } from "@/lib/data/session";
 import { z } from "zod";
 import { HttpError, errorResponse, json } from "@/lib/api";
 import { isSupabaseConfigured, supabaseServer } from "@/lib/supabase/server";
@@ -12,6 +14,7 @@ export async function POST(req: Request) {
     if (!isSupabaseConfigured()) throw new HttpError(404, "Supabase belum dikonfigurasi.", "NOT_FOUND");
     const body = schema.parse(await req.json());
     const sb = await supabaseServer();
+    (await cookies()).delete(OPERATOR_COOKIE);
     if (body.action === "logout") {
       await sb.auth.signOut();
       return json({ ok: true });

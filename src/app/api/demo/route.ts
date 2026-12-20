@@ -2,7 +2,7 @@ import { cookies } from "next/headers";
 import { z } from "zod";
 import { HttpError, errorResponse, json } from "@/lib/api";
 import { MemoryStore, demoDb } from "@/lib/data/memory";
-import { DEMO_COOKIE } from "@/lib/data/session";
+import { DEMO_COOKIE, OPERATOR_COOKIE } from "@/lib/data/session";
 import { PLANS } from "@/lib/entitlements/plans";
 import { isSupabaseConfigured } from "@/lib/supabase/server";
 
@@ -14,6 +14,7 @@ export async function POST(req: Request) {
     if (isSupabaseConfigured()) throw new HttpError(404, "Mode demo tidak aktif.", "NOT_FOUND");
     const body = schema.parse(await req.json());
     const jar = await cookies();
+    jar.delete(OPERATOR_COOKIE);
     if (body.logout) {
       jar.delete(DEMO_COOKIE);
       return json({ ok: true });

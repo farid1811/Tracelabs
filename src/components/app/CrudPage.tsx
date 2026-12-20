@@ -29,6 +29,9 @@ export type Field = {
   render?: (row: Row, refs: Record<string, Row[]>) => ReactNode;
 };
 
+// datetime-local butuh waktu lokal, bukan UTC
+const localInput = (iso: string) => { const d = new Date(iso); return new Date(d.getTime() - d.getTimezoneOffset() * 60000).toISOString().slice(0, 16); };
+
 export function Money({ value }: { value: number }) {
   return <span className={`tabular-nums ${value < 0 ? "text-pos-bad" : ""}`}>{formatRupiah(value)}</span>;
 }
@@ -98,6 +101,8 @@ export function CrudPage({
   actions,
   toolbar,
   transform,
+  toForm,
+  onCreated,
 }: {
   title: string;
   table: string;
@@ -111,9 +116,12 @@ export function CrudPage({
   toolbar?: ReactNode;
   /** ubah payload sebelum dikirim */
   transform?: (data: Record<string, unknown>, editing: Row | null) => Record<string, unknown>;
+  /** ubah baris sebelum dimuat ke form edit (mis. JSON bersarang → field datar) */
+  toForm?: (row: Row) => Record<string, unknown>;
+  onCreated?: (row: Row) => void;
 }) {
   const body = (
-    <CrudInner {...{ title, table, fields, description, defaults, canCreate, canEdit, actions, toolbar, transform }} />
+    <CrudInner {...{ title, table, fields, description, defaults, canCreate, canEdit, actions, toolbar, transform, toForm, onCreated }} />
   );
   return feature ? (
     <div className="space-y-4">
@@ -126,7 +134,7 @@ export function CrudPage({
 }
 
 function CrudInner({
-  title, table, fields: allFields, description, defaults, canCreate, canEdit, actions, toolbar, transform,
+  title, table, fields: allFields, description, defaults, canCreate, canEdit, actions, toolbar, transform, toForm, onCreated,
 }: Omit<Parameters<typeof CrudPage>[0], "feature"> & { defaults: Record<string, unknown> }) {
   const { plan } = usePlan();
   const fields = useMemo(() => allFields.filter((f) => !f.feature || hasFeature(plan, f.feature)), [allFields, plan]);
@@ -219,13 +227,16 @@ function CrudInner({
           title={editing ? `Ubah ${title}` : `Tambah ${title}`}
           fields={fields}
           refs={refs}
-          initial={editing ?? defaults}
+          initial={editing ? toForm?.(editing) ?? editing : defaults}
           editing={!!editing}
           onClose={() => setEditing(undefined)}
           onSubmit={async (data) => {
             const payload = transform ? transform(data, editing ?? null) : data;
             if (editing) await api(`/api/data/${table}/${editing.id}`, { method: "PATCH", body: payload });
-            else await api(`/api/data/${table}`, { body: payload });
+            else {
+              const created = await api<Row>(`/api/data/${table}`, { body: payload });
+              onCreated?.(created);
+            }
             setEditing(undefined);
             reload();
           }}
@@ -339,7 +350,7 @@ function FieldInput({ f, value, refs, onChange }: { f: Field; value: unknown; re
       input = <input id={id} value={typeof value === "string" ? value : tiersText(value)} onChange={(e) => onChange(e.target.value)} placeholder="min_qty:harga, mis. 5:75000, 20:72000" className={cls} />;
       break;
     case "date":
-      input = <input id={id} type="datetime-local" value={value ? String(value).slice(0, 16) : ""} onChange={(e) => onChange(e.target.value ? new Date(e.target.value).toISOString() : null)} className={cls} />;
+      input = <input id={id} type="datetime-local" value={value ? localInput(String(value)) : ""} onChange={(e) => onChange(e.target.value ? new Date(e.target.value).toISOString() : null)} className={cls} />;
       break;
     default:
       input = <input id={id} required={f.required} value={(value as string) ?? ""} onChange={(e) => onChange(e.target.value)} placeholder={f.placeholder} className={cls} />;

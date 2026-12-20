@@ -4,6 +4,7 @@ import { hasFeature } from "@/lib/entitlements/plans";
 import { assertFeature } from "@/lib/entitlements/server";
 import { HttpError } from "@/lib/api";
 import { hashPin } from "@/lib/pin";
+import { ALL_PERMISSIONS } from "@/lib/permissions";
 import { createHash, randomBytes } from "node:crypto";
 import { audit } from "./audit";
 import type { Session } from "./session";
@@ -181,15 +182,18 @@ export const RESOURCES: Partial<Record<TableName, Resource>> = {
   users_roles: {
     quota: "users",
     hidden: ["pin_hash"],
+    decorate: async (_s, rows) => rows.map((r) => ({ ...r, has_pin: !!r.pin_hash })),
     schema: z.object({
       name: text(60),
       role: z.enum(["owner", "manager", "cashier", "staff", "custom"]),
       outlet_id: id.nullable().default(null),
       pin: z.string().regex(/^\d{4,6}$/, "PIN 4–6 digit").optional(),
-      permissions: z.array(z.string().max(30)).max(20).default([]),
+      permissions: z.array(z.enum(ALL_PERMISSIONS)).max(20).default([]),
       commission_bps: bps.default(0),
     }),
     prepare: async (s, input, before) => {
+      // hanya pemilik yang boleh membuat/mengubah akun pemilik (cegah eskalasi oleh manajer)
+      if ((input.role === "owner" || before?.role === "owner") && s.user.role !== "owner") throw new HttpError(403, "Hanya pemilik yang bisa mengatur akun pemilik.", "FORBIDDEN");
       if (input.role === "custom" || (input.permissions as string[] | undefined)?.length) assertFeature(s, "custom_role");
       if ((input.commission_bps as number | undefined) && !hasFeature(s.plan, "commission")) assertFeature(s, "commission");
       if (input.pin) {
@@ -221,7 +225,7 @@ export const RESOURCES: Partial<Record<TableName, Resource>> = {
   api_keys: {
     feature: "api_webhook",
     hidden: ["key_hash"],
-    schema: z.object({ name: text(60), webhook_url: z.string().url().max(300).nullable().default(null) }),
+    schema: z.object({ name: text(60), webhook_url: z.string().url().max(300).startsWith("https://", "Webhook wajib HTTPS").nullable().default(null) }),
     prepare: (_s, input, before) => {
       if (before) return input;
       const secret = `tl_${randomBytes(24).toString("hex")}`;

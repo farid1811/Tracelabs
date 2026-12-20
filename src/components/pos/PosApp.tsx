@@ -13,6 +13,7 @@ import { queueOrder, setMeta, type LocalProduct, type LocalVariant, type Pending
 import { retryFailed } from "@/lib/offline/sync";
 import { computeCart, tierPrice, type Discount, type PaymentInput } from "@/lib/pos/cart";
 import type { OrderPayload } from "@/lib/pos/payload";
+import { extraDiscount } from "@/lib/pos/promo";
 import { PaymentPanel } from "./PaymentPanel";
 import { ReceiptView } from "./ReceiptView";
 import { ShiftPanel } from "./ShiftPanel";
@@ -46,11 +47,7 @@ const emptyCart = (): Cart => ({
 });
 const lineName = (p: LocalProduct, v: LocalVariant) => (p.variants.length > 1 ? `${p.name} (${v.name})` : p.name);
 
-/** Diskon tambahan dari promo/voucher/poin — diisi engine promo (Sprint 5). */
-export type ExtraDiscountFn = (cart: Cart, subtotal: number) => { amount: number; label: string | null };
-const noExtra: ExtraDiscountFn = () => ({ amount: 0, label: null });
-
-export function PosApp({ extraDiscount = noExtra }: { extraDiscount?: ExtraDiscountFn }) {
+export function PosApp() {
   const d = usePosData();
   const { db, catalog } = d;
   const has = (f: Feature) => !!catalog?.features.includes(f);
@@ -72,7 +69,17 @@ export function PosApp({ extraDiscount = noExtra }: { extraDiscount?: ExtraDisco
     ? { serviceBps: outlet.service_charge_bps, taxBps: outlet.tax_bps, taxInclusive: outlet.tax_inclusive, roundingStep: outlet.rounding_step }
     : { serviceBps: 0, taxBps: 0, taxInclusive: false, roundingStep: 0 };
   const base = computeCart(cart.lines.map((l) => ({ ...l })), cart.order_discount, settings);
-  const extra = extraDiscount(cart, base.subtotal);
+  const customer = d.customers.find((c) => c.id === cart.customer_id);
+  // sama persis dengan validasi server (order-hooks) agar total tidak ditolak
+  const extra = extraDiscount({
+    promos: catalog?.promos ?? [],
+    lines: cart.lines.map((l, i) => ({ variant_id: l.variant_id, qty: l.qty, line_total: base.lines[i].line_total })),
+    net: base.net,
+    code: cart.promo_code,
+    pointsRequested: cart.points_redeemed,
+    pointsAvailable: customer?.points ?? 0,
+    at: cart.created_at,
+  });
   const totals = extra.amount ? computeCart(cart.lines.map((l) => ({ ...l })), cart.order_discount, settings, extra.amount) : base;
   const itemCount = cart.lines.reduce((t, l) => t + l.qty, 0);
 
@@ -160,7 +167,7 @@ export function PosApp({ extraDiscount = noExtra }: { extraDiscount?: ExtraDisco
       })),
       order_discount: cart.order_discount,
       promo_code: cart.promo_code,
-      points_redeemed: cart.points_redeemed,
+      points_redeemed: extra.points,
       payments,
       total: totals.total,
     };
@@ -197,6 +204,7 @@ export function PosApp({ extraDiscount = noExtra }: { extraDiscount?: ExtraDisco
 
   async function openPay() {
     if (!cart.lines.length) return;
+    if (extra.error) return show(false, extra.error);
     if (usageBlocked()) return openUpgrade("pos_basic");
     if (has("shift") && !d.shift) return setPanel("shift");
     setPanel("pay");
@@ -306,7 +314,8 @@ export function PosApp({ extraDiscount = noExtra }: { extraDiscount?: ExtraDisco
       </ul>
       <div className="space-y-1 border-t border-pos-line p-3 text-sm tabular-nums">
         <Row label="Subtotal" value={totals.subtotal} />
-        {totals.order_discount > 0 && <Row label={extra.label ? `Diskon (${extra.label})` : "Diskon nota"} value={-totals.order_discount} />}
+        {totals.order_discount > 0 && <Row label={extra.label ? `Diskon (${extra.label}${extra.points ? ` + ${extra.points} poin` : ""})` : extra.points ? `Diskon (${extra.points} poin)` : "Diskon nota"} value={-totals.order_discount} />}
+        {extra.error && <p role="alert" className="text-sm text-pos-bad">{extra.error}</p>}
         {totals.service_charge > 0 && <Row label="Service charge" value={totals.service_charge} />}
         {totals.tax_total > 0 && <Row label={settings.taxInclusive ? "Pajak (termasuk)" : "Pajak"} value={totals.tax_total} />}
         {totals.rounding !== 0 && <Row label="Pembulatan" value={totals.rounding} />}

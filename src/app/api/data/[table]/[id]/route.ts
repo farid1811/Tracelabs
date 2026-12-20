@@ -25,7 +25,8 @@ export const PATCH = withSession(async (s, req, { params }: Ctx) => {
 export const DELETE = withSession(async (s, _req, { params }: Ctx) => {
   const { table, id } = await params;
   resolve(s, table, true);
-  await load(s, table, id);
+  const before = await load(s, table, id);
+  if (table === "users_roles" && before.role === "owner" && s.user.role !== "owner") throw new HttpError(403, "Hanya pemilik yang bisa menghapus akun pemilik.", "FORBIDDEN");
   await s.store.remove(table as TableName, id);
   return json({ ok: true });
 });

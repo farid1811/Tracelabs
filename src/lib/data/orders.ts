@@ -6,7 +6,7 @@ import { audit } from "./audit";
 import type { Session } from "./session";
 import type { Order, Variant } from "./types";
 
-class Reject extends Error {
+export class Reject extends Error {
   constructor(public code: string, message: string) {
     super(message);
   }
@@ -53,7 +53,7 @@ export async function applyOrder(s: Session, raw: unknown, hooks: OrderHooks = {
     const variants = new Map((await s.store.list("product_variants")).map((v) => [v.id, v]));
     for (const i of p.items) if (!variants.has(i.variant_id)) throw new Reject("NOT_FOUND", `Produk "${i.name}" sudah tidak ada.`);
 
-    const extra = hooks.discount ? await hooks.discount(s, p) : { amount: 0 };
+    const extra = hooks.discount ? await hooks.discount(s, p, totalsFor(p, outlet)) : { amount: 0 };
     const t = totalsFor(p, outlet, extra.amount);
     if (t.total !== p.total) throw new Reject("TOTAL_MISMATCH", `Total tidak cocok (server ${t.total}, kasir ${p.total}).`);
 
@@ -125,7 +125,7 @@ export async function applyOrder(s: Session, raw: unknown, hooks: OrderHooks = {
 
 export type OrderHooks = {
   /** diskon tambahan dari server (promo/voucher/poin) */
-  discount?: (s: Session, p: OrderPayload) => Promise<{ amount: number; promoId?: string | null }>;
+  discount?: (s: Session, p: OrderPayload, base: ReturnType<typeof totalsFor>) => Promise<{ amount: number; promoId?: string | null }>;
   afterPaid?: (s: Session, order: Order, p: OrderPayload) => Promise<void>;
 };
 
