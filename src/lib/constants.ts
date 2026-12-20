@@ -25,7 +25,9 @@ export const SITE_CONFIG = {
 };
 
 export const NAV_LINKS = [
-  { name: "Home", href: "/" },
+  { name: "Aplikasi Kasir", href: "/" },
+  { name: "Harga", href: "/#harga" },
+  { name: "Studio", href: "/studio" },
   { name: "Services", href: "/services" },
   { name: "Solutions", href: "/solutions" },
   { name: "About", href: "/about" },

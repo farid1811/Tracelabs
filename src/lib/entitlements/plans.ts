@@ -50,7 +50,7 @@ type PlanDef = {
 
 export const PLAN_CONFIG: Record<Plan, PlanDef> = {
   trial: {
-    label: "Free Trial",
+    label: "Coba Gratis",
     priceMonthly: 0,
     trialDays: 14,
     limits: { outlets: 1, users: 2, products: 50, transactionsPerMonth: 150 },
@@ -63,13 +63,13 @@ export const PLAN_CONFIG: Record<Plan, PlanDef> = {
     features: [...TRIAL, ...UMKM],
   },
   growing: {
-    label: "Growing",
+    label: "Berkembang",
     priceMonthly: 249000,
     limits: { outlets: 5, users: null, products: null, transactionsPerMonth: null },
     features: [...TRIAL, ...UMKM, ...GROWING],
   },
   enterprise: {
-    label: "Enterprise",
+    label: "Bisnis Besar",
     priceMonthly: 599000,
     limits: { outlets: null, users: null, products: null, transactionsPerMonth: null },
     features: [...TRIAL, ...UMKM, ...GROWING, ...ENTERPRISE],
@@ -97,7 +97,7 @@ export const FEATURE_LABELS: Record<Feature, string> = {
   export_excel_pdf: "Export Excel & PDF",
   kds: "Kitchen Display System",
   warehouse: "Gudang pusat",
-  stock_transfer: "Transfer stok antar outlet",
+  stock_transfer: "Pindah stok antar outlet",
   purchase_order: "Purchase Order supplier",
   custom_role: "Custom role & permission",
   audit_log: "Audit log aktivitas sensitif",

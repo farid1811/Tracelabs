@@ -43,6 +43,7 @@ export function Navbar() {
 
   const isLinkActive = (href: string) => {
     if (href === "/") return pathname === "/";
+    if (href.includes("#")) return false;
     return pathname === href || pathname.startsWith(`${href}/`);
   };
 
@@ -111,10 +112,10 @@ export function Navbar() {
                 Masuk POS
               </Link>
               <Link
-                href="/contact"
+                href="/login?tab=daftar"
                 className="inline-flex items-center gap-2 px-4 py-2.5 rounded-lg text-sm font-semibold text-[#101828] bg-[#16B8D4] hover:bg-[#0E9EB8] transition-colors shadow-xs"
               >
-                <span>Discuss Your Project</span>
+                <span>Coba Gratis</span>
                 <ArrowUpRight className="w-4 h-4" />
               </Link>
             </div>
@@ -176,11 +177,11 @@ export function Navbar() {
 
               <div className="pt-6 mt-6 border-t border-[#DCE4EE] space-y-4">
                 <Link
-                  href="/contact"
+                  href="/login?tab=daftar"
                   onClick={() => setOpenMenuPath(null)}
                   className="w-full flex items-center justify-center gap-2 py-3.5 px-5 rounded-lg text-sm font-semibold text-[#101828] bg-[#16B8D4] hover:bg-[#0E9EB8] transition-colors"
                 >
-                  <span>Discuss Your Project</span>
+                  <span>Coba Gratis 14 Hari</span>
                   <ArrowUpRight className="w-4 h-4" />
                 </Link>
 

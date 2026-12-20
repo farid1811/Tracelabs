@@ -61,6 +61,7 @@ export const RESOURCES: Partial<Record<TableName, Resource>> = {
     schema: z.object({
       name: text(),
       category_id: id.nullable().default(null),
+      image: z.string().max(60000).regex(/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/, "Format foto tidak didukung").nullable().optional(),
       track_stock: z.boolean().default(true),
       is_active: z.boolean().default(true),
       price: money,

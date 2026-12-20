@@ -59,7 +59,7 @@ export function assertWritable(ent: Ent, now = new Date()) {
     code: "PLAN_UPGRADE_REQUIRED",
     reason: "trial_expired",
     requiredPlan: "umkm",
-    message: "Masa Free Trial sudah berakhir. Upgrade untuk melanjutkan.",
+    message: "Masa coba gratis sudah berakhir. Upgrade untuk melanjutkan.",
   });
 }
 

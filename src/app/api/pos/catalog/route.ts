@@ -27,6 +27,7 @@ export const GET = withSession(async (s, req) => {
     products: products.map((p) => ({
       id: p.id,
       name: p.name,
+      image: p.image ?? null,
       category_id: p.category_id,
       track_stock: p.track_stock,
       variants: variants

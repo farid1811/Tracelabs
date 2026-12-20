@@ -9,7 +9,7 @@ import type { Order, OrderItem, OrderPayment } from "@/lib/data/types";
 import { formatRupiah } from "@/lib/money";
 
 type Detail = Order & { items: OrderItem[]; payments: OrderPayment[] };
-const STATUS: Record<string, string> = { open: "Open bill", paid: "Lunas", void: "Void", refunded: "Refund" };
+const STATUS: Record<string, string> = { open: "Belum dibayar", paid: "Lunas", void: "Void", refunded: "Refund" };
 
 export default function TransactionsPage() {
   const [detail, setDetail] = useState<Detail | null>(null);

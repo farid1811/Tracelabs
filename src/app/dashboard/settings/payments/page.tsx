@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { Banknote, CreditCard, ImageUp, Landmark, QrCode, Smartphone, Trash2 } from "lucide-react";
 import { CrudPage } from "@/components/app/CrudPage";
 import { api } from "@/lib/client-api";
+import { shrinkImage } from "@/lib/image";
 import { BANKS } from "@/lib/data/payments";
 import type { PayMethod } from "@/lib/data/types";
 import type { PaymentConfig } from "@/lib/offline/db";
@@ -17,17 +18,6 @@ const METHODS: { id: PayMethod; label: string; desc: string; icon: typeof Bankno
 ];
 
 /** Perkecil gambar QRIS di browser (maks 720 px) agar muat di DB & tetap tajam untuk dipindai. */
-async function shrinkImage(file: File): Promise<string> {
-  const img = await createImageBitmap(file);
-  const scale = Math.min(1, 720 / Math.max(img.width, img.height));
-  const c = document.createElement("canvas");
-  c.width = Math.round(img.width * scale);
-  c.height = Math.round(img.height * scale);
-  c.getContext("2d")!.drawImage(img, 0, 0, c.width, c.height);
-  const png = c.toDataURL("image/png");
-  return png.length <= 400_000 ? png : c.toDataURL("image/jpeg", 0.85);
-}
-
 export default function PaymentSettingsPage() {
   const [cfg, setCfg] = useState<PaymentConfig | null>(null);
   const [msg, setMsg] = useState<{ ok: boolean; text: string } | null>(null);
@@ -109,7 +99,7 @@ export default function PaymentSettingsPage() {
                   <input type="file" accept="image/png,image/jpeg,image/webp" className="sr-only"
                     onChange={async (e) => {
                       const f = e.target.files?.[0];
-                      if (f) setCfg({ ...cfg, qris_image: await shrinkImage(f) });
+                      if (f) await shrinkImage(f, 720, 400_000).then((img) => setCfg({ ...cfg, qris_image: img }), (err) => setMsg({ ok: false, text: (err as Error).message }));
                     }} />
                 </label>
                 {cfg.qris_image && (

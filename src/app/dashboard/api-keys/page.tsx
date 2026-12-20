@@ -8,7 +8,7 @@ export default function ApiKeysPage() {
   const [secret, setSecret] = useState<{ key: string; webhook: string } | null>(null);
   return (
     <>
-      <CrudPage title="API & Webhook" table="api_keys" feature="api_webhook"
+      <CrudPage title="Integrasi (API & Webhook)" table="api_keys" feature="api_webhook"
         description="API key untuk integrasi (akuntansi, marketplace). Webhook menerima event order.paid via HTTPS POST."
         fields={[
           { key: "name", label: "Nama integrasi", required: true },

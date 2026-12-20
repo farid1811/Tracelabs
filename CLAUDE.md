@@ -40,8 +40,8 @@ src/lib/supabase/        client browser/server, tipe DB hasil generate
 supabase/migrations/     SQL skema + RLS (urut timestamp)
 supabase/seed.sql        data demo: 1 bisnis F&B + 1 bisnis Retail
 ```
-Website studio lama (`src/app/page.tsx`, `about`, `services`, `solutions`, `contact`) dibiarkan
-sampai ada keputusan di sprint tracker; jangan dihapus tanpa task eksplisit.
+`/` = landing aplikasi kasir (`src/app/(site)/page.tsx`). Website studio lama ada di `/studio`,
+`about`, `services`, `solutions`, `contact`; jangan dihapus tanpa task eksplisit.
 
 ## Aturan ketat (tidak boleh dilanggar)
 - **Uang = integer Rupiah.** Kolom `BIGINT`, tipe TS `number` bulat. Tidak ada float untuk nominal;

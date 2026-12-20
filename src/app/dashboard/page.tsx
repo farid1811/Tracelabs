@@ -1,12 +1,14 @@
 import Link from "next/link";
-import { AlertTriangle, BarChart3, CheckCircle2, Circle, Clock, PackagePlus, ShoppingCart, TrendingDown, TrendingUp } from "lucide-react";
+import { AlertTriangle, BarChart3, CheckCircle2, Circle, Clock, MessageCircle, PackagePlus, ShieldAlert, ShoppingCart, TrendingDown, TrendingUp } from "lucide-react";
 import { ReportsView } from "@/components/app/ReportsView";
 import { can } from "@/lib/permissions";
 import { dashboardSummary } from "@/lib/data/dashboard";
 import { getSession } from "@/lib/data/session";
 import { PLAN_CONFIG, QUOTAS, QUOTA_LABELS } from "@/lib/entitlements/plans";
 import { countQuota } from "@/lib/entitlements/server";
+import { digestText } from "@/lib/data/insights";
 import { formatRupiah } from "@/lib/money";
+import { waLink } from "@/lib/pos/receipt";
 
 export default async function DashboardPage() {
   const s = (await getSession())!;
@@ -67,6 +69,30 @@ export default async function DashboardPage() {
             </Link>
           )}
         </section>
+      )}
+
+      {reports && (
+        <div className="grid gap-3 lg:grid-cols-2">
+          <section aria-labelledby="penjaga" className={`rounded-xl border p-4 ${d.alerts.length ? "border-amber-300 bg-amber-50" : "border-pos-line bg-white"}`}>
+            <h2 id="penjaga" className="flex items-center gap-2 font-semibold"><ShieldAlert className="h-5 w-5 text-amber-600" aria-hidden /> Penjaga Kasir</h2>
+            {d.alerts.length ? (
+              <ul className="mt-2 space-y-1 text-sm">
+                {d.alerts.map((a, i) => <li key={i}><b>{a.cashier}</b>: {a.text}</li>)}
+              </ul>
+            ) : (
+              <p className="mt-2 text-sm text-pos-muted">Aman. Tidak ada pembatalan, diskon manual, atau selisih kas yang tidak biasa hari ini.</p>
+            )}
+            {d.alerts.length > 0 && <Link href="/dashboard/transactions" className="mt-2 inline-flex min-h-11 items-center text-sm font-semibold text-pos-accent">Cek transaksi →</Link>}
+          </section>
+          <section aria-labelledby="malam" className="rounded-xl border border-pos-line bg-white p-4">
+            <h2 id="malam" className="font-semibold">Laporan hari ini</h2>
+            <p className="mt-2 whitespace-pre-line text-sm text-pos-ink">{digestText(d.digest).split("\n").slice(1).join("\n")}</p>
+            <a href={waLink(null, digestText(d.digest))} target="_blank" rel="noopener noreferrer"
+              className="mt-3 inline-flex min-h-11 items-center gap-2 rounded-lg bg-[#177a42] px-4 text-sm font-semibold text-white hover:bg-[#12603a]">
+              <MessageCircle className="h-4 w-4" aria-hidden /> Kirim ke WhatsApp
+            </a>
+          </section>
+        </div>
       )}
 
       {reports && <ReportsView compact />}

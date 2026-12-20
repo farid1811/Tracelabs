@@ -40,6 +40,7 @@ export type Category = Base & { name: string; sort_order: number };
 export type Product = Base & {
   category_id: string | null;
   name: string;
+  image: string | null;
   track_stock: boolean;
   is_active: boolean;
 };
