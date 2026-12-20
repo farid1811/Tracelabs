@@ -1,6 +1,6 @@
 // TRACE POS service worker: app shell /pos tersedia offline. Data katalog & transaksi ada di IndexedDB (Dexie), bukan di cache ini.
-const CACHE = "trace-pos-v1";
-const SHELL = ["/pos", "/manifest.webmanifest", "/icon.png"];
+const CACHE = "trace-pos-v2";
+const SHELL = ["/pos", "/manifest.webmanifest", "/icon.png", "/icon-192.png"];
 
 self.addEventListener("install", (e) => {
   e.waitUntil(caches.open(CACHE).then((c) => c.addAll(SHELL)).then(() => self.skipWaiting()));

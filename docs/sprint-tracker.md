@@ -3,7 +3,7 @@
 Status: `[ ]` belum · `[x]` selesai (hanya setelah `typecheck && lint && test && build` hijau).
 Ambil task teratas yang belum selesai pada fase aktif. Satu sesi = beberapa task kecil, satu commit per task.
 
-**Fase aktif:** Fase 6
+**Fase aktif:** Selesai (Fase 1–6) — siap review PR
 
 ## Definition of Done (berlaku untuk setiap sprint/fase)
 - `npm run typecheck && npm run lint && npm run test && npm run build` hijau.
@@ -89,20 +89,25 @@ Ambil task teratas yang belum selesai pada fase aktif. Satu sesi = beberapa task
 - [x] Verifikasi AC Fase 5
 
 ## Fase 6 — Analitik & Polishing
-- [ ] Dashboard ringkasan (omzet, transaksi, rata-rata, terlaris) dengan Recharts
-- [ ] Laporan penjualan harian/bulanan & metode pembayaran
-- [ ] Laporan shift & selisih kas
-- [ ] Laba kotor vs laba bersih (HPP & beban operasional) (+ test agregasi)
-- [ ] Perbandingan multi-outlet & konsolidasi cabang (gate sesuai paket)
-- [ ] Export CSV (umkm) / Excel & PDF (growing)
-- [ ] Polishing PWA (installable, ikon, offline fallback) & aksesibilitas
-- [ ] E2E: skenario trial, umkm, growing, enterprise lulus
-- [ ] Verifikasi AC Fase 6 & rilis
+- [x] Dashboard ringkasan (omzet, transaksi, rata-rata, terlaris) dengan Recharts
+- [x] Laporan penjualan harian/bulanan & metode pembayaran
+- [x] Laporan shift & selisih kas
+- [x] Laba kotor vs laba bersih (HPP & beban operasional) (+ test agregasi)
+- [x] Perbandingan multi-outlet & konsolidasi cabang (gate sesuai paket)
+- [x] Export CSV (umkm) / Excel & PDF (growing)
+- [x] Polishing PWA (installable, ikon, offline fallback) & aksesibilitas
+- [x] E2E: skenario trial, umkm, growing, enterprise lulus
+- [x] Verifikasi AC Fase 6 & rilis
 
 ---
 
 ## Catatan & Pelajaran Sprint
 <!-- Format: YYYY-MM-DD · Fase X · catatan singkat (bug, keputusan, alasan). Terbaru di atas. -->
+- 2026-12-20 · Fase 6 · Agregasi laporan murni `src/lib/reports/aggregate.ts` (+ test): hanya order lunas, tanggal per WIB, penjualan bersih = total − pajak − pembulatan, laba kotor = bersih − HPP, laba bersih = laba kotor − kas keluar shift. Gating di server (`/api/reports`): Trial = 1 hari tanpa laba; UMKM + laba kotor & CSV; Growing + laba bersih, perbandingan outlet, Excel/PDF; Enterprise + konsolidasi semua outlet (tanpa konsolidasi ringkasan selalu per outlet). Angka terkunci tidak dikirim sama sekali.
+- 2026-12-20 · Fase 6 · Excel = SpreadsheetML (.xls XML) tanpa dependency; CSV/Excel menetralkan sel formula (`=`, `+`, `@`). PDF = cetak browser area laporan. shortcut: tombol PDF hanya di-gate di UI (cetak terjadi di browser) — buat PDF server-side bila butuh arsip resmi.
+- 2026-12-20 · Fase 6 · Demo: riwayat 30 hari dibuat sekali saat login demo (`seedDemoHistory`, PRNG deterministik, stok di-restok). Kuota transaksi dihitung sejak langganan dimulai; ganti ke Trial di demo = mulai trial baru.
+- 2026-12-20 · Fase 6 · Bug ditemukan E2E: grid 2 kolom meluber di layar 375px (item grid `min-width:auto` + tabel). Fix `min-w-0`; switcher bisnis demo disembunyikan di mobile.
+- 2026-12-20 · Fase 6 · E2E 4 paket lulus (status gating API + transaksi kasir + laporan + modal upgrade): trial/umkm/growing/enterprise. PWA: ikon 192/512/maskable + shortcut Kasir/Laporan.
 - 2026-12-20 · Fase 5 · Engine promo `src/lib/pos/promo.ts` murni & dipakai kasir + server (`order-hooks`): satu promo terbaik per transaksi (tidak ditumpuk), lalu poin dari sisa tagihan. Jam/hari happy hour dihitung di WIB dari `created_at` order agar hasil offline = server. Voucher salah/poin lebih → `PROMO_INVALID`/`POINTS_INVALID`.
 - 2026-12-20 · Fase 5 · Ganti kasir via PIN kini menyetel cookie operator yang ditandatangani HMAC dengan `pin_hash` (tak bisa dipalsukan, batal saat PIN diganti) → role/custom role berlaku di server, bukan cuma di UI. Manajer tidak bisa membuat/mengubah/menghapus akun pemilik. Izin custom role divalidasi enum.
 - 2026-12-20 · Fase 5 · Bug ditemukan E2E: `onCreated?.(await api(...))` tidak menjalankan `api` bila callback kosong (optional call tidak mengevaluasi argumen) → form tambah tidak menyimpan. Dipisah jadi dua baris.

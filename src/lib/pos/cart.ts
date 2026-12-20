@@ -81,6 +81,7 @@ export function computeCart(lines: CartLineInput[], orderDiscount: Discount, s: 
 export type CartTotals = ReturnType<typeof computeCart>;
 
 // ===== Pembayaran =====
+export const METHOD_LABEL: Record<string, string> = { cash: "Tunai", qris: "QRIS", card: "Debit/Kredit", ewallet: "E-Wallet", transfer: "Transfer" };
 export type PaymentInput = { method: PayMethod; amount: number; tendered?: number | null };
 
 export function summarizePayments(total: number, payments: PaymentInput[]) {

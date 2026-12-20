@@ -1,4 +1,6 @@
 import Link from "next/link";
+import { ReportsView } from "@/components/app/ReportsView";
+import { can } from "@/lib/permissions";
 import { getSession } from "@/lib/data/session";
 import { PLAN_CONFIG, QUOTAS, QUOTA_LABELS } from "@/lib/entitlements/plans";
 import { countQuota } from "@/lib/entitlements/server";
@@ -12,6 +14,8 @@ export default async function DashboardPage() {
         <h1 className="text-2xl font-bold">Halo, {s.business.name}</h1>
         <p className="text-sm text-pos-muted">Paket {PLAN_CONFIG[s.plan].label}</p>
       </div>
+      {can(s.user, "reports") && <ReportsView compact />}
+      <h2 className="text-sm font-semibold uppercase tracking-wide text-pos-muted">Pemakaian paket</h2>
       <section className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4" aria-label="Pemakaian kuota">
         {usage.map(([q, used]) => {
           const limit = PLAN_CONFIG[s.plan].limits[q];

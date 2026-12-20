@@ -4,16 +4,11 @@ import { useState } from "react";
 import { Banknote, CreditCard, Landmark, QrCode, Smartphone, Trash2, X } from "lucide-react";
 import type { PayMethod } from "@/lib/data/types";
 import { formatRupiah } from "@/lib/money";
-import { cashPayment, quickCash, splitEven, summarizePayments, type PaymentInput } from "@/lib/pos/cart";
+import { METHOD_LABEL, cashPayment, quickCash, splitEven, summarizePayments, type PaymentInput } from "@/lib/pos/cart";
 
-const METHODS: { id: PayMethod; label: string; icon: typeof Banknote }[] = [
-  { id: "cash", label: "Tunai", icon: Banknote },
-  { id: "qris", label: "QRIS", icon: QrCode },
-  { id: "card", label: "Debit/Kredit", icon: CreditCard },
-  { id: "ewallet", label: "E-Wallet", icon: Smartphone },
-  { id: "transfer", label: "Transfer", icon: Landmark },
-];
-export const METHOD_LABEL = Object.fromEntries(METHODS.map((m) => [m.id, m.label])) as Record<PayMethod, string>;
+const ICONS: Record<PayMethod, typeof Banknote> = { cash: Banknote, qris: QrCode, card: CreditCard, ewallet: Smartphone, transfer: Landmark };
+const METHODS = (Object.keys(ICONS) as PayMethod[]).map((id) => ({ id, label: METHOD_LABEL[id], icon: ICONS[id] }));
+export { METHOD_LABEL };
 
 export function PaymentPanel({ total, onClose, onPaid }: { total: number; onClose: () => void; onPaid: (payments: PaymentInput[], change: number) => Promise<void> }) {
   const [payments, setPayments] = useState<PaymentInput[]>([]);

@@ -66,7 +66,7 @@ export function assertWritable(ent: Ent, now = new Date()) {
 const monthStart = (now: Date) => new Date(now.getFullYear(), now.getMonth(), 1).toISOString();
 
 /** Hitung pemakaian kuota saat ini dari store (server-side). */
-export async function countQuota(s: Pick<Session, "store">, quota: Quota, now = new Date()): Promise<number> {
+export async function countQuota(s: Pick<Session, "store"> & { subscription?: { created_at: string } | null }, quota: Quota, now = new Date()): Promise<number> {
   switch (quota) {
     case "products":
       return (await s.store.list("products")).length;
@@ -75,7 +75,9 @@ export async function countQuota(s: Pick<Session, "store">, quota: Quota, now = 
     case "users":
       return (await s.store.list("users_roles")).length;
     case "transactionsPerMonth": {
-      const from = monthStart(now);
+      // transaksi sebelum langganan dimulai (mis. data impor/riwayat demo) tidak memakan kuota
+      const start = s.subscription?.created_at ?? "";
+      const from = monthStart(now) > start ? monthStart(now) : start;
       return (await s.store.list("orders")).filter((o) => o.created_at >= from && o.status !== "open").length;
     }
   }

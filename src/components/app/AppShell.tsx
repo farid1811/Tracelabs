@@ -88,7 +88,7 @@ export function AppShell({ children, userName }: { children: ReactNode; userName
             </Link>
           )}
           <Link href="/pos" className="inline-flex min-h-10 items-center gap-2 rounded-lg bg-pos-accent px-3 text-sm font-semibold text-white hover:bg-pos-accent-hover">
-            <Monitor className="h-4 w-4" aria-hidden /> Buka Kasir
+            <Monitor className="h-4 w-4" aria-hidden /> <span className="sr-only sm:not-sr-only">Buka Kasir</span>
           </Link>
           <button type="button" onClick={logout} className="rounded-lg p-2 text-pos-muted hover:bg-pos-bg" title={`Keluar (${userName})`} aria-label="Keluar">
             <LogOut className="h-5 w-5" />
@@ -112,10 +112,10 @@ function DemoSwitcher({ plan }: { plan: Plan }) {
     }
   }
   return (
-    <div className="flex items-center gap-2 rounded-lg border border-dashed border-pos-warn/60 bg-amber-50 px-2 py-1 text-xs">
+    <div className="flex min-w-0 items-center gap-2 rounded-lg border border-dashed border-pos-warn/60 bg-amber-50 px-2 py-1 text-xs">
       <span className="hidden font-semibold text-amber-800 md:inline">Demo</span>
       <label className="sr-only" htmlFor="demo-biz">Bisnis demo</label>
-      <select id="demo-biz" disabled={busy} className="rounded border border-pos-line bg-white px-1 py-1" defaultValue="" onChange={(e) => e.target.value && change({ businessId: e.target.value })}>
+      <select id="demo-biz" disabled={busy} className="hidden rounded border sm:block border-pos-line bg-white px-1 py-1" defaultValue="" onChange={(e) => e.target.value && change({ businessId: e.target.value })}>
         <option value="">Ganti bisnis…</option>
         <option value={DEMO_FNB_ID}>Kopi Senja (F&B)</option>
         <option value={DEMO_RETAIL_ID}>Toko Maju Jaya (Retail)</option>

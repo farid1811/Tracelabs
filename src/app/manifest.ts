@@ -12,8 +12,14 @@ export default function manifest(): MetadataRoute.Manifest {
     background_color: "#0F172A",
     theme_color: "#0F172A",
     lang: "id",
+    shortcuts: [
+      { name: "Kasir", url: "/pos" },
+      { name: "Laporan", url: "/dashboard/reports" },
+    ],
     icons: [
+      { src: "/icon-192.png", sizes: "192x192", type: "image/png", purpose: "any" },
       { src: "/icon.png", sizes: "512x512", type: "image/png", purpose: "any" },
+      { src: "/icon-maskable.png", sizes: "512x512", type: "image/png", purpose: "maskable" },
       { src: "/apple-icon.png", sizes: "180x180", type: "image/png" },
     ],
   };
