@@ -9,6 +9,9 @@ describe("authMessage", () => {
     expect(authMessage({ code: "email_address_invalid", message: 'Email address "x@y.test" is invalid' })).toMatch(/tidak bisa dipakai/);
     expect(authMessage({ code: "user_already_exists", message: "User already registered" })).toMatch(/sudah terdaftar/);
     expect(authMessage({ code: "weak_password", message: "Password should be at least 8 characters" })).toMatch(/terlalu lemah/);
+    expect(authMessage({ code: "otp_expired", message: "Token has expired or is invalid", status: 403 })).toMatch(/Kode salah atau sudah kedaluwarsa/);
+    expect(authMessage({ code: "over_email_send_rate_limit", message: "For security purposes, you can only request this after 42 seconds.", status: 429 })).toBe("Tunggu 42 detik sebelum meminta kode baru.");
+    expect(authMessage({ code: "same_password", message: "New password should be different from the old password." })).toMatch(/harus berbeda/);
     expect(authMessage({ message: "Database error saving new user" })).toBe("Gagal memproses. Periksa koneksi lalu coba lagi.");
   });
 });

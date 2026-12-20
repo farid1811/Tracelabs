@@ -4,8 +4,10 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState, useSyncExternalStore } from "react";
 import { Coffee, Eye, EyeOff, ShoppingBasket } from "lucide-react";
-import { api } from "@/lib/client-api";
+import { ApiError, api } from "@/lib/client-api";
 import { DEMO_FNB_ID, DEMO_RETAIL_ID } from "@/lib/data/demo-ids";
+import { cooldownUntil } from "@/lib/otp";
+import { CodeStep, type CodeTarget } from "./CodeStep";
 
 const noop = () => () => {};
 const INPUT = "mt-1 w-full rounded-lg border border-pos-line px-3 py-2.5 transition-colors duration-150 focus:border-pos-accent";
@@ -17,10 +19,14 @@ export function LoginForm({ supabase }: { supabase: boolean }) {
   const [info, setInfo] = useState("");
   const [showPw, setShowPw] = useState(false);
   const [tab, setTab] = useState<"masuk" | "daftar" | null>(null);
+  const [code, setCode] = useState<CodeTarget | null>(null);
+  const [forgot, setForgot] = useState(false);
   const urlTab = useSyncExternalStore(noop, () => (location.search.includes("tab=daftar") ? "daftar" : "masuk"), () => "masuk" as const);
   const active = tab ?? urlTab;
   const pick = (t: "masuk" | "daftar") => {
     setTab(t);
+    setCode(null);
+    setForgot(false);
     setErr("");
     setInfo("");
   };
@@ -29,18 +35,34 @@ export function LoginForm({ supabase }: { supabase: boolean }) {
   const callbackFailed = useSyncExternalStore(noop, () => location.search.includes("konfirmasi=gagal"), () => false);
   const notice = info || (callbackFailed ? "Link konfirmasi sudah dipakai, kedaluwarsa, atau dibuka di browser lain. Silakan masuk dengan email & kata sandi Anda." : "");
 
-  async function run(fn: () => Promise<unknown>, to: string) {
+  async function run(fn: () => Promise<unknown>, to: string, email?: string) {
     setBusy(true);
     setErr("");
     setInfo("");
     try {
-      const res = (await fn()) as { next?: string; confirm?: boolean } | undefined;
+      const res = (await fn()) as { next?: string; confirm?: boolean; email?: string } | undefined;
       if (res?.confirm) {
-        setInfo("Akun dibuat. Buka email Anda dan klik link konfirmasi untuk melanjutkan.");
+        setCode({ kind: "signup", email: res.email ?? email ?? "", until: cooldownUntil() });
         return;
       }
       router.push(res?.next ?? to);
       router.refresh();
+    } catch (e) {
+      // login dengan email yang belum diverifikasi → langsung ke langkah kode (bisa kirim ulang)
+      if (e instanceof ApiError && e.body.code === "EMAIL_NOT_CONFIRMED" && email) setCode({ kind: "signup", email, until: 0 });
+      else setErr((e as Error).message);
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function requestReset(email: string) {
+    setBusy(true);
+    setErr("");
+    setInfo("");
+    try {
+      await api("/api/auth", { body: { action: "reset_request", email } });
+      setCode({ kind: "reset", email: email.trim().toLowerCase(), until: cooldownUntil() });
     } catch (e) {
       setErr((e as Error).message);
     } finally {
@@ -48,9 +70,11 @@ export function LoginForm({ supabase }: { supabase: boolean }) {
     }
   }
 
+  const title = code ? (code.kind === "reset" ? "Atur Ulang Kata Sandi" : "Verifikasi Email") : forgot ? "Lupa Kata Sandi" : active === "daftar" ? "Daftar TRACE POS" : "Masuk ke TRACE POS";
+
   return (
     <div className="anim-fade-up w-full max-w-md rounded-2xl border border-pos-line bg-white p-6 shadow-sm">
-      <h1 className="text-2xl font-bold">{supabase && active === "daftar" ? "Daftar TRACE POS" : "Masuk ke TRACE POS"}</h1>
+      <h1 className="text-2xl font-bold">{supabase ? title : "Masuk ke TRACE POS"}</h1>
       <p className="mt-1 text-sm text-pos-muted">Kasir & backoffice untuk usaha F&B dan Retail.</p>
 
       {supabase ? (
@@ -71,6 +95,29 @@ export function LoginForm({ supabase }: { supabase: boolean }) {
               </button>
             ))}
           </div>
+          {code ? (
+            <CodeStep key={`${code.kind}-${code.email}`} target={code} onBack={() => setCode(null)} />
+          ) : forgot ? (
+            <form
+              className="mt-4 space-y-3"
+              onSubmit={(e) => {
+                e.preventDefault();
+                requestReset(String(new FormData(e.currentTarget).get("email")));
+              }}
+            >
+              <p className="text-sm text-pos-muted">Masukkan email akun Anda. Kami kirim kode 6 digit untuk membuat kata sandi baru.</p>
+              <label className="block text-sm font-medium">
+                Email
+                <input name="email" type="email" required autoComplete="email" autoFocus className={INPUT} />
+              </label>
+              <button disabled={busy} className="min-h-12 w-full rounded-lg bg-pos-accent font-semibold text-white transition-[transform,background-color] duration-150 ease-out hover:bg-pos-accent-hover active:scale-[0.98] disabled:opacity-50">
+                {busy ? "Memproses…" : "Kirim Kode Reset"}
+              </button>
+              <button type="button" onClick={() => setForgot(false)} className="min-h-11 text-sm text-pos-muted hover:text-pos-ink hover:underline">
+                ← Kembali ke Masuk
+              </button>
+            </form>
+          ) : (
           <form
             key={active}
             id="auth-panel"
@@ -80,7 +127,7 @@ export function LoginForm({ supabase }: { supabase: boolean }) {
             onSubmit={(e) => {
               e.preventDefault();
               const f = Object.fromEntries(new FormData(e.currentTarget));
-              run(() => api("/api/auth", { body: { action: active === "daftar" ? "signup" : "login", ...f } }), "/dashboard");
+              run(() => api("/api/auth", { body: { action: active === "daftar" ? "signup" : "login", ...f } }), "/dashboard", String(f.email));
             }}
           >
             {active === "daftar" && (
@@ -117,11 +164,17 @@ export function LoginForm({ supabase }: { supabase: boolean }) {
                 </button>
               </span>
               {active === "daftar" && <span id="pw-hint" className="mt-1 block text-xs font-normal text-pos-muted">Minimal 8 karakter.</span>}
+              {active === "masuk" && (
+                <button type="button" onClick={() => { setForgot(true); setErr(""); setInfo(""); }} className="mt-1 min-h-11 text-sm font-semibold text-pos-accent hover:underline">
+                  Lupa kata sandi?
+                </button>
+              )}
             </div>
             <button disabled={busy} className="min-h-12 w-full rounded-lg bg-pos-accent font-semibold text-white transition-[transform,background-color] duration-150 ease-out hover:bg-pos-accent-hover active:scale-[0.98] disabled:opacity-50">
               {busy ? "Memproses…" : active === "daftar" ? "Buat Akun Gratis" : "Masuk"}
             </button>
           </form>
+          )}
         </>
       ) : (
         <div className="mt-6 space-y-3">
