@@ -5,7 +5,7 @@ import { usePathname, useRouter } from "next/navigation";
 import { useState, type ReactNode } from "react";
 import {
   BarChart3, Boxes, ChefHat, ClipboardList, CreditCard, FileClock, KeyRound, LayoutDashboard, LogOut,
-  Menu, Monitor, Package, Receipt, Store, Tags, Timer, Truck, Users, UtensilsCrossed, X,
+  Menu, Monitor, Package, Receipt, Store, Tags, Timer, Truck, Users, UtensilsCrossed, Wallet, X,
 } from "lucide-react";
 import { api } from "@/lib/client-api";
 import { DEMO_FNB_ID, DEMO_RETAIL_ID } from "@/lib/data/demo-ids";
@@ -14,22 +14,43 @@ import { PlanBadge, usePlan } from "./plan";
 
 type Item = { href: string; label: string; icon: typeof Package; feature?: Feature; mode?: "fnb" | "retail" };
 
-const NAV: Item[] = [
-  { href: "/dashboard", label: "Dashboard", icon: LayoutDashboard },
-  { href: "/dashboard/products", label: "Produk", icon: Package },
-  { href: "/dashboard/recipes", label: "Bahan & Resep", icon: UtensilsCrossed, feature: "fnb_full", mode: "fnb" },
-  { href: "/dashboard/inventory", label: "Stok", icon: Boxes, feature: "stock_basic" },
-  { href: "/dashboard/purchase-orders", label: "Gudang & PO", icon: Truck, feature: "purchase_order" },
-  { href: "/dashboard/transactions", label: "Transaksi", icon: Receipt },
-  { href: "/dashboard/shifts", label: "Shift Kasir", icon: Timer, feature: "shift" },
-  { href: "/dashboard/customers", label: "Pelanggan", icon: Users, feature: "crm" },
-  { href: "/dashboard/promos", label: "Promo & Voucher", icon: Tags, feature: "promo" },
-  { href: "/dashboard/employees", label: "Karyawan", icon: ClipboardList },
-  { href: "/dashboard/reports", label: "Laporan", icon: BarChart3 },
-  { href: "/dashboard/audit", label: "Audit Log", icon: FileClock, feature: "audit_log" },
-  { href: "/dashboard/api-keys", label: "API & Webhook", icon: KeyRound, feature: "api_webhook" },
-  { href: "/dashboard/outlets", label: "Outlet", icon: Store },
-  { href: "/dashboard/plan", label: "Paket Langganan", icon: CreditCard },
+const NAV: { title: string; items: Item[] }[] = [
+  {
+    title: "Utama",
+    items: [
+      { href: "/dashboard", label: "Dashboard", icon: LayoutDashboard },
+      { href: "/dashboard/transactions", label: "Transaksi", icon: Receipt },
+      { href: "/dashboard/shifts", label: "Shift Kasir", icon: Timer, feature: "shift" },
+    ],
+  },
+  {
+    title: "Operasional",
+    items: [
+      { href: "/dashboard/products", label: "Produk", icon: Package },
+      { href: "/dashboard/recipes", label: "Bahan & Resep", icon: UtensilsCrossed, feature: "fnb_full", mode: "fnb" },
+      { href: "/dashboard/inventory", label: "Stok", icon: Boxes, feature: "stock_basic" },
+      { href: "/dashboard/purchase-orders", label: "Gudang & PO", icon: Truck, feature: "purchase_order" },
+    ],
+  },
+  {
+    title: "Pelanggan & Tim",
+    items: [
+      { href: "/dashboard/customers", label: "Pelanggan", icon: Users, feature: "crm" },
+      { href: "/dashboard/promos", label: "Promo & Voucher", icon: Tags, feature: "promo" },
+      { href: "/dashboard/employees", label: "Karyawan", icon: ClipboardList },
+    ],
+  },
+  {
+    title: "Laporan & Pengaturan",
+    items: [
+      { href: "/dashboard/reports", label: "Laporan", icon: BarChart3 },
+      { href: "/dashboard/settings/payments", label: "Pembayaran & Bank", icon: Wallet },
+      { href: "/dashboard/outlets", label: "Outlet", icon: Store },
+      { href: "/dashboard/plan", label: "Paket Langganan", icon: CreditCard },
+      { href: "/dashboard/audit", label: "Audit Log", icon: FileClock, feature: "audit_log" },
+      { href: "/dashboard/api-keys", label: "API & Webhook", icon: KeyRound, feature: "api_webhook" },
+    ],
+  },
 ];
 
 export function AppShell({ children, userName }: { children: ReactNode; userName: string }) {
@@ -44,23 +65,28 @@ export function AppShell({ children, userName }: { children: ReactNode; userName
   }
 
   const nav = (
-    <nav className="flex flex-col gap-0.5 p-3" aria-label="Menu backoffice">
-      {NAV.filter((i) => !i.mode || i.mode === mode).map((i) => {
-        const active = i.href === "/dashboard" ? path === i.href : path.startsWith(i.href);
-        const locked = i.feature && !hasFeature(plan, i.feature);
-        return (
-          <Link
-            key={i.href}
-            href={i.href}
-            onClick={() => setOpen(false)}
-            className={`relative flex min-h-10 items-center gap-3 rounded-lg px-3 text-sm transition-colors duration-150 ${active ? "bg-pos-ink2 font-semibold text-white before:absolute before:inset-y-2 before:left-0 before:w-0.5 before:rounded-full before:bg-blue-400" : "text-slate-300 hover:bg-pos-ink2 hover:text-white"}`}
-          >
-            <i.icon className="h-5 w-5 shrink-0" aria-hidden />
-            <span className="flex-1">{i.label}</span>
-            {locked && <PlanBadge plan={minPlanFor(i.feature!)} />}
-          </Link>
-        );
-      })}
+    <nav className="flex flex-col gap-4 p-3" aria-label="Menu backoffice">
+      {NAV.map((g) => (
+        <div key={g.title} className="flex flex-col gap-0.5">
+          <p className="px-3 pb-1 text-[11px] font-semibold uppercase tracking-wider text-slate-400">{g.title}</p>
+          {g.items.filter((i) => !i.mode || i.mode === mode).map((i) => {
+            const active = i.href === "/dashboard" ? path === i.href : path.startsWith(i.href);
+            const locked = i.feature && !hasFeature(plan, i.feature);
+            return (
+              <Link
+                key={i.href}
+                href={i.href}
+                onClick={() => setOpen(false)}
+                className={`relative flex min-h-10 items-center gap-3 rounded-lg px-3 text-sm transition-colors duration-150 ${active ? "bg-pos-ink2 font-semibold text-white before:absolute before:inset-y-2 before:left-0 before:w-0.5 before:rounded-full before:bg-blue-400" : "text-slate-300 hover:bg-pos-ink2 hover:text-white"}`}
+              >
+                <i.icon className="h-5 w-5 shrink-0" aria-hidden />
+                <span className="flex-1">{i.label}</span>
+                {locked && <PlanBadge plan={minPlanFor(i.feature!)} />}
+              </Link>
+            );
+          })}
+        </div>
+      ))}
     </nav>
   );
 
