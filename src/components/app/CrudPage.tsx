@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useState, type ReactNode } from "react";
 import { Pencil, Plus, Search, Trash2, X } from "lucide-react";
-import { api } from "@/lib/client-api";
+import { api, formError } from "@/lib/client-api";
 import { shrinkImage } from "@/lib/image";
 import type { Feature } from "@/lib/entitlements/plans";
 import { formatBps, formatRupiah } from "@/lib/money";
@@ -290,7 +290,7 @@ export function FormDrawer({
             }
             await onSubmit(data);
           } catch (e) {
-            setErr((e as Error).message);
+            setErr(formError(e, Object.fromEntries(visible.map((f) => [f.key, f.label]))));
           } finally {
             setBusy(false);
           }
