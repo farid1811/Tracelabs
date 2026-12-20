@@ -40,7 +40,7 @@ const MANAGE_ROLES = new Set(["owner", "manager"]);
 
 /** Izin aksi. Owner = semua; role bawaan punya set tetap; custom role memakai daftar permissions. */
 export const ROLE_PERMISSIONS: Record<string, string[]> = {
-  manager: ["manage", "void", "refund", "price_change", "inventory", "reports", "pos"],
+  manager: ["manage", "void", "refund", "price_change", "inventory", "reports", "pos", "kds"],
   cashier: ["pos"],
   staff: ["inventory", "kds"],
 };

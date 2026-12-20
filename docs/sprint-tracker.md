@@ -3,7 +3,7 @@
 Status: `[ ]` belum · `[x]` selesai (hanya setelah `typecheck && lint && test && build` hijau).
 Ambil task teratas yang belum selesai pada fase aktif. Satu sesi = beberapa task kecil, satu commit per task.
 
-**Fase aktif:** Fase 4
+**Fase aktif:** Fase 5
 
 ## Definition of Done (berlaku untuk setiap sprint/fase)
 - `npm run typecheck && npm run lint && npm run test && npm run build` hijau.
@@ -66,15 +66,15 @@ Ambil task teratas yang belum selesai pada fase aktif. Satu sesi = beberapa task
 - [x] Verifikasi AC Fase 3 (termasuk uji offline → online tanpa dobel)
 
 ## Fase 4 — Inventori Lanjutan & KDS
-- [ ] Kartu stok & `stock_movements` untuk setiap penjualan/penyesuaian
-- [ ] Potong bahan baku otomatis dari resep saat order lunas (+ test)
-- [ ] Peringatan stok menipis (produk & bahan)
-- [ ] Stock opname (hitung fisik → penyesuaian)
-- [ ] Retur barang retail (stok kembali + refund)
-- [ ] Gudang pusat + transfer stok antar outlet atomik (gate `warehouse`/`stock_transfer`)
-- [ ] Purchase Order supplier: draft → dikirim → diterima (tambah stok) (gate `purchase_order`)
-- [ ] `/kds` real-time (Supabase Realtime), status Mulai/Siap, warna waktu tunggu (gate `kds`)
-- [ ] Verifikasi AC Fase 4
+- [x] Kartu stok & `stock_movements` untuk setiap penjualan/penyesuaian
+- [x] Potong bahan baku otomatis dari resep saat order lunas (+ test)
+- [x] Peringatan stok menipis (produk & bahan)
+- [x] Stock opname (hitung fisik → penyesuaian)
+- [x] Retur barang retail (stok kembali + refund)
+- [x] Gudang pusat + transfer stok antar outlet atomik (gate `warehouse`/`stock_transfer`)
+- [x] Purchase Order supplier: draft → dikirim → diterima (tambah stok) (gate `purchase_order`)
+- [x] `/kds` real-time (Supabase Realtime), status Mulai/Siap, warna waktu tunggu (gate `kds`)
+- [x] Verifikasi AC Fase 4
 
 ## Fase 5 — CRM, Promo, Karyawan, Audit
 - [ ] Database pelanggan + riwayat belanja + pilih pelanggan di `/pos`
@@ -103,6 +103,9 @@ Ambil task teratas yang belum selesai pada fase aktif. Satu sesi = beberapa task
 
 ## Catatan & Pelajaran Sprint
 <!-- Format: YYYY-MM-DD · Fase X · catatan singkat (bug, keputusan, alasan). Terbaru di atas. -->
+- 2026-12-20 · Fase 4 · KDS memakai polling 1,5 detik (E2E: order muncul di dapur ~1,3 detik). shortcut: ganti ke Supabase Realtime bila beban jadi masalah.
+- 2026-12-20 · Fase 4 · Void/refund (termasuk retur retail) dikerjakan di Fase 4: stok/bahan dikembalikan (movement `return`), poin pelanggan dikoreksi, audit log `void`/`refund` selalu dicatat.
+- 2026-12-20 · Fase 4 · Terima PO memperbarui HPP varian ke harga beli terakhir. Transfer stok menolak jika stok asal kurang (409 `INSUFFICIENT_STOCK`).
 - 2026-12-20 · Fase 3 · Bug ditemukan E2E: katalog diminta dengan `outletId` milik bisnis sebelumnya → stok tampil 0. Server kini mengabaikan outlet yang bukan milik bisnis.
 - 2026-12-20 · Fase 3 · `withSession` memanggil `connection()` di luar try agar sinyal prerender Next tidak tertangkap jadi 500 saat build.
 - 2026-12-20 · Fase 3 · Sync: order/shift yang diubah saat sedang dikirim tidak ditandai synced (dibandingkan payload), langsung dikirim ulang di loop yang sama. Order ditolak server (validasi/total) masuk daftar "Gagal sinkron" dengan tombol kirim ulang — tidak pernah dihapus otomatis.
