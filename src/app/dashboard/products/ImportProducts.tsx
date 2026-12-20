@@ -4,7 +4,7 @@ import { useState } from "react";
 import { FileUp, X } from "lucide-react";
 import { api } from "@/lib/client-api";
 import { parseCsv } from "@/lib/csv";
-import { IMPORT_TEMPLATE, rowsFromCsv, type ImportRow } from "@/lib/data/product-import";
+import { IMPORT_TEMPLATE, excelFileError, rowsFromCsv, type ImportRow } from "@/lib/data/product-import";
 import { formatRupiah } from "@/lib/money";
 
 /** Impor produk dari file CSV (Excel: Simpan Sebagai → CSV). */
@@ -29,7 +29,7 @@ export function ImportProducts({ onDone }: { onDone: () => void }) {
       if (r.stopped) parts.push(`berhenti: ${r.stopped}`);
       setMsg({ ok: !r.stopped, text: parts.join(" · ") + "." });
       setRows(null);
-      setImported(r.created > 0);
+      setImported((x) => x || r.created > 0);
     } catch (e) {
       setMsg({ ok: false, text: (e as Error).message });
     } finally {
@@ -61,10 +61,13 @@ export function ImportProducts({ onDone }: { onDone: () => void }) {
               <input type="file" accept=".csv,text/csv" className="sr-only" onChange={async (e) => {
                 const f = e.target.files?.[0];
                 if (!f) return;
-                const res = rowsFromCsv(parseCsv(await f.text()));
-                setRows(res.rows.slice(0, 500));
+                e.target.value = ""; // pilih file yang sama lagi tetap memicu onChange
+                const text = await f.text();
+                const res = rowsFromCsv(parseCsv(text));
+                const fileError = excelFileError(f.name, text.slice(0, 4)) ?? res.fileError;
+                setRows(fileError ? null : res.rows.slice(0, 500));
                 setErrors(res.rows.length > 500 ? [...res.errors, "Maksimal 500 produk per impor; sisanya diabaikan."] : res.errors);
-                setMsg(null);
+                setMsg(fileError ? { ok: false, text: fileError } : null);
               }} />
             </label>
             {errors.length > 0 && (
@@ -86,7 +89,7 @@ export function ImportProducts({ onDone }: { onDone: () => void }) {
                 </button>
               </div>
             )}
-            {msg && <p role="status" className={`mt-3 rounded-lg p-3 text-sm ${msg.ok ? "bg-green-50 text-green-900" : "bg-red-50 text-pos-bad"}`}>{msg.text}</p>}
+            {msg && <p role={msg.ok ? "status" : "alert"} className={`mt-3 rounded-lg p-3 text-sm ${msg.ok ? "bg-green-50 text-green-900" : "bg-red-50 text-pos-bad"}`}>{msg.text}</p>}
           </div>
         </div>
       )}
