@@ -21,6 +21,8 @@ describe("cashierAlerts", () => {
   it("selisih kas shift hari ini ≥ Rp 10.000", () => {
     const shifts = [{ cashier_id: "b", closed_at: ago(0), difference: -15000 }, { cashier_id: "a", closed_at: ago(0), difference: 5000 }, { cashier_id: "a", closed_at: ago(2), difference: -50000 }];
     expect(cashierAlerts({ orders: [], shifts, names, now: NOW })).toEqual([{ cashier: "Sari", text: "Kas kurang Rp 15.000 saat tutup shift" }]);
+    const own = [{ cashier_id: null, closed_at: ago(0), difference: 20000 }, { cashier_id: "x", closed_at: ago(0), difference: -10000 }];
+    expect(cashierAlerts({ orders: [], shifts: own, names, now: NOW }).map((a) => a.cashier)).toEqual(["Akun utama (tanpa PIN kasir)", "Karyawan yang sudah dihapus"]);
   });
 });
 

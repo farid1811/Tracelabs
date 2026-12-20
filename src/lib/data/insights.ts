@@ -16,7 +16,8 @@ export function cashierAlerts(i: { orders: AlertOrder[]; shifts: AlertShift[]; n
   const now = i.now ?? Date.now();
   const today = wibDate(new Date(now).toISOString());
   const since = wibDate(new Date(now - BASE_DAYS * DAY).toISOString());
-  const name = (id: string | null) => (id && i.names.get(id)) || "Kasir tanpa nama";
+  // cashier_id kosong = transaksi oleh akun yang login, tanpa ganti kasir lewat PIN
+  const name = (id: string | null) => (id ? i.names.get(id) ?? "Karyawan yang sudah dihapus" : "Akun utama (tanpa PIN kasir)");
   const kinds = [
     { hit: (o: AlertOrder) => o.status === "void" || o.status === "refunded", label: "transaksi dibatalkan/refund" },
     { hit: (o: AlertOrder) => o.discount_total > 0 && !o.promo_id, label: "transaksi dengan diskon manual" },
