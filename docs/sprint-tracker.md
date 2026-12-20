@@ -110,10 +110,22 @@ Ambil task teratas yang belum selesai pada fase aktif. Satu sesi = beberapa task
 - [x] Tombol "Ganti bisnis" demo di menu samping mobile
 - [x] Verifikasi: typecheck, lint, test, build + E2E (smoke, kasir, KDS, Sprint 5, 4 paket, mobile)
 
+## Fase 8 — Go-Live: Auth Callback, Live E2E, UI Polish, Vercel
+- [x] Route `/auth/callback` (tukar kode PKCE → sesi → `/onboarding` atau `/dashboard`); sign-up mengirim `emailRedirectTo` (+ test)
+- [x] Fix: sign-up dengan konfirmasi email tidak lagi diarahkan ke `/onboarding` tanpa sesi (tampil "cek email"); login akun tanpa bisnis → `/onboarding` (sebelumnya mantul ke `/login`)
+- [x] Live E2E di Supabase produksi (F&B + Retail): login → onboarding → produk → jual online + offline/sync → shift → stok → KDS/audit; gating Trial → UMKM → Growing → Enterprise; isolasi tenant; 0 error konsol/500/RLS; data uji dihapus
+- [x] UI polish anti-slop: hover/press kartu produk, item keranjang masuk, modal/drawer/struk, status Online/Offline/Menyinkronkan (pulse hanya saat sync), sidebar active indicator, skeleton (tabel, laporan, KDS, `dashboard/loading.tsx`); hanya transform/opacity ≤ 180 ms, `prefers-reduced-motion` dihormati
+- [x] Fix: overflow horizontal 375px di tabel backoffice (`sr-only` absolut lolos dari wrapper `overflow-x-auto` → wrapper `relative`)
+- [x] Vercel: `regions: ["sin1"]` di `vercel.json`; Preview = mode demo (env Supabase hanya di Production)
+- [x] Verifikasi: typecheck, lint, test, build + E2E demo (smoke, kasir, KDS, Sprint 5, 4 paket, mobile, overflow 19 halaman)
+
 ---
 
 ## Catatan & Pelajaran Sprint
 <!-- Format: YYYY-MM-DD · Fase X · catatan singkat (bug, keputusan, alasan). Terbaru di atas. -->
+- 2026-12-21 · Fase 8 · SMTP bawaan Supabase hanya mengirim email ke anggota tim proyek dan menolak alamat lain ("Email address … is invalid") — pendaftaran pelanggan sungguhan butuh custom SMTP (mis. Resend) di Supabase Auth. Akun uji E2E dibuat langsung (terkonfirmasi) via SQL lalu dihapus.
+- 2026-12-21 · Fase 8 · Pelajaran: elemen `sr-only` (position absolute) di dalam tabel ber-`overflow-x-auto` tanpa ancestor `relative` ikut memperlebar halaman → scroll horizontal di HP. Cek overflow wajib di 375px untuk semua halaman.
+- 2026-12-21 · Fase 8 · Uji lokal ke Supabase dari container: fetch Node butuh `NODE_USE_ENV_PROXY=1` agar lewat proxy.
 - 2026-12-21 · Go-live · Bug ditemukan saat persiapan produksi: onboarding Supabase selalu ditolak RLS. supabase-js `.insert().select()` = `INSERT ... RETURNING`, dan policy SELECT `users_roles` (`is_business_member`) belum melihat baris owner yang baru disisipkan; plus outlet disisipkan sebelum owner. Fix: migrasi `20261222000000_onboarding_rls_fix.sql` (user boleh membaca keanggotaannya sendiri) + owner disisipkan pertama. Uji `supabase/tests/onboarding.sql` (lulus; gagal tanpa fix). Pelajaran: uji RLS harus memakai pola `RETURNING` seperti klien.
 - 2026-12-21 · Fase 7 · Risiko Fase 3 & 5 ditutup: penulisan order kini satu transaksi Postgres (`apply_order`, SECURITY INVOKER → RLS tetap berlaku). Perhitungan & validasi tetap di `applyOrder` (TS) agar mode demo dan Supabase memakai logika yang sama; RPC hanya menulis. Poin member kini dihitung di inti `applyOrder`, bukan hook; hook `afterPaid` tinggal untuk efek di luar DB (webhook).
 - 2026-12-21 · Fase 7 · Open bill: `kitchen_status` & `created_at` dipertahankan saat bill dibayar; stok, poin, dan kuota promo hanya ditulis saat status `paid`. Dua perangkat membayar bill yang sama bersamaan → yang kedua `duplicate` (baris dikunci `for update`).

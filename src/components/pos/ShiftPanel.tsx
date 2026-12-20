@@ -60,8 +60,8 @@ export function ShiftPanel({ db, shift, outletId, cashier, onClose, onSynced }: 
   );
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-pos-ink/60 p-4" role="dialog" aria-modal="true" aria-label="Shift kasir">
-      <div className="w-full max-w-md rounded-2xl bg-white p-5">
+    <div className="anim-fade fixed inset-0 z-50 flex items-center justify-center bg-pos-ink/60 p-4" role="dialog" aria-modal="true" aria-label="Shift kasir">
+      <div className="anim-pop w-full max-w-md rounded-2xl bg-white p-5">
         <div className="flex items-center justify-between">
           <h2 className="text-lg font-bold">{closed ? "Shift Ditutup" : p ? "Shift Berjalan" : "Buka Shift"}</h2>
           <button type="button" onClick={onClose} className="rounded-lg p-2 hover:bg-pos-bg" aria-label="Tutup"><X className="h-5 w-5" /></button>

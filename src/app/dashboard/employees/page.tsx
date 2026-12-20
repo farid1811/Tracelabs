@@ -100,7 +100,7 @@ function Attendance() {
         <button className="min-h-11 rounded-lg bg-pos-accent px-4 font-semibold text-white hover:bg-pos-accent-hover" disabled={pin.length < 4}>Absen masuk / pulang</button>
         {msg && <p role="status" className={`text-sm ${msg.ok ? "text-pos-ok" : "text-pos-bad"}`}>{msg.text}</p>}
       </form>
-      <div className="overflow-x-auto rounded-xl border border-pos-line bg-white">
+      <div className="relative overflow-x-auto rounded-xl border border-pos-line bg-white">
         <table className="w-full text-sm">
           <thead className="bg-pos-bg text-left text-xs uppercase text-pos-muted">
             <tr><th className="px-3 py-2">Karyawan</th><th className="px-3 py-2">Masuk</th><th className="px-3 py-2">Pulang</th><th className="px-3 py-2 text-right">Durasi</th></tr>
@@ -134,7 +134,7 @@ function Commission() {
     <div className="space-y-3">
       <label className="text-sm font-medium">Bulan <input type="month" value={month} onChange={(e) => setMonth(e.target.value)} className="ml-2 min-h-11 rounded-lg border border-pos-line px-3" /></label>
       <p className="text-sm text-pos-muted">Dasar komisi = penjualan bersih setelah diskon, tanpa pajak & service charge, dari transaksi lunas yang dilayani karyawan.</p>
-      <div className="overflow-x-auto rounded-xl border border-pos-line bg-white">
+      <div className="relative overflow-x-auto rounded-xl border border-pos-line bg-white">
         <table className="w-full text-sm">
           <thead className="bg-pos-bg text-left text-xs uppercase text-pos-muted">
             <tr><th className="px-3 py-2">Karyawan</th><th className="px-3 py-2 text-right">Transaksi</th><th className="px-3 py-2 text-right">Penjualan bersih</th><th className="px-3 py-2 text-right">Tarif</th><th className="px-3 py-2 text-right">Komisi</th></tr>

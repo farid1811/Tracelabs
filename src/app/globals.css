@@ -137,6 +137,24 @@ body {
   outline-offset: 3px;
 }
 
+/* POS motion: hanya transform/opacity (GPU), ≤ 180ms agar tidak menghambat kasir.
+   prefers-reduced-motion dimatikan oleh aturan global di bawah. */
+@keyframes pos-fade { from { opacity: 0; } }
+@keyframes pos-fade-up { from { opacity: 0; transform: translateY(4px); } }
+@keyframes pos-pop { from { opacity: 0; transform: translateY(6px) scale(0.98); } }
+@keyframes pos-slide-in { from { opacity: 0; transform: translateX(24px); } }
+@keyframes pos-shimmer { to { background-position: -200% 0; } }
+.anim-fade { animation: pos-fade 150ms ease-out both; }
+.anim-fade-up { animation: pos-fade-up 160ms ease-out both; }
+.anim-pop { animation: pos-pop 170ms ease-out both; }
+.anim-slide-in { animation: pos-slide-in 180ms ease-out both; }
+.skeleton {
+  border-radius: 8px;
+  background: linear-gradient(90deg, #EEF2F6 25%, #F8FAFC 50%, #EEF2F6 75%);
+  background-size: 200% 100%;
+  animation: pos-shimmer 1.2s linear infinite;
+}
+
 /* Reduced Motion Accessibility */
 @media (prefers-reduced-motion: reduce) {
   *,

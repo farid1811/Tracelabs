@@ -87,8 +87,8 @@ function UpgradeModal() {
   }
 
   return (
-    <div className="no-print fixed inset-0 z-50 flex items-center justify-center bg-pos-ink/60 p-4" role="dialog" aria-modal="true" aria-labelledby="upgrade-title">
-      <div className="max-h-[90vh] w-full max-w-3xl overflow-auto rounded-2xl bg-white p-6 shadow-xl">
+    <div className="anim-fade no-print fixed inset-0 z-50 flex items-center justify-center bg-pos-ink/60 p-4" role="dialog" aria-modal="true" aria-labelledby="upgrade-title">
+      <div className="anim-pop max-h-[90vh] w-full max-w-3xl overflow-auto rounded-2xl bg-white p-6 shadow-xl">
         <div className="flex items-start justify-between gap-4">
           <div>
             <h2 id="upgrade-title" className="text-lg font-bold text-pos-ink">

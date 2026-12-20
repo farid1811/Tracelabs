@@ -53,7 +53,7 @@ export function AppShell({ children, userName }: { children: ReactNode; userName
             key={i.href}
             href={i.href}
             onClick={() => setOpen(false)}
-            className={`flex min-h-10 items-center gap-3 rounded-lg px-3 text-sm ${active ? "bg-pos-ink2 font-semibold text-white" : "text-slate-300 hover:bg-pos-ink2 hover:text-white"}`}
+            className={`relative flex min-h-10 items-center gap-3 rounded-lg px-3 text-sm transition-colors duration-150 ${active ? "bg-pos-ink2 font-semibold text-white before:absolute before:inset-y-2 before:left-0 before:w-0.5 before:rounded-full before:bg-blue-400" : "text-slate-300 hover:bg-pos-ink2 hover:text-white"}`}
           >
             <i.icon className="h-5 w-5 shrink-0" aria-hidden />
             <span className="flex-1">{i.label}</span>
@@ -66,7 +66,7 @@ export function AppShell({ children, userName }: { children: ReactNode; userName
 
   return (
     <div className="flex min-h-screen bg-pos-bg text-pos-ink">
-      <aside className={`no-print fixed inset-y-0 left-0 z-40 w-64 overflow-y-auto bg-pos-ink transition-transform lg:static lg:translate-x-0 ${open ? "translate-x-0" : "-translate-x-full"}`}>
+      <aside className={`no-print fixed inset-y-0 left-0 z-40 w-64 overflow-y-auto bg-pos-ink transition-transform duration-200 ease-out lg:static lg:translate-x-0 ${open ? "translate-x-0" : "-translate-x-full"}`}>
         <div className="flex h-14 items-center justify-between px-4">
           <Link href="/dashboard" className="font-bold text-white">TRACE <span className="text-blue-400">POS</span></Link>
           <button type="button" className="p-2 text-white lg:hidden" onClick={() => setOpen(false)} aria-label="Tutup menu"><X className="h-5 w-5" /></button>
@@ -75,7 +75,7 @@ export function AppShell({ children, userName }: { children: ReactNode; userName
         {demo && <MobileDemoSwitch current={businessId} />}
         {nav}
       </aside>
-      {open && <div className="fixed inset-0 z-30 bg-black/40 lg:hidden" onClick={() => setOpen(false)} aria-hidden />}
+      {open && <div className="anim-fade fixed inset-0 z-30 bg-black/40 lg:hidden" onClick={() => setOpen(false)} aria-hidden />}
       <div className="flex min-w-0 flex-1 flex-col">
         <header className="no-print sticky top-0 z-20 flex h-14 items-center gap-3 border-b border-pos-line bg-white px-4">
           <button type="button" className="p-2 lg:hidden" onClick={() => setOpen(true)} aria-label="Buka menu"><Menu className="h-5 w-5" /></button>

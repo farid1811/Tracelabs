@@ -291,7 +291,7 @@ export function PosApp() {
       <ul className="flex-1 divide-y divide-pos-line overflow-y-auto">
         {cart.lines.length === 0 && <li className="p-6 text-center text-sm text-pos-muted">Keranjang kosong. Ketuk produk atau scan barcode.</li>}
         {cart.lines.map((l, i) => (
-          <li key={l.key} className="flex items-center gap-2 px-3 py-2">
+          <li key={l.key} className="anim-fade-up flex items-center gap-2 px-3 py-2">
             <button type="button" onClick={() => setEditing(l)} className="min-w-0 flex-1 text-left">
               <span className="block truncate text-sm font-medium">{l.name}</span>
               {l.modifiers.length > 0 && <span className="block truncate text-xs text-pos-muted">+ {l.modifiers.map((m) => m.name).join(", ")}</span>}
@@ -334,7 +334,7 @@ export function PosApp() {
           )}
         </div>
         <button type="button" onClick={openPay} disabled={!cart.lines.length}
-          className="mt-2 min-h-[52px] w-full rounded-xl bg-pos-accent text-lg font-bold text-white hover:bg-pos-accent-hover disabled:bg-slate-300">
+          className="mt-2 min-h-[52px] w-full rounded-xl bg-pos-accent text-lg font-bold text-white transition-[transform,background-color] duration-150 ease-out hover:bg-pos-accent-hover active:scale-[0.99] disabled:bg-slate-300">
           Bayar {formatRupiah(totals.total)}
         </button>
       </div>
@@ -361,10 +361,11 @@ export function PosApp() {
           </button>
         )}
         <div className="flex-1" />
-        <span role="status" className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-medium ${d.online ? (d.pending ? "bg-amber-500/20 text-amber-200" : "bg-emerald-500/20 text-emerald-200") : "bg-red-500/25 text-red-200"}`}>
-          {d.online ? <Wifi className="h-3.5 w-3.5" aria-hidden /> : <WifiOff className="h-3.5 w-3.5" aria-hidden />}
-          <span className="sr-only sm:not-sr-only">{d.online ? "Online" : "Offline"}{d.pending ? ` — ${d.pending} transaksi menunggu sinkron` : ""}</span>
+        <span role="status" className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-medium transition-colors duration-150 ${d.online ? (d.pending || d.syncing ? "bg-amber-500/20 text-amber-200" : "bg-emerald-500/20 text-emerald-200") : "bg-red-500/25 text-red-200"}`}>
+          {d.syncing ? <RefreshCw className="h-3.5 w-3.5" aria-hidden /> : d.online ? <Wifi className="h-3.5 w-3.5" aria-hidden /> : <WifiOff className="h-3.5 w-3.5" aria-hidden />}
+          <span className="sr-only sm:not-sr-only">{d.syncing ? "Menyinkronkan…" : d.online ? "Online" : "Offline"}{d.pending ? ` — ${d.pending} transaksi menunggu sinkron` : ""}</span>
           {d.pending > 0 && <span className="tabular-nums sm:hidden" aria-hidden>{d.pending}</span>}
+          {d.syncing && <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-amber-300" aria-hidden />}
         </span>
         {d.failed.length > 0 && (
           <button type="button" onClick={() => setPanel("failed")} className="rounded-full bg-red-600 px-2.5 py-1 text-xs font-semibold">{d.failed.length} gagal</button>
@@ -402,7 +403,7 @@ export function PosApp() {
               const low = p.track_stock && catalog.business.mode === "retail" && p.variants.some((v) => v.stock <= v.min_stock);
               const prices = p.variants.map((v) => v.price);
               return (
-                <button key={p.id} type="button" onClick={() => tapProduct(p)} className="flex min-h-24 flex-col rounded-xl border border-pos-line bg-white p-3 text-left hover:border-pos-accent active:scale-[0.98]">
+                <button key={p.id} type="button" onClick={() => tapProduct(p)} className="flex min-h-24 flex-col rounded-xl border border-pos-line bg-white p-3 text-left transition-[transform,border-color,box-shadow] duration-150 ease-out hover:-translate-y-0.5 hover:border-pos-accent hover:shadow-sm active:translate-y-0 active:scale-[0.98]">
                   <span className="line-clamp-2 text-sm font-semibold">{p.name}</span>
                   <span className="mt-auto pt-2 text-sm tabular-nums text-pos-muted">
                     {formatRupiah(Math.min(...prices))}{prices.some((x) => x !== prices[0]) ? "+" : ""}
@@ -424,7 +425,7 @@ export function PosApp() {
         </button>
       </div>
       {mobileCart && (
-        <div className="fixed inset-0 z-40 flex flex-col bg-white lg:hidden" role="dialog" aria-modal="true" aria-label="Keranjang">
+        <div className="anim-pop fixed inset-0 z-40 flex flex-col bg-white lg:hidden" role="dialog" aria-modal="true" aria-label="Keranjang">
           <div className="flex h-12 items-center justify-between border-b border-pos-line px-3">
             <span className="font-bold">Keranjang</span>
             <button type="button" onClick={() => setMobileCart(false)} className="p-2" aria-label="Tutup"><X className="h-5 w-5" /></button>
@@ -434,7 +435,7 @@ export function PosApp() {
       )}
 
       {flash && (
-        <div role="status" className={`fixed left-1/2 top-16 z-50 -translate-x-1/2 rounded-full px-4 py-2 text-sm font-semibold text-white shadow-lg ${flash.ok ? "bg-pos-ok" : "bg-pos-bad"}`}>{flash.text}</div>
+        <div role="status" className={`anim-fade fixed left-1/2 top-16 z-50 -translate-x-1/2 rounded-full px-4 py-2 text-sm font-semibold text-white shadow-lg ${flash.ok ? "bg-pos-ok" : "bg-pos-bad"}`}>{flash.text}</div>
       )}
 
       {sheet && <ItemSheet product={sheet} modifiers={fnb && has("fnb_full") ? modifiersFor(sheet) : []} onClose={() => setSheet(null)} onAdd={(v, m, q, n) => { addLine(sheet, v, m, q, n); setSheet(null); }} />}
@@ -503,8 +504,8 @@ function Row({ label, value }: { label: string; value: number }) {
 
 export function Modal({ title, onClose, children }: { title: string; onClose: () => void; children: React.ReactNode }) {
   return (
-    <div className="fixed inset-0 z-50 flex items-end justify-center bg-pos-ink/60 sm:items-center sm:p-4" role="dialog" aria-modal="true" aria-label={title}>
-      <div className="max-h-[90vh] w-full max-w-md overflow-y-auto rounded-t-2xl bg-white p-5 sm:rounded-2xl">
+    <div className="anim-fade fixed inset-0 z-50 flex items-end justify-center bg-pos-ink/60 sm:items-center sm:p-4" role="dialog" aria-modal="true" aria-label={title}>
+      <div className="anim-pop max-h-[90vh] w-full max-w-md overflow-y-auto rounded-t-2xl bg-white p-5 sm:rounded-2xl">
         <div className="mb-3 flex items-center justify-between">
           <h2 className="text-lg font-bold">{title}</h2>
           <button type="button" onClick={onClose} className="rounded-lg p-2 hover:bg-pos-bg" aria-label="Tutup"><X className="h-5 w-5" /></button>

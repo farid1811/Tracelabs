@@ -5,6 +5,7 @@ import { Bar, BarChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxi
 import { Download, FileSpreadsheet, Lock, Printer } from "lucide-react";
 import { Money } from "@/components/app/CrudPage";
 import { PlanBadge, openUpgrade, useFeature } from "@/components/app/plan";
+import { ReportSkeleton } from "@/components/app/Skeleton";
 import { api } from "@/lib/client-api";
 import type { ReportResponse } from "@/lib/data/reports";
 import { minPlanFor, type Feature } from "@/lib/entitlements/plans";
@@ -49,7 +50,7 @@ export function ReportsView({ compact = false }: { compact?: boolean }) {
   };
 
   if (error) return <p role="alert" className="rounded-lg bg-red-50 p-3 text-sm text-pos-bad">{error}</p>;
-  if (!r) return <p className="text-pos-muted">Memuat laporan…</p>;
+  if (!r) return <ReportSkeleton />;
   const outletName = (id: string) => r.outlets.find((o) => o.id === id)?.name ?? "—";
   const dailyOnly = r.locked.includes("report_gross_profit");
 
@@ -61,7 +62,7 @@ export function ReportsView({ compact = false }: { compact?: boolean }) {
           {PRESETS.map((p) => (
             <button key={p.label} type="button" disabled={dailyOnly && p.days > 0}
               onClick={() => setRange({ from: shift(today(), -p.days), to: today() })}
-              className={`min-h-10 rounded-lg border px-3 text-sm disabled:opacity-40 ${range.to === today() && range.from === shift(today(), -p.days) ? "border-pos-accent bg-pos-accent/10 font-semibold text-pos-accent" : "border-pos-line bg-white"}`}>
+              className={`min-h-10 rounded-lg border px-3 text-sm transition-colors duration-150 disabled:opacity-40 ${range.to === today() && range.from === shift(today(), -p.days) ? "border-pos-accent bg-pos-accent/10 font-semibold text-pos-accent" : "border-pos-line bg-white"}`}>
               {p.label}
             </button>
           ))}
