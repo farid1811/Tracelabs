@@ -1,0 +1,108 @@
+# Sprint Tracker — TRACE Labs POS
+
+Status: `[ ]` belum · `[x]` selesai (hanya setelah `typecheck && lint && test && build` hijau).
+Ambil task teratas yang belum selesai pada fase aktif. Satu sesi = beberapa task kecil, satu commit per task.
+
+**Fase aktif:** Fase 1
+
+## Definition of Done (berlaku untuk setiap sprint/fase)
+- `npm run typecheck && npm run lint && npm run test && npm run build` hijau.
+- Logika uang (`src/lib/pos`), gating (`src/lib/entitlements`), dan sync (`src/lib/offline`) punya unit test.
+- Input baru tervalidasi Zod; tabel baru punya `business_id` + RLS policy.
+- Fitur berbayar dicek di server (403 `PLAN_UPGRADE_REQUIRED`) dan diberi badge di UI.
+- UI Bahasa Indonesia; nominal `Rp 25.000` + `tabular-nums`.
+- Acceptance Criteria fase di `docs/prd.md` §6 terpenuhi & semua item fase `[x]`.
+
+---
+
+## Langkah 0 — Pondasi dokumen
+- [x] `CLAUDE.md`, `docs/prd.md`, `docs/design.md`, `docs/sprint-tracker.md`
+- [x] Skill `pos-calculations`, `plan-gating`, `offline-sync`, `caveman`
+- [x] `.claude/settings.json` (izin npm scripts)
+
+## Fase 1 — Pondasi
+- [ ] Tambah script `typecheck` (`tsc --noEmit`) & `test` (`vitest run`), pasang Vitest; semua cek hijau
+- [ ] Putuskan nasib halaman website studio lama (pindah ke route group / hapus) — catat keputusan
+- [ ] Token warna Midnight-Blue di `@theme` + helper `formatRupiah` (+ test)
+- [ ] `src/lib/entitlements/plans.ts`: `PLAN_CONFIG`, `hasFeature`, `minPlanFor`, `withinQuota`, `isTrialExpired` (+ test 100%)
+- [ ] `src/lib/entitlements/server.ts`: `getEntitlement`, `assertFeature`, `assertQuota`, `PlanError` → 403 (+ test)
+- [ ] Pasang `@supabase/ssr` + `@supabase/supabase-js`; client browser/server; deteksi env kosong → mode lokal
+- [ ] Migrasi SQL: semua tabel PRD §5 (BIGINT uang, `business_id`, index, UNIQUE `client_tx_id`)
+- [ ] RLS policy semua tabel + helper `is_business_member(business_id)`; uji isolasi bisnis A vs B
+- [ ] `supabase/seed.sql`: 1 bisnis F&B (meja, modifier, resep) + 1 bisnis Retail (varian, grosir, barcode)
+- [ ] Data demo lokal (fallback tanpa Supabase) setara seed
+- [ ] Auth: login email owner, login kasir, layout `(auth)`; proteksi route backoffice
+- [ ] Onboarding: nama bisnis + pilih mode `fnb`/`retail` → buat bisnis, outlet, subscription `trial`
+- [ ] Switcher paket dev/demo + `usePlan`, `<PlanGate>`, `UpgradeModal`
+- [ ] API contoh ber-gate (mis. `POST /api/products` cek kuota) mengembalikan 403 sesuai kontrak (+ test)
+- [ ] Verifikasi AC Fase 1 (PRD §6) & update catatan
+
+## Fase 2 — Backoffice Katalog & Outlet
+- [ ] Layout backoffice: sidebar navy, menu lengkap dengan badge paket
+- [ ] CRUD kategori
+- [ ] CRUD produk sederhana (harga, HPP, barcode, track stock) + kuota 50 produk trial
+- [ ] Varian SKU + harga grosir bertingkat (gate `retail_full`)
+- [ ] Modifier group & opsi (gate `fnb_full`)
+- [ ] Bahan baku + resep per produk/varian (gate `fnb_full`)
+- [ ] Manajemen outlet (pajak PB1/PPN, inklusif, service charge, pembulatan, lebar struk) + kuota outlet
+- [ ] Manajemen meja (F&B)
+- [ ] Halaman Paket Langganan: perbandingan, paket aktif, pemakaian kuota
+- [ ] Verifikasi AC Fase 2
+
+## Fase 3 — Kasir POS Offline-First
+- [ ] `src/lib/pos`: keranjang, diskon, service, pajak, pembulatan, kembalian, split (+ test 100%)
+- [ ] Skema Dexie + sinkron katalog ke lokal
+- [ ] Layout `/pos` split 65/35 (tablet) & bar bawah (HP), indikator koneksi
+- [ ] Grid produk, kategori, pencarian, scan barcode USB & kamera
+- [ ] Keranjang + diskon item/nota + modifier sheet (F&B) + harga grosir (Retail)
+- [ ] Panel bayar: tunai/uang pas/kembalian, QRIS, kartu, e-wallet, transfer, split payment
+- [ ] Simpan order ke `pendingOrders` + `client_tx_id`; `POST /api/sync/orders` idempotent (+ test)
+- [ ] Auto-sync, backoff, tombol "Sinkronkan Sekarang", daftar gagal sinkron
+- [ ] F&B: tipe order, pilih meja, open bill, split bill
+- [ ] Shift: buka (modal awal), kas masuk/keluar, tutup + selisih (gate `shift`)
+- [ ] Struk 58mm/80mm (print CSS + ESC/POS Web Bluetooth), watermark trial, kirim WA
+- [ ] Manifest PWA + service worker app shell `/pos`
+- [ ] Kuota 150 transaksi/bulan trial ditegakkan server
+- [ ] Verifikasi AC Fase 3 (termasuk uji offline → online tanpa dobel)
+
+## Fase 4 — Inventori Lanjutan & KDS
+- [ ] Kartu stok & `stock_movements` untuk setiap penjualan/penyesuaian
+- [ ] Potong bahan baku otomatis dari resep saat order lunas (+ test)
+- [ ] Peringatan stok menipis (produk & bahan)
+- [ ] Stock opname (hitung fisik → penyesuaian)
+- [ ] Retur barang retail (stok kembali + refund)
+- [ ] Gudang pusat + transfer stok antar outlet atomik (gate `warehouse`/`stock_transfer`)
+- [ ] Purchase Order supplier: draft → dikirim → diterima (tambah stok) (gate `purchase_order`)
+- [ ] `/kds` real-time (Supabase Realtime), status Mulai/Siap, warna waktu tunggu (gate `kds`)
+- [ ] Verifikasi AC Fase 4
+
+## Fase 5 — CRM, Promo, Karyawan, Audit
+- [ ] Database pelanggan + riwayat belanja + pilih pelanggan di `/pos`
+- [ ] Poin loyalitas (aturan earn/redeem) (gate `crm`)
+- [ ] Engine promo: persen/nominal, voucher kode, bundling, happy hour (validasi server) (+ test)
+- [ ] Karyawan & role bawaan; PIN cepat ganti kasir (hash)
+- [ ] Absensi masuk/keluar (gate `attendance`)
+- [ ] Komisi karyawan (gate `commission`) (+ test)
+- [ ] Custom role & permission granular, ditegakkan server (gate `custom_role`)
+- [ ] Void/refund dengan alasan + audit log void/refund/ubah harga (gate `audit_log`)
+- [ ] Halaman API Key / Webhook (gate `api_webhook`)
+- [ ] Verifikasi AC Fase 5
+
+## Fase 6 — Analitik & Polishing
+- [ ] Dashboard ringkasan (omzet, transaksi, rata-rata, terlaris) dengan Recharts
+- [ ] Laporan penjualan harian/bulanan & metode pembayaran
+- [ ] Laporan shift & selisih kas
+- [ ] Laba kotor vs laba bersih (HPP & beban operasional) (+ test agregasi)
+- [ ] Perbandingan multi-outlet & konsolidasi cabang (gate sesuai paket)
+- [ ] Export CSV (umkm) / Excel & PDF (growing)
+- [ ] Polishing PWA (installable, ikon, offline fallback) & aksesibilitas
+- [ ] E2E: skenario trial, umkm, growing, enterprise lulus
+- [ ] Verifikasi AC Fase 6 & rilis
+
+---
+
+## Catatan & Pelajaran Sprint
+<!-- Format: YYYY-MM-DD · Fase X · catatan singkat (bug, keputusan, alasan). Terbaru di atas. -->
+- 2026-12-20 · Langkah 0 · Repo ini berisi website studio TRACE Labs (Next.js 16.4, Tailwind v4, Zod 4). POS dibangun di repo yang sama; nasib halaman website diputuskan di task Fase 1.
+- 2026-12-20 · Langkah 0 · `package.json` belum punya `typecheck` & `test`; ditambahkan di task pertama Fase 1.
+- 2026-12-20 · Langkah 0 · Persen disimpan sebagai basis poin (1000 = 10%) agar semua hitungan tetap integer.
