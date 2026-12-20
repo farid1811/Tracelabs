@@ -10,7 +10,7 @@ const MODES = [
   { id: "retail", title: "Retail", desc: "Toko, minimarket, fashion: scan barcode, varian SKU, harga grosir.", icon: ShoppingBasket },
 ] as const;
 
-export default function OnboardingPage() {
+export function OnboardingForm() {
   const router = useRouter();
   const [mode, setMode] = useState<"fnb" | "retail">("fnb");
   const [err, setErr] = useState("");

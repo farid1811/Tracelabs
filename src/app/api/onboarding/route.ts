@@ -22,7 +22,7 @@ export async function POST(req: Request) {
     const { data: biz, error } = await sb.from("businesses").insert({ name, mode, owner_id: auth.user.id }).select().single();
     if (error) throw new Error(error.message);
     // urutan penting untuk RLS: subscription & owner dulu, baru tabel lain
-    await bootstrapBusiness(new SupabaseStore(biz.id, sb), mode, name, { userId: auth.user.id, name: auth.user.email ?? "Pemilik" }, outletName);
+    await bootstrapBusiness(new SupabaseStore(biz.id, sb), mode, name, { userId: auth.user.id, name: String(auth.user.user_metadata?.full_name || auth.user.email || "Pemilik").slice(0, 120) }, outletName);
     return json({ id: biz.id }, 201);
   } catch (e) {
     return errorResponse(e);
