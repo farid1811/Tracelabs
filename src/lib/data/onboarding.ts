@@ -10,8 +10,10 @@ export const onboardingSchema = z.object({
 
 const DAY = 86_400_000;
 
-/** Isi awal bisnis baru: subscription trial 14 hari, outlet utama, owner, kategori contoh. */
+/** Isi awal bisnis baru: owner, subscription trial 14 hari, outlet utama, kategori contoh. */
 export async function bootstrapBusiness(store: Store, mode: Mode, name: string, owner: { userId: string | null; name: string }, outletName?: string) {
+  // owner WAJIB pertama: RLS tabel lain mensyaratkan user sudah anggota bisnis
+  await store.insert("users_roles", { user_id: owner.userId, name: owner.name, role: "owner" });
   await store.insert("subscriptions", { plan: "trial", trial_ends_at: new Date(Date.now() + 14 * DAY).toISOString() });
   await store.insert("outlets", {
     name: outletName || `${name} — Utama`,
@@ -19,7 +21,6 @@ export async function bootstrapBusiness(store: Store, mode: Mode, name: string, 
     tax_bps: mode === "fnb" ? 1000 : 1100,
     tax_inclusive: mode === "retail",
   });
-  await store.insert("users_roles", { user_id: owner.userId, name: owner.name, role: "owner" });
   for (const [i, c] of (mode === "fnb" ? ["Makanan", "Minuman"] : ["Umum"]).entries())
     await store.insert("categories", { name: c, sort_order: i });
 }
