@@ -2,12 +2,14 @@
 
 import { useCallback, useEffect, useState } from "react";
 import { CrudPage, Tabs } from "@/components/app/CrudPage";
-import { FeatureGate, PlanBadge, useFeature } from "@/components/app/plan";
+import { FeatureGate, PlanBadge, useFeature, usePlan } from "@/components/app/plan";
 import { api } from "@/lib/client-api";
+import { shoppingListText, type RestockItem } from "@/lib/data/insights";
 import { formatRupiah } from "@/lib/money";
+import { waLink } from "@/lib/pos/receipt";
 
 type Item = { id: string; kind: "variant" | "ingredient"; name: string; sku: string | null; unit: string; stock: number; min_stock: number; cost: number };
-type Inv = { outlet: { id: string; name: string }; outlets: { id: string; name: string; is_warehouse: boolean }[]; items: Item[] };
+type Inv = { outlet: { id: string; name: string }; outlets: { id: string; name: string; is_warehouse: boolean }[]; items: Item[]; restock: RestockItem[] };
 const ref = (i: Item) => (i.kind === "variant" ? { variant_id: i.id } : { ingredient_id: i.id });
 
 export default function InventoryPage() {
@@ -16,6 +18,7 @@ export default function InventoryPage() {
   const [inv, setInv] = useState<Inv | null>(null);
   const [msg, setMsg] = useState("");
   const canTransfer = useFeature("stock_transfer");
+  const { businessName } = usePlan();
   const load = useCallback(() => api<Inv>(`/api/inventory${outlet ? `?outlet=${outlet}` : ""}`).then(setInv, (e) => setMsg(e.message)), [outlet]);
   useEffect(() => {
      
@@ -48,13 +51,30 @@ export default function InventoryPage() {
         </div>
         <div className="mt-3">
           <Tabs value={tab} onChange={setTab} tabs={[
-            { id: "levels", label: "Level stok" },
-            { id: "opname", label: "Stock opname" },
-            { id: "transfer", label: "Transfer stok", badge: canTransfer ? undefined : <PlanBadge plan="enterprise" /> },
-            { id: "card", label: "Kartu stok" },
+            { id: "levels", label: "Jumlah stok" },
+            { id: "opname", label: "Hitung ulang stok" },
+            { id: "transfer", label: "Pindah stok", badge: canTransfer ? undefined : <PlanBadge plan="enterprise" /> },
+            { id: "card", label: "Riwayat stok" },
           ]} />
         </div>
         {msg && <p role="status" className="mt-3 rounded-lg bg-pos-bg p-3 text-sm">{msg}</p>}
+        {inv && tab === "levels" && inv.restock.length > 0 && (
+          <section aria-labelledby="restok" className="mt-4 rounded-xl border border-amber-300 bg-amber-50 p-4">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <h2 id="restok" className="font-semibold">Restok Pintar <span className="font-normal text-pos-muted">· perkiraan dari penjualan 14 hari</span></h2>
+              <a href={waLink(null, shoppingListText(businessName || inv.outlet.name, inv.restock))} target="_blank" rel="noopener noreferrer"
+                className="inline-flex min-h-11 items-center rounded-lg bg-[#177a42] px-4 text-sm font-semibold text-white hover:bg-[#12603a]">Kirim daftar belanja ke WA</a>
+            </div>
+            <ul className="mt-2 divide-y divide-amber-200 text-sm">
+              {inv.restock.map((r) => (
+                <li key={r.id} className="flex flex-wrap justify-between gap-x-3 py-1.5">
+                  <span><b>{r.name}</b> <span className="text-pos-muted">sisa {r.stock} {r.unit}{r.daysLeft !== null ? `, habis ±${r.daysLeft} hari` : ""}</span></span>
+                  <span className="tabular-nums font-semibold">Beli {r.buy} {r.unit}</span>
+                </li>
+              ))}
+            </ul>
+          </section>
+        )}
         {inv && tab === "levels" && (
           <div className="relative mt-4 overflow-x-auto rounded-xl border border-pos-line bg-white">
             <table className="w-full text-sm">
@@ -104,7 +124,7 @@ export default function InventoryPage() {
                 </label>
               ))}
             </div>
-            <button className="min-h-12 rounded-lg bg-pos-accent px-6 font-semibold text-white">Simpan opname</button>
+            <button className="min-h-12 rounded-lg bg-pos-accent px-6 font-semibold text-white">Simpan hitungan</button>
           </form>
         )}
         {inv && tab === "transfer" && (
@@ -136,7 +156,7 @@ export default function InventoryPage() {
         )}
         {tab === "card" && (
           <div className="mt-4">
-            <CrudPage title="Kartu stok" table="stock_movements" canCreate={false} canEdit={false} fields={[
+            <CrudPage title="Riwayat stok" table="stock_movements" canCreate={false} canEdit={false} fields={[
               { key: "created_at", label: "Waktu", type: "date" },
               { key: "outlet_id", label: "Outlet", type: "select", ref: { table: "outlets", label: "name" } },
               { key: "item", label: "Item", render: (r) => inv?.items.find((i) => i.id === (r.variant_id ?? r.ingredient_id))?.name ?? "—" },
