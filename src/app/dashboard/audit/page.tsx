@@ -18,7 +18,7 @@ function detail(r: Row) {
 
 export default function AuditPage() {
   return (
-    <CrudPage title="Audit Log" table="audit_logs" feature="audit_log" canCreate={false} canEdit={false}
+    <CrudPage title="Riwayat Aktivitas" table="audit_logs" feature="audit_log" canCreate={false} canEdit={false}
       description="Catatan permanen aksi sensitif (void, refund, perubahan harga). Tidak bisa diubah atau dihapus."
       fields={[
         { key: "created_at", label: "Waktu", type: "date" },

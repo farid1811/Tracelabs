@@ -15,6 +15,7 @@ import {
   type Plan,
 } from "@/lib/entitlements/plans";
 import { formatRupiah } from "@/lib/money";
+import { contactHref, contactVia } from "@/lib/contact";
 
 type PlanCtx = { plan: Plan; mode: "fnb" | "retail"; demo: boolean; businessName: string; businessId?: string };
 const Ctx = createContext<PlanCtx>({ plan: "trial", mode: "fnb", demo: false, businessName: "" });
@@ -101,13 +102,14 @@ function UpgradeModal() {
           </button>
         </div>
         <PlanTable highlight={required} current={plan} onPick={demo ? simulate : undefined} busy={busy} />
-        {!demo && <p className="mt-4 text-sm text-pos-muted">Hubungi tim TRACE Labs untuk upgrade paket.</p>}
+        {!demo && <p className="mt-4 text-sm text-pos-muted">Bayar lewat transfer bank atau QRIS. Paket aktif paling lambat 1×24 jam setelah pembayaran dikonfirmasi.</p>}
       </div>
     </div>
   );
 }
 
 export function PlanTable({ highlight, current, onPick, busy }: { highlight?: Plan; current: Plan; onPick?: (p: Plan) => void; busy?: boolean }) {
+  const { businessName } = usePlan();
   return (
     <div className="mt-5 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
       {PLANS.map((p) => {
@@ -139,6 +141,12 @@ export function PlanTable({ highlight, current, onPick, busy }: { highlight?: Pl
               <button type="button" disabled={busy} onClick={() => onPick(p)} className="mt-4 min-h-11 rounded-lg bg-pos-accent px-3 text-sm font-semibold text-white hover:bg-pos-accent-hover disabled:opacity-50">
                 Simulasikan {PLAN_CONFIG[p].label}
               </button>
+            )}
+            {!onPick && p !== current && p !== "trial" && (
+              <a href={contactHref(`Halo TRACE, saya ingin upgrade bisnis "${businessName || "-"}" ke paket ${PLAN_CONFIG[p].label} (${formatRupiah(cfg.priceMonthly)}/bulan).`)} target="_blank" rel="noopener noreferrer"
+                className="mt-4 inline-flex min-h-11 items-center justify-center rounded-lg bg-pos-accent px-3 text-center text-sm font-semibold text-white hover:bg-pos-accent-hover">
+                Pilih {PLAN_CONFIG[p].label} via {contactVia()}
+              </a>
             )}
           </div>
         );

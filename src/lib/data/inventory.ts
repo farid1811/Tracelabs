@@ -52,7 +52,7 @@ export async function runInventory(s: Session, a: InventoryAction) {
       const changes = [];
       for (const c of a.counts) {
         const diff = c.counted - (levels.get(keyOf(c.item)) ?? 0);
-        if (diff) changes.push(await s.store.insert("stock_movements", { outlet_id: a.outlet_id, ...c.item, type: "opname", qty: diff, ref_id: ref, note: "Stock opname" }));
+        if (diff) changes.push(await s.store.insert("stock_movements", { outlet_id: a.outlet_id, ...c.item, type: "opname", qty: diff, ref_id: ref, note: "Hitung ulang stok" }));
       }
       return { ref, adjusted: changes.length };
     }

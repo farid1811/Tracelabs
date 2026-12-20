@@ -95,7 +95,7 @@ export function ReportsView({ compact = false }: { compact?: boolean }) {
           <Kpi label="Omzet" value={r.revenue} money />
           <Kpi label="Transaksi" value={r.transactions} />
           <Kpi label="Rata-rata transaksi" value={r.avgTicket} money />
-          <Kpi label="Laba kotor" value={r.grossProfit} money feature="report_gross_profit" />
+          <Kpi label="Untung kotor" value={r.grossProfit} money feature="report_gross_profit" />
         </section>}
 
         <section className="rounded-xl border border-pos-line bg-white p-4">
@@ -134,7 +134,7 @@ export function ReportsView({ compact = false }: { compact?: boolean }) {
             <section className="rounded-xl border border-pos-line bg-white p-4 lg:col-span-2">
               <h2 className="font-semibold">Perbandingan outlet</h2>
               {r.locked.includes("report_multi_outlet") ? <Locked feature="report_multi_outlet" /> : (
-                <TableBody head={["Outlet", "Omzet", "Transaksi", "Laba kotor", "Porsi omzet"]}
+                <TableBody head={["Outlet", "Omzet", "Transaksi", "Untung kotor", "Porsi omzet"]}
                   rows={r.byOutlet.map((o) => [outletName(o.outlet_id), <Money key="m" value={o.revenue} />, o.transactions, r.grossProfit === null ? "—" : <Money key="g" value={o.grossProfit} />, <Share key="s" part={o.revenue} whole={r.byOutlet.reduce((t, x) => t + x.revenue, 0)} />])} />
               )}
             </section>
@@ -166,20 +166,20 @@ function Pnl({ r }: { r: ReportResponse }) {
   );
   return (
     <section className="rounded-xl border border-pos-line bg-white p-4">
-      <h2 className="font-semibold">Laba kotor vs laba bersih</h2>
+      <h2 className="font-semibold">Untung kotor vs untung bersih</h2>
       {r.grossProfit === null ? <Locked feature="report_gross_profit" /> : (
         <dl className="mt-2 grid grid-cols-2 gap-x-2 gap-y-1.5 text-sm">
           {row("Omzet (termasuk pajak)", r.revenue)}
           {row("Pajak", -r.tax)}
           {row("Penjualan bersih", r.netSales)}
-          {row("HPP", r.cogs === null ? null : -r.cogs)}
-          {row("Laba kotor", r.grossProfit, true)}
+          {row("Modal barang terjual", r.cogs === null ? null : -r.cogs)}
+          {row("Untung kotor", r.grossProfit, true)}
           {r.netProfit === null ? (
             <dd className="col-span-2 mt-2"><Locked feature="report_pnl" /></dd>
           ) : (
             <>
               {row("Beban operasional (kas keluar)", -(r.opex ?? 0))}
-              {row("Laba bersih", r.netProfit, true)}
+              {row("Untung bersih", r.netProfit, true)}
             </>
           )}
         </dl>

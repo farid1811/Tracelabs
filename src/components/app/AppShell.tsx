@@ -12,7 +12,7 @@ import { DEMO_FNB_ID, DEMO_RETAIL_ID } from "@/lib/data/demo-ids";
 import { PLANS, PLAN_CONFIG, hasFeature, minPlanFor, type Feature, type Plan } from "@/lib/entitlements/plans";
 import { PlanBadge, usePlan } from "./plan";
 
-type Item = { href: string; label: string; icon: typeof Package; feature?: Feature; mode?: "fnb" | "retail" };
+type Item = { href: string; label: string; icon: typeof Package; feature?: Feature; mode?: "fnb" | "retail"; hideLocked?: boolean };
 
 const NAV: { title: string; items: Item[] }[] = [
   {
@@ -29,7 +29,7 @@ const NAV: { title: string; items: Item[] }[] = [
       { href: "/dashboard/products", label: "Produk", icon: Package },
       { href: "/dashboard/recipes", label: "Bahan & Resep", icon: UtensilsCrossed, feature: "fnb_full", mode: "fnb" },
       { href: "/dashboard/inventory", label: "Stok", icon: Boxes, feature: "stock_basic" },
-      { href: "/dashboard/purchase-orders", label: "Gudang & PO", icon: Truck, feature: "purchase_order" },
+      { href: "/dashboard/purchase-orders", label: "Gudang & Pembelian", icon: Truck, feature: "purchase_order", hideLocked: true },
     ],
   },
   {
@@ -47,8 +47,8 @@ const NAV: { title: string; items: Item[] }[] = [
       { href: "/dashboard/settings/payments", label: "Pembayaran & Bank", icon: Wallet },
       { href: "/dashboard/outlets", label: "Outlet", icon: Store },
       { href: "/dashboard/plan", label: "Paket Langganan", icon: CreditCard },
-      { href: "/dashboard/audit", label: "Audit Log", icon: FileClock, feature: "audit_log" },
-      { href: "/dashboard/api-keys", label: "API & Webhook", icon: KeyRound, feature: "api_webhook" },
+      { href: "/dashboard/audit", label: "Riwayat Aktivitas", icon: FileClock, feature: "audit_log", hideLocked: true },
+      { href: "/dashboard/api-keys", label: "Integrasi (API)", icon: KeyRound, feature: "api_webhook", hideLocked: true },
     ],
   },
 ];
@@ -69,7 +69,7 @@ export function AppShell({ children, userName }: { children: ReactNode; userName
       {NAV.map((g) => (
         <div key={g.title} className="flex flex-col gap-0.5">
           <p className="px-3 pb-1 text-[11px] font-semibold uppercase tracking-wider text-slate-400">{g.title}</p>
-          {g.items.filter((i) => !i.mode || i.mode === mode).map((i) => {
+          {g.items.filter((i) => (!i.mode || i.mode === mode) && !(i.hideLocked && i.feature && !hasFeature(plan, i.feature))).map((i) => {
             const active = i.href === "/dashboard" ? path === i.href : path.startsWith(i.href);
             const locked = i.feature && !hasFeature(plan, i.feature);
             return (

@@ -41,7 +41,7 @@ function PurchaseHistory({ customer, onClose }: { customer: Row; onClose: () => 
             <li key={o.id} className="flex items-center justify-between gap-3 py-2">
               <span>
                 {new Date(String(o.created_at)).toLocaleString("id-ID", { dateStyle: "medium", timeStyle: "short" })}
-                <span className="block text-xs text-pos-muted">{o.status === "paid" ? `+${o.points_earned} poin` : o.status === "open" ? "Open bill" : String(o.status).toUpperCase()}{Number(o.points_redeemed) ? ` · tukar ${o.points_redeemed} poin` : ""}</span>
+                <span className="block text-xs text-pos-muted">{o.status === "paid" ? `+${o.points_earned} poin` : o.status === "open" ? "Belum dibayar" : String(o.status).toUpperCase()}{Number(o.points_redeemed) ? ` · tukar ${o.points_redeemed} poin` : ""}</span>
               </span>
               <b><Money value={Number(o.total)} /></b>
             </li>
