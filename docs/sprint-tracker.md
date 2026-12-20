@@ -3,7 +3,7 @@
 Status: `[ ]` belum · `[x]` selesai (hanya setelah `typecheck && lint && test && build` hijau).
 Ambil task teratas yang belum selesai pada fase aktif. Satu sesi = beberapa task kecil, satu commit per task.
 
-**Fase aktif:** Fase 3
+**Fase aktif:** Fase 4
 
 ## Definition of Done (berlaku untuk setiap sprint/fase)
 - `npm run typecheck && npm run lint && npm run test && npm run build` hijau.
@@ -50,20 +50,20 @@ Ambil task teratas yang belum selesai pada fase aktif. Satu sesi = beberapa task
 - [x] Verifikasi AC Fase 2
 
 ## Fase 3 — Kasir POS Offline-First
-- [ ] `src/lib/pos`: keranjang, diskon, service, pajak, pembulatan, kembalian, split (+ test 100%)
-- [ ] Skema Dexie + sinkron katalog ke lokal
-- [ ] Layout `/pos` split 65/35 (tablet) & bar bawah (HP), indikator koneksi
-- [ ] Grid produk, kategori, pencarian, scan barcode USB & kamera
-- [ ] Keranjang + diskon item/nota + modifier sheet (F&B) + harga grosir (Retail)
-- [ ] Panel bayar: tunai/uang pas/kembalian, QRIS, kartu, e-wallet, transfer, split payment
-- [ ] Simpan order ke `pendingOrders` + `client_tx_id`; `POST /api/sync/orders` idempotent (+ test)
-- [ ] Auto-sync, backoff, tombol "Sinkronkan Sekarang", daftar gagal sinkron
-- [ ] F&B: tipe order, pilih meja, open bill, split bill
-- [ ] Shift: buka (modal awal), kas masuk/keluar, tutup + selisih (gate `shift`)
-- [ ] Struk 58mm/80mm (print CSS + ESC/POS Web Bluetooth), watermark trial, kirim WA
-- [ ] Manifest PWA + service worker app shell `/pos`
-- [ ] Kuota 150 transaksi/bulan trial ditegakkan server
-- [ ] Verifikasi AC Fase 3 (termasuk uji offline → online tanpa dobel)
+- [x] `src/lib/pos`: keranjang, diskon, service, pajak, pembulatan, kembalian, split (+ test 100%)
+- [x] Skema Dexie + sinkron katalog ke lokal
+- [x] Layout `/pos` split 65/35 (tablet) & bar bawah (HP), indikator koneksi
+- [x] Grid produk, kategori, pencarian, scan barcode USB & kamera
+- [x] Keranjang + diskon item/nota + modifier sheet (F&B) + harga grosir (Retail)
+- [x] Panel bayar: tunai/uang pas/kembalian, QRIS, kartu, e-wallet, transfer, split payment
+- [x] Simpan order ke `pendingOrders` + `client_tx_id`; `POST /api/sync/orders` idempotent (+ test)
+- [x] Auto-sync, backoff, tombol "Sinkronkan Sekarang", daftar gagal sinkron
+- [x] F&B: tipe order, pilih meja, open bill, split bill
+- [x] Shift: buka (modal awal), kas masuk/keluar, tutup + selisih (gate `shift`)
+- [x] Struk 58mm/80mm (print CSS + ESC/POS Web Bluetooth), watermark trial, kirim WA
+- [x] Manifest PWA + service worker app shell `/pos`
+- [x] Kuota 150 transaksi/bulan trial ditegakkan server
+- [x] Verifikasi AC Fase 3 (termasuk uji offline → online tanpa dobel)
 
 ## Fase 4 — Inventori Lanjutan & KDS
 - [ ] Kartu stok & `stock_movements` untuk setiap penjualan/penyesuaian
@@ -103,6 +103,12 @@ Ambil task teratas yang belum selesai pada fase aktif. Satu sesi = beberapa task
 
 ## Catatan & Pelajaran Sprint
 <!-- Format: YYYY-MM-DD · Fase X · catatan singkat (bug, keputusan, alasan). Terbaru di atas. -->
+- 2026-12-20 · Fase 3 · Bug ditemukan E2E: katalog diminta dengan `outletId` milik bisnis sebelumnya → stok tampil 0. Server kini mengabaikan outlet yang bukan milik bisnis.
+- 2026-12-20 · Fase 3 · `withSession` memanggil `connection()` di luar try agar sinyal prerender Next tidak tertangkap jadi 500 saat build.
+- 2026-12-20 · Fase 3 · Sync: order/shift yang diubah saat sedang dikirim tidak ditandai synced (dibandingkan payload), langsung dikirim ulang di loop yang sama. Order ditolak server (validasi/total) masuk daftar "Gagal sinkron" dengan tombol kirim ulang — tidak pernah dihapus otomatis.
+- 2026-12-20 · Fase 3 · Harga item di luar katalog saat ini (mis. katalog berubah saat offline) tetap diterima tapi dicatat `audit_logs.price_mismatch`. Total tetap dihitung ulang server; beda → `TOTAL_MISMATCH`.
+- 2026-12-20 · Fase 3 · shortcut: ganti kasir via PIN butuh online (hash scrypt di server); open bill tersimpan per perangkat (tetap tersinkron ke server/KDS). Langkah `applyOrder` belum satu transaksi DB → pindah ke RPC Postgres untuk produksi Supabase.
+- 2026-12-20 · Fase 3 · Service worker hanya didaftarkan di production build; fallback offline untuk navigasi `/pos` & `/kds`, API tidak pernah di-cache.
 - 2026-12-20 · Fase 2 · `getSession()` memanggil `connection()`: tanpa itu `new Date()` di halaman sesi memicu error prerender Cache Components saat runtime (build tetap hijau!). Pelajaran: smoke test `next start` + Playwright wajib, build hijau saja tidak cukup.
 - 2026-12-20 · Fase 2 · Backoffice CRUD memakai satu komponen `CrudPage` (config field) di atas API generik; field terkunci paket disembunyikan, tab/menu terkunci diberi badge paket.
 - 2026-12-20 · Fase 2 · MemoryStore meniru `ON DELETE CASCADE` (produk → varian → resep) agar demo konsisten dengan SQL.

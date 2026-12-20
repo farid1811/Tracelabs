@@ -6,6 +6,7 @@ import type { Plan } from "@/lib/entitlements/plans";
 
 let session: Session;
 vi.mock("@/lib/data/session", () => ({ getSession: async () => session }));
+vi.mock("next/server", async (orig) => ({ ...(await orig<object>()), connection: async () => {} }));
 const { GET, POST } = await import("./[table]/route");
 const { PATCH } = await import("./[table]/[id]/route");
 

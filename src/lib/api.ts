@@ -1,4 +1,4 @@
-import { NextResponse } from "next/server";
+import { NextResponse, connection } from "next/server";
 import { ZodError } from "zod";
 import { PlanError } from "@/lib/entitlements/server";
 import { getSession, type Session } from "@/lib/data/session";
@@ -16,6 +16,7 @@ export function json(data: unknown, status = 200) {
 /** Bungkus route handler: wajib login, terjemahkan error ke respons JSON yang konsisten. */
 export function withSession<A extends unknown[]>(fn: (s: Session, req: Request, ...args: A) => Promise<Response>) {
   return async (req: Request, ...args: A) => {
+    await connection(); // di luar try: sinyal "jangan prerender" dari Next tidak boleh tertangkap sebagai error 500
     try {
       const s = await getSession();
       if (!s) throw new HttpError(401, "Sesi berakhir, silakan masuk lagi.", "UNAUTHENTICATED");
