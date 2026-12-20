@@ -19,6 +19,18 @@
   --color-text-secondary: #334155;
   --color-text-muted: #64748B;
 
+  /* TRACE Labs POS — Midnight-Blue (docs/design.md) */
+  --color-pos-ink: #0F172A;
+  --color-pos-ink2: #1E293B;
+  --color-pos-accent: #2563EB;
+  --color-pos-accent-hover: #1D4ED8;
+  --color-pos-bg: #F8FAFC;
+  --color-pos-line: #E2E8F0;
+  --color-pos-muted: #475569;
+  --color-pos-ok: #059669;
+  --color-pos-warn: #D97706;
+  --color-pos-bad: #DC2626;
+
   /* Typography */
   --font-heading: var(--font-geist-sans), var(--font-inter), ui-sans-serif, system-ui, sans-serif;
   --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
@@ -135,4 +147,12 @@ body {
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
   }
+}
+
+/* POS: struk thermal & cetak laporan */
+@media print {
+  body * { visibility: hidden; }
+  .print-area, .print-area * { visibility: visible; }
+  .print-area { position: absolute; inset: 0 auto auto 0; }
+  .no-print { display: none !important; }
 }
