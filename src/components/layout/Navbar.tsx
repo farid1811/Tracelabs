@@ -6,6 +6,7 @@ import { usePathname } from "next/navigation";
 import { Menu, X, ArrowUpRight } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
 import { NAV_LINKS, SITE_CONFIG } from "@/lib/constants";
+import { contactHref } from "@/lib/contact";
 import { BrandLogo } from "@/components/brand/BrandLogo";
 
 export function Navbar() {
@@ -13,6 +14,7 @@ export function Navbar() {
   const [isScrolled, setIsScrolled] = useState(false);
   const [openMenuPath, setOpenMenuPath] = useState<string | null>(null);
   const mobileMenuOpen = openMenuPath === pathname;
+  const wa = contactHref("Halo TRACE Labs, saya ingin diskusi proyek. Kebutuhan saya: ");
 
   useEffect(() => {
     const handleScroll = () => {
@@ -62,7 +64,7 @@ export function Navbar() {
             <Link
               href="/"
               className="rounded-lg p-1 -ml-1 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#16B8D4]"
-              aria-label={`${SITE_CONFIG.name} — Home`}
+              aria-label={`${SITE_CONFIG.name} — Beranda`}
             >
               <span className="hidden sm:inline-flex">
                 <BrandLogo variant="full" tone="dark" />
@@ -74,7 +76,7 @@ export function Navbar() {
 
             {/* Desktop Navigation */}
             <nav
-              aria-label="Primary Navigation"
+              aria-label="Navigasi utama"
               className="hidden md:flex items-center gap-1"
             >
               {NAV_LINKS.map((link) => {
@@ -111,13 +113,15 @@ export function Navbar() {
               >
                 Masuk POS
               </Link>
-              <Link
-                href="/login?tab=daftar"
-                className="inline-flex items-center gap-2 px-4 py-2.5 rounded-lg text-sm font-semibold text-[#101828] bg-[#16B8D4] hover:bg-[#0E9EB8] transition-colors shadow-xs"
+              <a
+                href={wa}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-2 px-4 py-2.5 rounded-lg text-sm font-semibold text-white bg-[#0F172A] hover:bg-[#0E7490] transition-colors duration-150"
               >
-                <span>Coba Gratis</span>
+                <span>Diskusi Proyek</span>
                 <ArrowUpRight className="w-4 h-4" />
-              </Link>
+              </a>
             </div>
 
             {/* Mobile Menu Toggle */}
@@ -128,7 +132,7 @@ export function Navbar() {
                 className="p-2 rounded-lg bg-[#F4F7FB] border border-[#DCE4EE] text-[#101828] hover:border-[#16B8D4] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#16B8D4]"
                 aria-expanded={mobileMenuOpen}
                 aria-controls="mobile-navigation"
-                aria-label={mobileMenuOpen ? "Close navigation menu" : "Open navigation menu"}
+                aria-label={mobileMenuOpen ? "Tutup menu navigasi" : "Buka menu navigasi"}
               >
                 {mobileMenuOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
               </button>
@@ -149,7 +153,7 @@ export function Navbar() {
             className="fixed inset-0 pt-[68px] bg-white z-30 md:hidden flex flex-col"
           >
             <div className="p-6 flex flex-col justify-between h-full max-w-md w-full mx-auto overflow-y-auto">
-              <nav aria-label="Mobile Navigation" className="flex flex-col gap-1.5 pt-2">
+              <nav aria-label="Navigasi seluler" className="flex flex-col gap-1.5 pt-2">
                 {NAV_LINKS.map((link) => {
                   const active = isLinkActive(link.href);
                   return (
@@ -176,18 +180,27 @@ export function Navbar() {
               </nav>
 
               <div className="pt-6 mt-6 border-t border-[#DCE4EE] space-y-4">
-                <Link
-                  href="/login?tab=daftar"
+                <a
+                  href={wa}
+                  target="_blank"
+                  rel="noopener noreferrer"
                   onClick={() => setOpenMenuPath(null)}
-                  className="w-full flex items-center justify-center gap-2 py-3.5 px-5 rounded-lg text-sm font-semibold text-[#101828] bg-[#16B8D4] hover:bg-[#0E9EB8] transition-colors"
+                  className="w-full flex items-center justify-center gap-2 py-3.5 px-5 rounded-lg text-sm font-semibold text-white bg-[#0F172A] hover:bg-[#0E7490] transition-colors duration-150"
                 >
-                  <span>Coba Gratis 14 Hari</span>
+                  <span>Diskusi Proyek</span>
                   <ArrowUpRight className="w-4 h-4" />
+                </a>
+                <Link
+                  href="/login"
+                  onClick={() => setOpenMenuPath(null)}
+                  className="w-full flex items-center justify-center py-3.5 px-5 rounded-lg text-sm font-semibold text-[#0F172A] border border-slate-300 hover:border-[#0891B2] transition-colors duration-150"
+                >
+                  Masuk POS
                 </Link>
 
                 <div className="text-center space-y-1">
                   <p className="text-xs text-slate-500">
-                    Direct inquiries
+                    Email langsung
                   </p>
                   <a
                     href={`mailto:${SITE_CONFIG.contactEmail}`}
