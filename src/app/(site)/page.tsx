@@ -1,152 +1,167 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { BarChart3, Check, MessageCircle, PackageSearch, ShieldCheck, Store, WifiOff, Zap } from "lucide-react";
+import { ArrowRight, ArrowUpRight } from "lucide-react";
 import { Reveal } from "@/components/ui/Reveal";
+import { SERVICE_CATEGORIES } from "@/lib/constants";
 import { contactHref, contactVia } from "@/lib/contact";
 import { PLANS, PLAN_CONFIG } from "@/lib/entitlements/plans";
-import { formatRupiah } from "@/lib/money";
+import { SERVICE_DETAILS } from "@/lib/service-details";
 
 export const metadata: Metadata = {
-  title: "TRACE POS — Aplikasi Kasir untuk Warung, Kafe & Toko",
-  description: "Aplikasi kasir online & offline untuk UMKM F&B dan retail: stok otomatis, QRIS, struk WhatsApp, laporan untung harian. Coba gratis 14 hari tanpa kartu kredit.",
+  title: { absolute: "TRACE Labs — Studio Rekayasa Perangkat Lunak untuk Bisnis" },
+  description: "TRACE Labs membangun sistem web, analitik data, otomasi proses, dan produk SaaS untuk bisnis, termasuk TRACE POS, aplikasi kasir untuk UMKM F&B dan retail.",
   alternates: { canonical: "/" },
 };
 
-const SIGNUP = "/login?tab=daftar";
+const HEADING = "font-[family-name:var(--font-heading)] tracking-tight text-[#0F172A]";
+const num = (i: number) => String(i + 1).padStart(2, "0");
 
-const PROBLEMS = [
-  "Uang laci tidak cocok dengan catatan, dan tidak tahu kenapa.",
-  "Barang laris tiba-tiba habis, pembeli pulang dengan tangan kosong.",
-  "Omzet ramai tapi tidak yakin sebenarnya untung berapa.",
-  "Internet putus, kasir berhenti, antrean menumpuk.",
-];
+const POS_FACTS = [
+  ["Tetap jalan tanpa internet", "Transaksi disimpan di perangkat dan dikirim otomatis saat online, tanpa tercatat dobel."],
+  ["Scan barcode & foto produk", "Kasir mencari, memindai, atau mengetuk produk; struk bisa dicetak atau dikirim lewat WhatsApp."],
+  ["Penjaga Kasir", "Menandai pembatalan, diskon manual, dan selisih kas saat tutup shift, per kasir."],
+  ["Restok Pintar", "Memperkirakan barang yang habis dalam beberapa hari dan berapa yang perlu dibeli."],
+] as const;
 
-const BENEFITS = [
-  { icon: Zap, title: "Kasir cepat", text: "Cari, scan barcode, atau ketuk foto produk. Tombol Uang Pas langsung selesai, struk tercetak sendiri." },
-  { icon: WifiOff, title: "Tetap jalan tanpa internet", text: "Transaksi tersimpan di perangkat dan terkirim otomatis begitu sinyal kembali. Tidak ada yang dobel." },
-  { icon: ShieldCheck, title: "Penjaga Kasir", text: "Diberi tahu bila hari ini banyak pembatalan, diskon manual, atau kas kurang saat tutup shift." },
-  { icon: PackageSearch, title: "Restok Pintar", text: "Tahu barang mana yang habis dalam berapa hari, berapa yang perlu dibeli, lalu kirim daftar belanja ke WA." },
-  { icon: BarChart3, title: "Laporan untung, bukan cuma omzet", text: "Untung kotor & bersih per hari, produk terlaris, dan ringkasan malam yang bisa dikirim ke WhatsApp." },
-  { icon: Store, title: "Untuk F&B dan retail", text: "Meja, dapur, topping & resep untuk kafe. Grosir, varian ukuran/warna & barcode untuk toko." },
-];
+const STAGES = [
+  ["Audit Masalah", "Kami pelajari alur kerja, data, dan sistem yang berjalan sekarang, lalu sepakati satu masalah yang paling layak diselesaikan dulu."],
+  ["Arsitektur", "Skema data, daftar layar, dan prototipe yang divalidasi pengguna sebelum kode produksi ditulis."],
+  ["Build & Uji Nyata", "Dikerjakan per modul dan dirilis bertahap; diuji dengan data dan pengguna Anda, bukan hanya di laptop kami."],
+  ["Serah Terima Penuh", "Kode, database, akses hosting, dan dokumentasi atas nama Anda, lengkap dengan pendampingan setelah dipakai."],
+] as const;
 
-const FAQ = [
-  { q: "Perlu beli alat khusus?", a: "Tidak. Bisa dipakai di HP, tablet, atau laptop yang sudah ada. Printer struk Bluetooth dan scanner barcode bersifat opsional." },
-  { q: "Kalau internet mati bagaimana?", a: "Kasir tetap bisa jualan. Transaksi disimpan di perangkat dan dikirim otomatis saat online lagi." },
-  { q: "Apakah terima QRIS dan transfer?", a: "Ya. Pasang gambar QRIS dan rekening bank Anda, pelanggan bayar langsung ke rekening Anda. Tunai, kartu, dan bayar campur juga bisa." },
-  { q: "Data produk saya banyak, harus input satu-satu?", a: "Tidak. Pilih contoh menu saat daftar, atau impor dari file Excel/CSV sekaligus." },
-  { q: "Setelah masa coba habis?", a: "Data Anda tetap aman. Pilih paket untuk lanjut berjualan; pembayaran lewat transfer atau QRIS." },
-];
+const BTN = "inline-flex min-h-12 items-center justify-center gap-2 rounded-lg px-6 text-sm font-semibold transition-colors duration-150";
 
-export default function PosLandingPage() {
-  const wa = contactHref("Halo TRACE, saya ingin tanya tentang aplikasi kasir TRACE POS.");
+export default function HomePage() {
+  const wa = contactHref("Halo TRACE Labs, saya ingin diskusi proyek. Kebutuhan saya: ");
+  const plans = PLANS.map((p) => PLAN_CONFIG[p].label).join(" · ");
+
   return (
-    <main id="main-content" className="flex flex-1 flex-col bg-white text-[#101828]">
-      <section aria-labelledby="hero" className="border-b border-[#DCE4EE] bg-[#F4F7FB]">
-        <div className="mx-auto grid max-w-6xl gap-10 px-4 py-14 sm:px-6 sm:py-20 lg:grid-cols-2 lg:items-center lg:px-8">
+    <main id="main-content" className="flex-1 bg-white text-[#0F172A]">
+      {/* 1. Hero */}
+      <section aria-labelledby="hero-title" className="border-b border-slate-200 bg-[#F8FAFC]">
+        <div className="mx-auto max-w-7xl px-4 pb-16 pt-14 sm:px-6 sm:pb-24 sm:pt-20 lg:px-8">
           <Reveal>
-            <p className="text-sm font-semibold text-[#0E7490]">Aplikasi kasir untuk UMKM Indonesia</p>
-            <h1 id="hero" className="mt-3 text-4xl font-bold leading-tight tracking-tight sm:text-5xl">
-              Jualan lebih cepat, stok tidak kebobolan, untung kelihatan tiap malam.
+            <p className="font-mono text-xs font-semibold uppercase tracking-[0.16em] text-[#0E7490]">TRACE Labs · Studio rekayasa perangkat lunak</p>
+            <h1 id="hero-title" className={`mt-5 max-w-5xl text-4xl font-bold leading-[1.08] sm:text-6xl ${HEADING}`}>
+              Software yang dipakai setiap hari,
+              <span className="block text-[#0E7490]">bukan sekadar tampil di presentasi.</span>
             </h1>
-            <p className="mt-4 max-w-xl text-lg text-[#334155]">
-              TRACE POS untuk warung, kafe, dan toko. Bisa dipakai tanpa internet, terima QRIS, dan kirim laporan ke WhatsApp.
+          </Reveal>
+          <Reveal delay={60}>
+            <p className="mt-6 max-w-2xl text-base leading-relaxed text-slate-600 sm:text-lg">
+              Kami membangun sistem web, analitik data, otomasi proses, dan produk SaaS untuk bisnis. Dimulai dari memahami alur kerja Anda, diakhiri dengan kode dan data yang sepenuhnya milik Anda.
             </p>
-            <div className="mt-6 flex flex-wrap gap-3">
-              <Link href={SIGNUP} className="inline-flex min-h-12 items-center rounded-lg bg-[#0E7490] px-6 text-base font-semibold text-white hover:bg-[#0B5E75]">
-                Coba Gratis 14 Hari
-              </Link>
-              <a href={wa} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-12 items-center gap-2 rounded-lg border border-[#C5D2E0] bg-white px-6 text-base font-semibold hover:border-[#0E7490]">
-                <MessageCircle className="h-5 w-5 text-[#177a42]" aria-hidden /> Tanya via {contactVia()}
+            <div className="mt-8 flex flex-col gap-3 sm:flex-row">
+              <a href={wa} target="_blank" rel="noopener noreferrer" className={`${BTN} bg-[#0F172A] text-white hover:bg-[#0E7490]`}>
+                Diskusi Proyek <ArrowUpRight className="h-4 w-4" aria-hidden />
               </a>
+              <Link href="/kasir" className={`${BTN} border border-slate-300 bg-white hover:border-[#0891B2] hover:text-[#0E7490]`}>
+                Lihat TRACE POS
+              </Link>
             </div>
-            <p className="mt-3 text-sm text-[#475569]">Tanpa kartu kredit. Sudah punya akun? <Link href="/login" className="font-semibold text-[#0E7490] underline">Masuk</Link></p>
-          </Reveal>
-          <Reveal delay={120} className="rounded-2xl border border-[#DCE4EE] bg-white p-5 shadow-sm">
-            <p className="text-sm font-semibold text-[#475569]">Laporan malam ini</p>
-            <p className="mt-2 text-3xl font-bold tabular-nums">Rp 2.450.000</p>
-            <p className="text-sm text-[#177a42]">86 transaksi · naik 12% dari kemarin</p>
-            <dl className="mt-4 grid grid-cols-2 gap-3 text-sm">
-              <div className="rounded-lg bg-[#F4F7FB] p-3"><dt className="text-[#475569]">Untung kotor</dt><dd className="font-semibold tabular-nums">Rp 1.020.000</dd></div>
-              <div className="rounded-lg bg-[#F4F7FB] p-3"><dt className="text-[#475569]">Terlaris</dt><dd className="font-semibold">Es Kopi Susu (41)</dd></div>
-              <div className="rounded-lg bg-amber-50 p-3"><dt className="text-[#475569]">Restok</dt><dd className="font-semibold">Susu UHT habis ±2 hari</dd></div>
-              <div className="rounded-lg bg-[#F4F7FB] p-3"><dt className="text-[#475569]">Selisih kas</dt><dd className="font-semibold">Rp 0, aman</dd></div>
-            </dl>
-            <p className="mt-3 text-xs text-[#475569]">Contoh tampilan. Angka mengikuti data toko Anda.</p>
           </Reveal>
         </div>
       </section>
 
-      <section aria-labelledby="masalah" className="mx-auto w-full max-w-6xl px-4 py-14 sm:px-6 lg:px-8">
-        <Reveal>
-          <h2 id="masalah" className="text-2xl font-bold sm:text-3xl">Masalah yang sering dialami pemilik usaha</h2>
-          <ul className="mt-6 grid gap-3 sm:grid-cols-2">
-            {PROBLEMS.map((p) => <li key={p} className="rounded-xl border border-[#DCE4EE] p-4 text-[#334155]">{p}</li>)}
-          </ul>
+      {/* 2. Layanan */}
+      <section aria-labelledby="layanan-title" className="mx-auto grid max-w-7xl gap-10 px-4 py-16 sm:px-6 sm:py-24 lg:grid-cols-12 lg:gap-16 lg:px-8">
+        <Reveal className="lg:col-span-4">
+          <div className="lg:sticky lg:top-28">
+            <p className="font-mono text-xs uppercase tracking-[0.16em] text-slate-500">Layanan</p>
+            <h2 id="layanan-title" className={`mt-3 text-3xl font-bold sm:text-4xl ${HEADING}`}>Enam bidang kerja, satu cara kerja.</h2>
+            <p className="mt-4 leading-relaxed text-slate-600">
+              Setiap halaman layanan menjelaskan masalah yang kami bereskan, apa yang diserahkan, estimasi durasi, dan kapan layanan itu belum Anda perlukan.
+            </p>
+            <Link href="/services" className="mt-5 inline-flex items-center gap-1.5 text-sm font-semibold text-[#0E7490] hover:underline">
+              Semua layanan <ArrowRight className="h-4 w-4" aria-hidden />
+            </Link>
+          </div>
         </Reveal>
+        <ol className="border-b border-slate-200 lg:col-span-8">
+          {SERVICE_CATEGORIES.map((c, i) => (
+            <Reveal as="li" key={c.slug} delay={i * 60} className="border-t border-slate-200">
+              <Link href={`/services/${c.slug}`} className="group grid grid-cols-[2.5rem_1fr_auto] items-start gap-4 px-2 py-6 transition-colors duration-150 hover:bg-[#F8FAFC] sm:grid-cols-[3.5rem_1fr_auto] sm:px-4">
+                <span className="pt-1 font-mono text-sm tabular-nums text-slate-400 group-hover:text-[#0E7490]">{c.number}</span>
+                <span>
+                  <span className={`block text-lg font-semibold sm:text-xl ${HEADING}`}>{c.title}</span>
+                  <span className="mt-1 block text-sm leading-relaxed text-slate-600">{SERVICE_DETAILS[c.slug].summary}</span>
+                </span>
+                <ArrowRight className="mt-1.5 h-5 w-5 text-slate-400 transition-transform duration-200 group-hover:translate-x-1 group-hover:text-[#0E7490]" aria-hidden />
+              </Link>
+            </Reveal>
+          ))}
+        </ol>
       </section>
 
-      <section aria-labelledby="fitur" className="bg-[#F4F7FB] py-14">
-        <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
-          <h2 id="fitur" className="text-2xl font-bold sm:text-3xl">Yang Anda dapat</h2>
-          <div className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-            {BENEFITS.map((b, i) => (
-              <Reveal key={b.title} delay={i * 60} className="rounded-xl border border-[#DCE4EE] bg-white p-5">
-                <b.icon className="h-6 w-6 text-[#0E7490]" aria-hidden />
-                <h3 className="mt-3 font-semibold">{b.title}</h3>
-                <p className="mt-1 text-sm text-[#334155]">{b.text}</p>
+      {/* 3. Produk unggulan */}
+      <section aria-labelledby="pos-title" className="bg-[#0F172A] text-white">
+        <div className="mx-auto grid max-w-7xl gap-12 px-4 py-16 sm:px-6 sm:py-24 lg:grid-cols-12 lg:gap-16 lg:px-8">
+          <Reveal className="lg:col-span-5">
+            <p className="font-mono text-xs uppercase tracking-[0.16em] text-[#22D3EE]">Produk unggulan</p>
+            <h2 id="pos-title" className="mt-3 font-[family-name:var(--font-heading)] text-3xl font-bold tracking-tight sm:text-4xl">TRACE POS</h2>
+            <p className="mt-4 leading-relaxed text-slate-300">
+              Aplikasi kasir dan backoffice untuk UMKM F&B dan retail yang kami bangun dan operasikan sendiri. Bukti nyata cara TRACE Labs bekerja: offline-first, data tiap bisnis dipisahkan di database, dan setiap paket dicek di server.
+            </p>
+            <p className="mt-4 text-sm text-slate-400">
+              Tersedia 4 paket: <span className="text-slate-200">{plans}</span>.
+            </p>
+            <div className="mt-8 flex flex-col gap-3 sm:flex-row">
+              <Link href="/kasir" className={`${BTN} bg-[#0891B2] text-white hover:bg-[#0E7490]`}>
+                Pelajari TRACE POS <ArrowRight className="h-4 w-4" aria-hidden />
+              </Link>
+              <Link href="/login" className={`${BTN} border border-white/25 hover:border-white`}>
+                Masuk POS
+              </Link>
+            </div>
+          </Reveal>
+          <dl className="grid gap-px overflow-hidden rounded-xl border border-white/10 bg-white/10 sm:grid-cols-2 lg:col-span-7">
+            {POS_FACTS.map(([title, text], i) => (
+              <Reveal key={title} delay={i * 60} className="bg-[#0F172A] p-6">
+                <dt className="flex items-baseline gap-3 font-semibold">
+                  <span className="font-mono text-xs tabular-nums text-[#22D3EE]">{num(i)}</span>
+                  {title}
+                </dt>
+                <dd className="mt-2 text-sm leading-relaxed text-slate-400">{text}</dd>
               </Reveal>
             ))}
+          </dl>
+        </div>
+      </section>
+
+      {/* 4. Cara kerja */}
+      <section aria-labelledby="cara-kerja-title" className="mx-auto max-w-7xl px-4 py-16 sm:px-6 sm:py-24 lg:px-8">
+        <Reveal>
+          <p className="font-mono text-xs uppercase tracking-[0.16em] text-slate-500">Cara kerja</p>
+          <h2 id="cara-kerja-title" className={`mt-3 max-w-2xl text-3xl font-bold sm:text-4xl ${HEADING}`}>Empat tahap, dengan hasil yang bisa diperiksa di tiap tahap.</h2>
+        </Reveal>
+        <ol className="mt-10 grid divide-y divide-slate-200 rounded-xl border border-slate-200 md:grid-cols-4 md:divide-x md:divide-y-0">
+          {STAGES.map(([title, text], i) => (
+            <Reveal as="li" key={title} delay={i * 60} className="p-6">
+              <p className="font-mono text-xs tabular-nums text-[#0E7490]">{num(i)}</p>
+              <h3 className={`mt-3 text-lg font-semibold ${HEADING}`}>{title}</h3>
+              <p className="mt-2 text-sm leading-relaxed text-slate-600">{text}</p>
+            </Reveal>
+          ))}
+        </ol>
+      </section>
+
+      {/* 5. Penutup */}
+      <section aria-labelledby="cta-title" className="border-t border-slate-200 bg-[#F8FAFC]">
+        <Reveal className="mx-auto flex max-w-7xl flex-col gap-8 px-4 py-16 sm:px-6 lg:flex-row lg:items-end lg:justify-between lg:px-8">
+          <div className="max-w-2xl">
+            <h2 id="cta-title" className={`text-3xl font-bold sm:text-4xl ${HEADING}`}>Ada proses yang masih manual?</h2>
+            <p className="mt-3 leading-relaxed text-slate-600">Ceritakan alur kerjanya. Kami bantu menilai apa yang perlu dibangun, dan jujur bila belum perlu dibangun.</p>
           </div>
-        </div>
-      </section>
-
-      <section id="harga" aria-labelledby="harga-title" className="mx-auto w-full max-w-6xl scroll-mt-20 px-4 py-14 sm:px-6 lg:px-8">
-        <h2 id="harga-title" className="text-2xl font-bold sm:text-3xl">Harga</h2>
-        <p className="mt-2 text-[#334155]">Mulai gratis 14 hari. Bayar bulanan, bisa ganti paket kapan saja.</p>
-        <div className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-          {PLANS.map((p) => {
-            const c = PLAN_CONFIG[p];
-            const lim = (n: number | null, unit: string) => (n === null ? `${unit} tanpa batas` : `${n} ${unit}`);
-            return (
-              <Reveal key={p} className={`flex flex-col rounded-xl border p-5 ${p === "growing" ? "border-[#0E7490] ring-2 ring-[#0E7490]/20" : "border-[#DCE4EE]"}`}>
-                <h3 className="font-semibold">{c.label}</h3>
-                <p className="mt-2 text-2xl font-bold tabular-nums">{c.priceMonthly ? formatRupiah(c.priceMonthly) : "Gratis"}</p>
-                <p className="text-sm text-[#475569]">{c.trialDays ? `${c.trialDays} hari` : "per bulan"}</p>
-                <ul className="mt-4 flex-1 space-y-1.5 text-sm text-[#334155]">
-                  {[lim(c.limits.outlets, "outlet"), lim(c.limits.users, "pengguna"), lim(c.limits.products, "produk"), lim(c.limits.transactionsPerMonth, "transaksi/bulan")].map((t) => (
-                    <li key={t} className="flex gap-2"><Check className="mt-0.5 h-4 w-4 shrink-0 text-[#177a42]" aria-hidden />{t}</li>
-                  ))}
-                </ul>
-                <Link href={SIGNUP} className="mt-5 inline-flex min-h-11 items-center justify-center rounded-lg bg-[#0E7490] px-4 text-sm font-semibold text-white hover:bg-[#0B5E75]">
-                  {p === "trial" ? "Mulai Coba Gratis" : `Coba dulu, lalu pilih ${c.label}`}
-                </Link>
-              </Reveal>
-            );
-          })}
-        </div>
-      </section>
-
-      <section aria-labelledby="faq" className="bg-[#F4F7FB] py-14">
-        <div className="mx-auto max-w-3xl px-4 sm:px-6">
-          <h2 id="faq" className="text-2xl font-bold sm:text-3xl">Pertanyaan umum</h2>
-          <div className="mt-6 space-y-3">
-            {FAQ.map((f) => (
-              <details key={f.q} className="rounded-xl border border-[#DCE4EE] bg-white p-4">
-                <summary className="min-h-6 cursor-pointer font-semibold">{f.q}</summary>
-                <p className="mt-2 text-[#334155]">{f.a}</p>
-              </details>
-            ))}
+          <div className="flex flex-col gap-3 sm:flex-row">
+            <a href={wa} target="_blank" rel="noopener noreferrer" className={`${BTN} bg-[#0F172A] text-white hover:bg-[#0E7490]`}>
+              Diskusi via {contactVia()} <ArrowUpRight className="h-4 w-4" aria-hidden />
+            </a>
+            <Link href="/contact" className={`${BTN} border border-slate-300 bg-white hover:border-[#0891B2] hover:text-[#0E7490]`}>
+              Isi formulir kontak
+            </Link>
           </div>
-        </div>
-      </section>
-
-      <section aria-labelledby="cta" className="mx-auto w-full max-w-6xl px-4 py-14 text-center sm:px-6 lg:px-8">
-        <h2 id="cta" className="text-2xl font-bold sm:text-3xl">Siap jualan lebih rapi?</h2>
-        <p className="mt-2 text-[#334155]">Daftar 2 menit, langsung dapat contoh menu supaya bisa coba transaksi.</p>
-        <Link href={SIGNUP} className="mt-6 inline-flex min-h-12 items-center rounded-lg bg-[#0E7490] px-6 text-base font-semibold text-white hover:bg-[#0B5E75]">
-          Coba Gratis 14 Hari
-        </Link>
+        </Reveal>
       </section>
     </main>
   );

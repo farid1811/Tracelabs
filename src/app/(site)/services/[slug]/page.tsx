@@ -195,7 +195,7 @@ export default async function ServiceDetailPage({ params }: Props) {
                 </li>
               ))}
             </ul>
-            <Link href="/" className="mt-5 inline-flex items-center gap-1.5 text-sm font-semibold text-[#0E7490] hover:underline">
+            <Link href="/kasir" className="mt-5 inline-flex items-center gap-1.5 text-sm font-semibold text-[#0E7490] hover:underline">
               Lihat TRACE POS <ArrowUpRight className="h-4 w-4" aria-hidden />
             </Link>
           </Section>
@@ -211,7 +211,7 @@ export default async function ServiceDetailPage({ params }: Props) {
               <a href={wa} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-11 items-center justify-center gap-2 rounded-lg bg-[#0891B2] px-5 text-sm font-semibold text-white transition-colors hover:bg-[#0E7490]">
                 Diskusi via {contactVia()} <ArrowUpRight className="h-4 w-4" aria-hidden />
               </a>
-              <Link href="/" className="inline-flex min-h-11 items-center justify-center rounded-lg border border-white/25 px-5 text-sm font-semibold transition-colors hover:border-white">
+              <Link href="/kasir" className="inline-flex min-h-11 items-center justify-center rounded-lg border border-white/25 px-5 text-sm font-semibold transition-colors hover:border-white">
                 Lihat produk nyata: TRACE POS
               </Link>
             </div>

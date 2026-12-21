@@ -33,10 +33,10 @@ describe("halaman /services/[slug]", () => {
     expect(getService(SLUGS[5])!.next.slug).toBe(SLUGS[0]);
   });
 
-  it("footer, hero, dan kartu layanan menautkan ke slug yang ada (tanpa link mati / anchor lama)", () => {
-    for (const f of ["src/components/layout/Footer.tsx", "src/components/sections/Hero.tsx", "src/components/sections/ServicesOverview.tsx"]) {
+  it("footer dan daftar layanan di beranda menautkan ke slug yang ada (tanpa link mati / anchor lama)", () => {
+    for (const f of ["src/components/layout/Footer.tsx", "src/app/(site)/page.tsx"]) {
       const src = readFileSync(f, "utf8");
-      expect(src).toMatch(/href=\{`\/services\/\$\{(service|category)\.slug\}`\}/);
+      expect(src).toMatch(/href=\{`\/services\/\$\{(service|c)\.slug\}`\}/);
       expect(src).not.toContain("/services#");
     }
     for (const c of SERVICE_CATEGORIES) expect(getService(c.slug)).not.toBeNull();

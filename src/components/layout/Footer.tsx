@@ -23,27 +23,27 @@ export function Footer() {
             <Link
               href="/"
               className="inline-flex rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#16B8D4]"
-              aria-label={`${SITE_CONFIG.name} — Home`}
+              aria-label={`${SITE_CONFIG.name} — Beranda`}
             >
               <BrandLogo variant="full" tone="light" />
             </Link>
 
             <p className="text-sm text-slate-300 leading-relaxed max-w-sm">
-              {SITE_CONFIG.positioning}
+              Studio rekayasa perangkat lunak yang membangun sistem web, analitik data, otomasi proses, dan produk SaaS untuk bisnis.
             </p>
 
             <p className="text-xs font-mono text-[#16B8D4]">
-              {SITE_CONFIG.philosophy}
+              Pahami masalahnya. Rancang solusinya. Ukur dampaknya.
             </p>
           </div>
 
           {/* Navigation Column */}
           <div className="lg:col-span-2 space-y-4">
             <h3 className="text-xs font-semibold uppercase tracking-wider text-[#F4F7FB]">
-              Navigation
+              Navigasi
             </h3>
             <ul className="space-y-2.5 text-sm">
-              {NAV_LINKS.map((link) => (
+              {[...NAV_LINKS, { name: "Solusi", href: "/solutions" }].map((link) => (
                 <li key={link.href}>
                   <Link
                     href={link.href}
@@ -59,7 +59,7 @@ export function Footer() {
           {/* Services Column */}
           <div className="lg:col-span-3 space-y-4">
             <h3 className="text-xs font-semibold uppercase tracking-wider text-[#F4F7FB]">
-              Service Capabilities
+              Layanan
             </h3>
             <ul className="space-y-2.5 text-sm">
               {SERVICE_CATEGORIES.map((service) => (
@@ -78,7 +78,7 @@ export function Footer() {
           {/* Contact Column */}
           <div className="lg:col-span-3 space-y-4">
             <h3 className="text-xs font-semibold uppercase tracking-wider text-[#F4F7FB]">
-              Get in Touch
+              Hubungi Kami
             </h3>
             <div className="space-y-3 text-sm">
               <a
@@ -89,14 +89,14 @@ export function Footer() {
                 <span>{SITE_CONFIG.contactEmail}</span>
               </a>
               <p className="text-xs text-slate-400 leading-relaxed">
-                Share your operational challenge or technical requirements to start a structured discovery conversation.
+                Ceritakan masalah operasional atau kebutuhan teknis Anda untuk memulai diskusi awal.
               </p>
               <div className="pt-1">
                 <Link
                   href="/contact"
                   className="inline-flex items-center gap-2 text-xs font-semibold text-[#101828] bg-[#16B8D4] hover:bg-[#0E9EB8] px-4 py-2.5 rounded-lg transition-colors"
                 >
-                  <span>Discuss Your Project</span>
+                  <span>Diskusi Proyek</span>
                   <ArrowUpRight className="w-3.5 h-3.5" />
                 </Link>
               </div>
@@ -107,7 +107,7 @@ export function Footer() {
         {/* Bottom Bar */}
         <div className="pt-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-slate-400">
           <p className="text-center sm:text-left">
-            &copy; 2026 {SITE_CONFIG.legalName}. All rights reserved.
+            &copy; 2026 {SITE_CONFIG.legalName}. Hak cipta dilindungi.
           </p>
 
           <div className="flex items-center gap-5">
@@ -116,7 +116,7 @@ export function Footer() {
               onClick={() => setPrivacyOpen(true)}
               className="hover:text-[#16B8D4] transition-colors underline-offset-4 hover:underline"
             >
-              Privacy Policy
+              Kebijakan Privasi
             </button>
             <span className="text-slate-600" aria-hidden="true">
               &bull;
@@ -125,9 +125,9 @@ export function Footer() {
               type="button"
               onClick={scrollToTop}
               className="inline-flex items-center gap-1.5 hover:text-[#16B8D4] transition-colors"
-              aria-label="Scroll back to top"
+              aria-label="Kembali ke atas"
             >
-              <span>Back to Top</span>
+              <span>Kembali ke atas</span>
               <ArrowUp className="w-3.5 h-3.5" />
             </button>
           </div>

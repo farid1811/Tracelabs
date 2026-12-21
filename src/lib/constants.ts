@@ -2,8 +2,6 @@ import {
   BusinessProblem,
   ServiceCategory,
   SolutionDomain,
-  ProcessStage,
-  DifferentiatorItem,
 } from "@/types";
 
 export const SITE_CONFIG = {
@@ -25,13 +23,11 @@ export const SITE_CONFIG = {
 };
 
 export const NAV_LINKS = [
-  { name: "Aplikasi Kasir", href: "/" },
-  { name: "Harga", href: "/#harga" },
-  { name: "Studio", href: "/studio" },
-  { name: "Services", href: "/services" },
-  { name: "Solutions", href: "/solutions" },
-  { name: "About", href: "/about" },
-  { name: "Contact", href: "/contact" },
+  { name: "Beranda", href: "/" },
+  { name: "Layanan", href: "/services" },
+  { name: "TRACE POS", href: "/kasir" },
+  { name: "Tentang", href: "/about" },
+  { name: "Kontak", href: "/contact" },
 ];
 
 export const BUSINESS_PROBLEMS: BusinessProblem[] = [
@@ -602,92 +598,6 @@ export const SOLUTION_DOMAINS: SolutionDomain[] = [
       outcome: "A production-ready digital product foundation built for early adopters and future scaling.",
     },
     icon: "Rocket",
-  },
-];
-
-export const HOW_WE_WORK_STAGES: ProcessStage[] = [
-  {
-    step: "01",
-    title: "Discovery & Process Analysis",
-    description:
-      "Understand business challenges, existing workflows, operational bottlenecks, and practical requirements before proposing technology.",
-    focus: [
-      "Stakeholder & workflow mapping",
-      "Problem & root-cause definition",
-      "Scope & feasibility alignment",
-    ],
-  },
-  {
-    step: "02",
-    title: "Solution Architecture",
-    description:
-      "Design an appropriate, modular technology approach based on actual operational needs, existing systems, and maintainability.",
-    focus: [
-      "System & data architecture",
-      "Integration & automation plan",
-      "Clear phased milestones",
-    ],
-  },
-  {
-    step: "03",
-    title: "Development & Validation",
-    description:
-      "Build and test the solution iteratively in a practical environment, validating functionality, edge cases, and usability.",
-    focus: [
-      "Clean, typed engineering",
-      "Staging previews & verification",
-      "Structured testing & feedback",
-    ],
-  },
-  {
-    step: "04",
-    title: "Integration & Enablement",
-    description:
-      "Integrate the solution into your operations, deliver clear documentation, and help your team adopt and use it effectively.",
-    focus: [
-      "Production integration",
-      "SOPs & technical handover",
-      "Team enablement & ongoing support",
-    ],
-  },
-];
-
-export const WHY_TRACE_LABS: DifferentiatorItem[] = [
-  {
-    number: "01",
-    title: "Problem-First Approach",
-    description:
-      "We start by understanding your operational challenge and business context—never forcing a trend or unnecessary complexity where a simpler solution works better.",
-  },
-  {
-    number: "02",
-    title: "Integrated Technology Capabilities",
-    description:
-      "Software engineering, data analytics, AI solutions, and workflow automation are designed to work together as one coherent system rather than isolated silos.",
-  },
-  {
-    number: "03",
-    title: "Modular Solution Architecture",
-    description:
-      "Systems are structured cleanly in modular layers so your business can start with high-priority needs and expand capabilities over time without costly rewrites.",
-  },
-  {
-    number: "04",
-    title: "AI-Assisted Efficiency with Human Accountability",
-    description:
-      "Where AI is applied, it augments human decision-making and reduces repetitive work while preserving clear validation, governance, and human oversight.",
-  },
-  {
-    number: "05",
-    title: "Scalable Implementation",
-    description:
-      "Clean data models, documented APIs, and disciplined engineering practices ensure your digital systems remain reliable as volume and team usage grow.",
-  },
-  {
-    number: "06",
-    title: "Practical Business-Oriented Solutions",
-    description:
-      "Every technical choice is evaluated against operational clarity, maintainability, and real utility for the people running the business day to day.",
   },
 ];
 

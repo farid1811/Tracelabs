@@ -40,7 +40,7 @@ src/lib/supabase/        client browser/server, tipe DB hasil generate
 supabase/migrations/     SQL skema + RLS (urut timestamp)
 supabase/seed.sql        data demo: 1 bisnis F&B + 1 bisnis Retail
 ```
-`/` = landing aplikasi kasir (`src/app/(site)/page.tsx`). Website studio lama ada di `/studio`,
+`/` = beranda studio TRACE Labs (`src/app/(site)/page.tsx`); landing TRACE POS di `/kasir`; `/studio` redirect ke `/`. Halaman lain:
 `about`, `services`, `solutions`, `contact`; jangan dihapus tanpa task eksplisit.
 
 ## Aturan ketat (tidak boleh dilanggar)

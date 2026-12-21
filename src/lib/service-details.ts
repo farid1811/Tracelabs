@@ -6,6 +6,8 @@ export const PHASES = ["Discovery & Audit", "Arsitektur & Prototipe", "Implement
 type Item = [title: string, detail: string];
 
 export type ServiceDetail = {
+  /** 1 kalimat untuk daftar layanan di beranda. */
+  summary: string;
   /** 2 kalimat: masalah operasional yang diselesaikan. */
   lead: string;
   metaDescription: string;
@@ -24,6 +26,7 @@ export type ServiceDetail = {
 
 export const SERVICE_DETAILS: Record<string, ServiceDetail> = {
   "software-web-development": {
+    summary: "Aplikasi web dan sistem internal pengganti spreadsheet dan formulir manual, dengan kode yang Anda miliki penuh.",
     lead: "Kami membangun aplikasi web dan sistem internal untuk menggantikan alur kerja yang masih berjalan di spreadsheet, grup WhatsApp, dan formulir kertas. Hasilnya satu sistem dengan database yang jelas, hak akses per peran, dan kode yang bisa dirawat tim lain setelah serah terima.",
     metaDescription: "Pengembangan aplikasi web dan sistem internal dengan Next.js, TypeScript, dan PostgreSQL: skema database, API, hak akses, unit test, dan akses repo penuh.",
     estimate: "8–18 minggu",
@@ -71,6 +74,7 @@ export const SERVICE_DETAILS: Record<string, ServiceDetail> = {
   },
 
   "data-analytics-bi": {
+    summary: "Data POS, marketplace, dan Excel disatukan ke dashboard yang angkanya bisa ditelusuri ke transaksi asal.",
     lead: "Kami menyatukan data penjualan, stok, dan keuangan yang tersebar di POS, marketplace, dan file Excel ke satu sumber yang konsisten. Dari sana kami bangun dashboard dan laporan otomatis yang angkanya bisa ditelusuri sampai ke transaksi asal.",
     metaDescription: "Data analytics dan BI: pipeline ETL dari POS, marketplace, dan Excel ke satu database, dashboard interaktif, laporan otomatis, dan kamus metrik yang jelas.",
     estimate: "7–12 minggu",
@@ -118,6 +122,7 @@ export const SERVICE_DETAILS: Record<string, ServiceDetail> = {
   },
 
   "ai-solutions-agents": {
+    summary: "Asisten AI yang menjawab dari dokumen resmi, dengan batas tugas tertulis dan jalur serah ke manusia.",
     lead: "Kami membangun asisten AI dan agen untuk pekerjaan teks yang berulang: menjawab pertanyaan pelanggan dari dokumen resmi, membaca dokumen masuk, dan merekap data ke sistem. Setiap agen punya batas tugas tertulis, log yang bisa diaudit, dan jalur serah ke manusia.",
     metaDescription: "Pengembangan AI agent dan asisten berbasis dokumen resmi: integrasi WhatsApp dan sistem internal, set evaluasi akurasi, log percakapan, dan eskalasi ke manusia.",
     estimate: "7–14 minggu",
@@ -164,6 +169,7 @@ export const SERVICE_DETAILS: Record<string, ServiceDetail> = {
   },
 
   "business-process-automation": {
+    summary: "Mengakhiri salin-tempel antar aplikasi lewat webhook dan integrasi API yang tercatat dan bisa diulang.",
     lead: "Kami mengotomatiskan pekerjaan admin yang berpindah-pindah aplikasi: menyalin data pesanan, mengirim notifikasi, dan menyusun rekap. Otomasi dibangun dengan webhook dan integrasi API yang tercatat, diulang otomatis saat gagal, dan bisa dimatikan tanpa merusak data.",
     metaDescription: "Otomasi proses bisnis dengan n8n, webhook bertanda tangan HMAC, dan integrasi API: log setiap eksekusi, alert kegagalan, dan prosedur fallback manual.",
     estimate: "5–8 minggu",
@@ -209,6 +215,7 @@ export const SERVICE_DETAILS: Record<string, ServiceDetail> = {
   },
 
   "digital-consulting-systems": {
+    summary: "Memetakan proses, data, dan sistem sebelum Anda membeli atau membangun software.",
     lead: "Sebelum membeli atau membangun software, kami membantu memetakan proses, data, dan sistem yang sudah berjalan, lalu menyusun rencana yang realistis. Hasilnya dokumen keputusan yang bisa dieksekusi tim Anda sendiri, vendor lain, atau kami.",
     metaDescription: "Konsultasi sistem bisnis: audit aplikasi dan data, peta proses as-is/to-be, SOP tertulis, rekomendasi build vs buy, dan roadmap bertahap yang bisa dieksekusi.",
     estimate: "4–7 minggu",
@@ -254,6 +261,7 @@ export const SERVICE_DETAILS: Record<string, ServiceDetail> = {
   },
 
   "saas-product-development": {
+    summary: "Produk SaaS multi-tenant dengan paket berlangganan dan onboarding, dari MVP sampai rilis.",
     lead: "Kami membangun produk SaaS dari MVP sampai siap dipakai banyak pelanggan: multi-tenant, paket berlangganan, dan panel admin. Fokusnya pada fondasi yang sulit diubah belakangan, yaitu pemisahan data antar pelanggan, pembatasan fitur per paket, dan alur onboarding.",
     metaDescription: "Pengembangan produk SaaS: arsitektur multi-tenant dengan RLS PostgreSQL, paket berlangganan yang dicek di server, onboarding, panel super admin, dan pipeline rilis.",
     estimate: "10–16 minggu sampai rilis pertama",
