@@ -41,6 +41,8 @@ export interface BusinessProblem {
 
 export interface ServiceCategory {
   id: string;
+  /** URL halaman detail: /services/[slug] */
+  slug: string;
   number: string;
   title: string;
   shortTitle: string;

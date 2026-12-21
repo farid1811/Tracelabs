@@ -104,7 +104,7 @@ export function ServicesOverview() {
 
               <div className="pt-4 border-t border-[#DCE4EE] flex items-center justify-between">
                 <Link
-                  href={`/services#${category.id}`}
+                  href={`/services/${category.slug}`}
                   className="inline-flex items-center gap-1.5 text-sm font-semibold text-[#0E7490] hover:text-[#101828] transition-colors"
                 >
                   <span>Explore {category.shortTitle}</span>

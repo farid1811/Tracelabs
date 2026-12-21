@@ -75,7 +75,7 @@ export function Hero() {
           {SERVICE_CATEGORIES.map((category) => (
             <Link
               key={category.id}
-              href={`/services#${category.id}`}
+              href={`/services/${category.slug}`}
               className="group flex flex-col gap-1 p-3 rounded-lg bg-[#182B49]/50 hover:bg-[#182B49] border border-white/8 hover:border-[#16B8D4]/45 transition-colors"
             >
               <span className="text-[11px] font-mono font-semibold text-[#16B8D4]">

@@ -64,6 +64,7 @@ export const BUSINESS_PROBLEMS: BusinessProblem[] = [
 export const SERVICE_CATEGORIES: ServiceCategory[] = [
   {
     id: "software-web",
+    slug: "software-web-development",
     number: "01",
     title: "Software & Web Development",
     shortTitle: "Software & Web",
@@ -110,6 +111,7 @@ export const SERVICE_CATEGORIES: ServiceCategory[] = [
   },
   {
     id: "data-analytics",
+    slug: "data-analytics-bi",
     number: "02",
     title: "Data Analytics & Business Intelligence",
     shortTitle: "Data & BI",
@@ -157,6 +159,7 @@ export const SERVICE_CATEGORIES: ServiceCategory[] = [
   },
   {
     id: "ai-solutions",
+    slug: "ai-solutions-agents",
     number: "03",
     title: "AI Solutions & AI Agent Development",
     shortTitle: "AI & Agents",
@@ -203,6 +206,7 @@ export const SERVICE_CATEGORIES: ServiceCategory[] = [
   },
   {
     id: "process-automation",
+    slug: "business-process-automation",
     number: "04",
     title: "Business Process & Automation",
     shortTitle: "Automation",
@@ -250,6 +254,7 @@ export const SERVICE_CATEGORIES: ServiceCategory[] = [
   },
   {
     id: "digital-consulting",
+    slug: "digital-consulting-systems",
     number: "05",
     title: "Digital Consulting & Business Systems",
     shortTitle: "Consulting",
@@ -296,6 +301,7 @@ export const SERVICE_CATEGORIES: ServiceCategory[] = [
   },
   {
     id: "saas-development",
+    slug: "saas-product-development",
     number: "06",
     title: "SaaS & Digital Product Development",
     shortTitle: "SaaS & Products",
