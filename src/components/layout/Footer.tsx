@@ -65,7 +65,7 @@ export function Footer() {
               {SERVICE_CATEGORIES.map((service) => (
                 <li key={service.id}>
                   <Link
-                    href={`/services#${service.id}`}
+                    href={`/services/${service.slug}`}
                     className="text-slate-300 hover:text-[#16B8D4] transition-colors"
                   >
                     {service.title}

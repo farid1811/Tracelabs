@@ -9,6 +9,7 @@ import {
   Boxes,
   Check,
   ArrowUpRight,
+  ArrowRight,
   Info,
 } from "lucide-react";
 import { PageHeader } from "@/components/ui/PageHeader";
@@ -96,7 +97,9 @@ export default function ServicesPage() {
                       id={`${category.id}-heading`}
                       className="text-2xl sm:text-4xl font-bold text-[#101828] font-[family-name:var(--font-heading)] tracking-tight"
                     >
-                      {category.title}
+                      <Link href={`/services/${category.slug}`} className="hover:text-[#0E7490] transition-colors">
+                        {category.title}
+                      </Link>
                     </h2>
 
                     <p className="text-base text-slate-600 leading-relaxed">
@@ -104,13 +107,22 @@ export default function ServicesPage() {
                     </p>
                   </div>
 
-                  <Link
-                    href={`/contact?service=${encodeURIComponent(category.title)}`}
-                    className="inline-flex items-center gap-2 px-5 py-3 rounded-lg text-sm font-semibold text-[#101828] bg-[#16B8D4] hover:bg-[#0E9EB8] transition-colors shrink-0 self-start lg:self-end"
-                  >
-                    <span>Discuss Requirements</span>
-                    <ArrowUpRight className="w-4 h-4" />
-                  </Link>
+                  <div className="flex flex-wrap gap-3 shrink-0 self-start lg:self-end">
+                    <Link
+                      href={`/services/${category.slug}`}
+                      className="inline-flex items-center gap-2 px-5 py-3 rounded-lg text-sm font-semibold text-[#101828] bg-white border border-[#DCE4EE] hover:border-[#16B8D4] transition-colors"
+                    >
+                      <span>Detail Layanan</span>
+                      <ArrowRight className="w-4 h-4 text-[#0E7490]" />
+                    </Link>
+                    <Link
+                      href={`/contact?service=${encodeURIComponent(category.title)}`}
+                      className="inline-flex items-center gap-2 px-5 py-3 rounded-lg text-sm font-semibold text-[#101828] bg-[#16B8D4] hover:bg-[#0E9EB8] transition-colors"
+                    >
+                      <span>Discuss Requirements</span>
+                      <ArrowUpRight className="w-4 h-4" />
+                    </Link>
+                  </div>
                 </div>
 
                 {/* Business Value Banner */}
